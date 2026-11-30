@@ -12,7 +12,7 @@ from .awamil_profile import STYLE_FILE
 from .operations import ROOT, digest, source_snapshot
 from tools.lexical_training.corpus_verbs import PATH as CORPUS_VERB_MODEL
 from tools.lexical_training.pattern_learning import MODEL_PATH as PATTERN_MODEL, NOMINAL_PATH as NOMINAL_STEMS
-from .operation_rag import invoke_bounded, MAX_RESULT, MAX_ADDRESS_SPACE, gateway_worker_limits
+from .operation_rag import invoke_bounded, MAX_RESULT, gateway_worker_limits
 from . import gateway_routes, gateway_links
 
 from tools.lexical_training.verb_reading import RULES as VERB_RULES, HEADS as VERB_HEADS
@@ -126,7 +126,6 @@ def worker(payload):
     cpu, _ = gateway_worker_limits(payload.get('request', {}).get('route') if type(payload) is dict else None)
     resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu+1))
     resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_RESULT, MAX_RESULT))
-    resource.setrlimit(resource.RLIMIT_AS, (MAX_ADDRESS_SPACE, MAX_ADDRESS_SPACE))
     if type(payload) is not dict or set(payload) != {"request", "snapshot_sha256"}:
         raise ValueError("Invalid internal I/O worker envelope")
     request = validate_request(payload["request"])

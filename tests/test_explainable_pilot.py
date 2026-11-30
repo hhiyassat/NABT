@@ -71,7 +71,7 @@ class InputContract(unittest.TestCase):
             source, query = Path(temp) / "source", Path(temp) / "query"
             source.write_bytes(b'\xff')
             query.write_bytes(QUERY)
-            run = subprocess.run(["python", str(ROOT / "tools/explainable_pilot.py"), "answer",
+            run = subprocess.run([sys.executable, str(ROOT / "tools/explainable_pilot.py"), "answer",
                 str(source), str(query), "--output", str(Path(temp) / "answer.json")],
                 capture_output=True, text=True, timeout=10)
             self.assertNotEqual(run.returncode, 0)

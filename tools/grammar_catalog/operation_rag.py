@@ -31,9 +31,11 @@ def gateway_worker_limits(route):
     The original one-owner budget is insufficient for that bounded workload.
     """
     return (120, 180) if route in ('ntp', 'cognitive.orchestrate', 'text.read') else (20, WORKER_SECONDS)
-# Inherited by Lean checkers too: their allocator can reserve a 1 GiB arena
-# before resident use. A 1 GiB address-space cap changes valid native outcomes.
-MAX_ADDRESS_SPACE = 4 * 1024**3
+# No address-space (RLIMIT_AS) cap is applied to workers. It was 4 GiB, inherited
+# by Lean checkers too, but Darwin rejects any RLIMIT_AS below the address space
+# Python has already reserved, so every worker failed with WORKER_ERROR on macOS.
+# Workers stay bounded by the CPU-time and file-size limits below and by the wall
+# timeout in invoke_bounded; memory use itself is no longer capped on any platform.
 
 
 def request_from_bytes(raw):
@@ -92,7 +94,6 @@ def worker(payload):
     import resource
     resource.setrlimit(resource.RLIMIT_CPU, (20, 21))
     resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_RESULT, MAX_RESULT))
-    resource.setrlimit(resource.RLIMIT_AS, (MAX_ADDRESS_SPACE, MAX_ADDRESS_SPACE))
     return execute_bound(payload)
 
 
