@@ -1,0 +1,102 @@
+{
+ "schema": "nabt.question-particles.v1",
+ "scope": "Interrogative hamza vs hal over negation, and the sense range of hamza over negation; thumma as a recorded connective. Source lines only.",
+ "witnesses": {
+  "hal_affirmative_only": {
+   "lines": [
+    8104,
+    8105
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "7942d37a92070bae62faa4338301c53551b0a9f4e79650f3e80952418874f4ae",
+   "utf8_span": [
+    725892,
+    726123
+   ]
+  },
+  "hamza_enters_negation": {
+   "lines": [
+    191,
+    192
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "8b6cb8a5305f0f9f1063887cc1a9ff688531aaea1473ef72bd0267bdda29566a",
+   "utf8_span": [
+    16651,
+    16834
+   ]
+  },
+  "hamza_ibtali_denial": {
+   "lines": [
+    230,
+    231
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "3835540eda5f14867302840c9f24b4506471355160a0b3f13755fae0d5ea33c7",
+   "utf8_span": [
+    20788,
+    21045
+   ]
+  },
+  "hamza_on_negation_affirms": {
+   "lines": [
+    235,
+    237
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "06551880b8ebb3844ee3e71cab1036987092d3b3f539d107383079af242bfb95",
+   "utf8_span": [
+    21206,
+    21588
+   ]
+  },
+  "hamza_origin_of_question": {
+   "lines": [
+    162,
+    162
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "55e0e29667296fb331c69228504d8b1205062ddbd6aa953afd1bb4585494dc1d",
+   "utf8_span": [
+    14202,
+    14285
+   ]
+  },
+  "hamza_polar_or_conceptual": {
+   "lines": [
+    188,
+    189
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "e5fc8e09bab2cc404f9a59baecbc29237d992756fd6e9292a78f020c0e0ffbe8",
+   "utf8_span": [
+    16288,
+    16547
+   ]
+  },
+  "hamza_taqrir": {
+   "lines": [
+    251,
+    252
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "bc7e897bbf88e5ffa9803d168b7b853ad0d20878d49c1a2b5565ec73899f328e",
+   "utf8_span": [
+    22563,
+    22809
+   ]
+  },
+  "thumma_sequence": {
+   "lines": [
+    2613,
+    2614
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "b63242257eb3349f1a8aebb0d77c3f576b45947e05304db551f6fa31010dae64",
+   "utf8_span": [
+    241575,
+    241779
+   ]
+  }
+ }
+}
