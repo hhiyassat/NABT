@@ -5,6 +5,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 import re
+import unicodedata
 
 from nabt.inflection import EXPECTED_TABLE_SHA256, sign_candidates
 from tools.mantuq_mafhum import load_awamil_inventory
@@ -72,19 +73,55 @@ def _compile(tsv, raw):
         for suffix,mark in (("_a","َ"),("_u","ُ")):
             bank["slots"][sense+suffix] = [s+mark for s in stems]
     patterns.extend(event_patterns(bank))
-    compiled = []
-    for p in patterns:
-        chunks, end = [], 0
-        for m in FIELDS.finditer(p.template):
-            role, expression = m.groups()
-            if role not in AR:
-                raise ValueError("Unknown role: " + role)
-            choices = bank["slots"][expression[1:]] if expression.startswith("$") else [expression]
-            chunks.extend((re.escape(p.template[end:m.start()]), "(?P<"+role+">"+"|".join(map(re.escape, choices))+")"))
-            end = m.end()
-        chunks.append(re.escape(p.template[end:]))
-        compiled.append((p,re.compile("".join(chunks))))
-    return bank, tuple(compiled)
+    return bank, tuple((p, _regex(p, bank)) for p in patterns)
+
+
+def _regex(p, bank, normal=lambda s: s):
+    chunks, end = [], 0
+    for m in FIELDS.finditer(p.template):
+        role, expression = m.groups()
+        if role not in AR:
+            raise ValueError("Unknown role: " + role)
+        choices = bank["slots"][expression[1:]] if expression.startswith("$") else [expression]
+        chunks.extend((re.escape(normal(p.template[end:m.start()])),
+                       "(?P<"+role+">"+"|".join(re.escape(normal(c)) for c in choices)+")"))
+        end = m.end()
+    chunks.append(re.escape(normal(p.template[end:])))
+    return re.compile("".join(chunks))
+
+
+def _is_mark(ch):
+    return unicodedata.category(ch).startswith("M")
+
+
+def canonical_marks(text):
+    """Unicode canonical ordering of each run of combining marks, without composition.
+
+    Shadda+fatha and fatha+shadda on one letter are canonically equivalent spellings; the bank
+    writes shadda first, keyboards and NFC write the vowel first. Only marks move, and only
+    within their own letter, so length and every codepoint/byte position are preserved.
+    """
+    out, run = [], []
+    for ch in text:
+        if unicodedata.combining(ch):
+            run.append(ch)
+            continue
+        out.extend(sorted(run, key=unicodedata.combining)); run = []
+        out.append(ch)
+    out.extend(sorted(run, key=unicodedata.combining))
+    return "".join(out)
+
+
+_CANONICAL = {}
+
+
+def canonical_curriculum():
+    """The same patterns, compiled over canonically ordered marks (for read() only)."""
+    bank, patterns = curriculum()
+    if id(patterns) not in _CANONICAL:
+        _CANONICAL.clear()
+        _CANONICAL[id(patterns)] = tuple((p, _regex(p, bank, canonical_marks)) for p, _ in patterns)
+    return bank, _CANONICAL[id(patterns)]
 
 
 def curriculum():
@@ -109,9 +146,10 @@ def primary_span(p, bindings):
 
 def bound_fields(text, match):
     bindings = {}
-    for key,surface in match.groupdict().items():
+    for key in match.groupdict():
         a,b = match.span(key)
-        bindings[key] = {"surface":surface, "utf8_span":[len(text[:a].encode()),len(text[:b].encode())]}
+        # The surface is the written text itself, not its canonically reordered match form.
+        bindings[key] = {"surface":text[a:b], "utf8_span":[len(text[:a].encode()),len(text[:b].encode())]}
     return bindings
 
 
@@ -142,8 +180,9 @@ def case_signs(p, bindings):
         bound = bindings[role]
         word = bound["surface"].split()[0]
         pos = len("خُلُقُ")-1 if val=="خُلُقُهُ" else len(word)-1
-        if word.endswith("ًا"):
-            pos -= 1
+        if word.endswith("ا") and "ً" in _cluster_marks(word, len(word)-2):
+            pos = len(word)-2
+        pos = _case_mark(word, pos, marks)
         if word[pos] not in marks:
             raise ValueError("Case witness disagrees with the authored slot")
         begin = bound["utf8_span"][0] + len(word[:pos].encode())
@@ -154,6 +193,32 @@ def case_signs(p, bindings):
                         "conditional_sign":rows[0],"class_premise":"AUTHORED_PARADIGM",
                         "sign_table_sha256":EXPECTED_TABLE_SHA256})
     return results
+
+
+def _cluster_marks(word, i):
+    """(start, end) of the marks on the letter whose cluster contains index i."""
+    b = i
+    while b > 0 and _is_mark(word[b]):
+        b -= 1
+    e = b + 1
+    while e < len(word) and _is_mark(word[e]):
+        e += 1
+    return word[b+1:e]
+
+
+def _case_mark(word, i, marks):
+    """Index of the case mark among the marks of i's letter, in whatever order they are written."""
+    if 0 <= i < len(word) and word[i] in marks:
+        return i
+    b = i
+    while b > 0 and _is_mark(word[b]):
+        b -= 1
+    for j in range(b + 1, len(word)):
+        if not _is_mark(word[j]):
+            break
+        if word[j] in marks:
+            return j
+    return i
 
 
 def edges(factors,bindings,p):
@@ -179,8 +244,9 @@ def read(text, passive_cards=()):
     """Full source match before source claims. Weights cannot select or delete a reading."""
     if len(text.encode()) > 1024:
         return [], "OUTSIDE_BUDGET"
-    bank, patterns = curriculum()
-    matched = [(p,m) for p,regex in patterns if (m:=regex.fullmatch(text))]
+    bank, patterns = canonical_curriculum()
+    canonical = canonical_marks(text)
+    matched = [(p,m) for p,regex in patterns if (m:=regex.fullmatch(canonical))]
     if not matched:
         return [], "OUTSIDE_AUTHORED_PATTERNS"
     inv = load_awamil_inventory()

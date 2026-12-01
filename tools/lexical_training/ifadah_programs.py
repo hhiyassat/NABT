@@ -166,10 +166,12 @@ def _particle_readings(text, source_id, bank, candidate, rows, exclusions):
             token['source_sha256'] = sha256(text.encode()).hexdigest()
         subject_form = bindings['subject']['surface']
         predicate_form = bindings['predicate']['surface']
-        s = next(i for i in range(6) if subject_form in
-                 (bank['slots']['person_u'][i], bank['slots']['person_a'][i]))
-        p = next(i for i in range(6) if predicate_form in
-                 (bank['slots']['adj_u'][i], bank['slots']['adj_a'][i]))
+        # The written forms may order a vowel and shadda either way; compare canonically.
+        canon = awamil.canonical_marks
+        s = next(i for i in range(6) if canon(subject_form) in
+                 (canon(bank['slots']['person_u'][i]), canon(bank['slots']['person_a'][i])))
+        p = next(i for i in range(6) if canon(predicate_form) in
+                 (canon(bank['slots']['adj_u'][i]), canon(bank['slots']['adj_a'][i])))
         force, frame = PROGRAMS[name]
         senses = particles.sense_range(particle, frame)
         cue = None

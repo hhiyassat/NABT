@@ -102,6 +102,7 @@ def sense_range(particle, frame):
 
 
 def _fixed_lexicon(awamil):
+    """Every word the authored owner can match, in canonical mark order."""
     bank, patterns = awamil.curriculum()
     words = set()
     for values in bank["slots"].values():
@@ -112,7 +113,7 @@ def _fixed_lexicon(awamil):
     for pattern, _ in patterns:
         literal = awamil.FIELDS.sub(lambda m: " " if m[2].startswith("$") else " " + m[2] + " ", pattern.template)
         words.update(t["surface"] for t in exact_terms(literal))
-    return words
+    return {awamil.canonical_marks(w) for w in words}
 
 
 def stop_analysis(text, awamil):
@@ -121,8 +122,9 @@ def stop_analysis(text, awamil):
                                                   or unicodedata.category(c).startswith("M"))})
     lexicon = _fixed_lexicon(awamil)
     pieces, connectives, start = [], [], 0
+    connectives_by_form = {awamil.canonical_marks(k): v for k, v in CONNECTIVES.items()}
     for term in exact_terms(text) + [None]:
-        if term is not None and term["surface"] not in CONNECTIVES:
+        if term is not None and awamil.canonical_marks(term["surface"]) not in connectives_by_form:
             continue
         end = len(text) if term is None else term["codepoint_span"][0]
         for chunk_start, chunk in _split_commas(text, start, end):
@@ -130,7 +132,7 @@ def stop_analysis(text, awamil):
         if term is not None:
             connectives.append({"surface": term["surface"], "utf8_span": term["utf8_span"],
                                 "source_relation": "TASHRIK_TARTIB_MUHLA",
-                                "witnesses": witnesses([CONNECTIVES[term["surface"]]]),
+                                "witnesses": witnesses([connectives_by_form[awamil.canonical_marks(term["surface"])]]),
                                 "applied": False,
                                 "reason": "CONNECTED_CLAUSES_NOT_BOTH_READ"})
             start = term["codepoint_span"][1]
@@ -142,7 +144,7 @@ def stop_analysis(text, awamil):
         lead = len(chunk) - len(chunk.lstrip())
         a = len(text[:begin + lead].encode())
         rows, status = awamil.read(body)
-        outside = [t["surface"] for t in exact_terms(body) if t["surface"] not in lexicon]
+        outside = [t["surface"] for t in exact_terms(body) if awamil.canonical_marks(t["surface"]) not in lexicon]
         clauses.append({"text": body, "utf8_span": [a, a + len(body.encode())], "owner_status": status,
                         "owner_readings": len(rows), "tokens_outside_fixed_lexical_owner": outside})
     reasons = []
