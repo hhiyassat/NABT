@@ -10,6 +10,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from nabt.errors import NabtError
 from tools import evidence_lifecycle_v1 as wire
 from tools.grammar_catalog import awamil_occurrence as awamil, classical_roles
 from tools.grammar_catalog import question_particles as particles
@@ -134,6 +135,14 @@ def understand(text, source_id):
         owner['rule_exclusions'] = exclusions
     if not readings:
         owner['stop_analysis'] = particles.stop_analysis(text, awamil)
+        # Beside the authored programs: a bounded verbal-clause reading through existing owners
+        # over the pinned attested lexicon. It never changes this owner's status or program.
+        from tools.grammar_catalog import verbal_clause
+        try:
+            owner['clause_reading'] = verbal_clause.read_text(text, source_id)
+        except NabtError as error:
+            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'DEFER',
+                                       'reasons': [{'reason': 'READER_ERROR', 'code': error.code}]}
     return owner
 
 

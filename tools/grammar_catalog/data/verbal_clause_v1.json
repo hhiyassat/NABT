@@ -1,0 +1,54 @@
+{
+ "schema": "nabt.verbal-clause-witnesses.v1",
+ "scope": "Witnesses used by the bounded verbal-clause reader beside the existing discourse policy passages. Source lines only.",
+ "witnesses": {
+  "direct_object": {
+   "lines": [
+    267,
+    268
+   ],
+   "path": "src/nabt/data/source_evidence/qatr.txt",
+   "sha256": "30176f17e06d493d6528a949526c340b69b836b3412a97b115bac1ab592dbd8f",
+   "utf8_span": [
+    22759,
+    22936
+   ]
+  },
+  "ila_end_of_extent": {
+   "lines": [
+    1633,
+    1635
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "40eb71edb1a520007ab78bd0950fa1055284e30d5c7a92941cc445306f2a9e07",
+   "utf8_span": [
+    149659,
+    149954
+   ]
+  },
+  "min_start_of_extent": {
+   "lines": [
+    7414,
+    7416
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "16288d5a54157683b73014142645b5532ea48eb4a5f41f72ccc1f1cc3ff46285",
+   "utf8_span": [
+    665824,
+    666124
+   ]
+  },
+  "thumma_orders_report": {
+   "lines": [
+    2639,
+    2640
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "ab5e62bc6301e83e9fa5ed28a353c848bbb3fc4cb1f0fcc86d9f0fc507356c4f",
+   "utf8_span": [
+    243707,
+    243948
+   ]
+  }
+ }
+}
