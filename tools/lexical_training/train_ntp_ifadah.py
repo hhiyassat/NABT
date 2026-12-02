@@ -10,6 +10,17 @@ from . import train_ntp_recursive as recursive
 
 DIRECTORY = net.DIRECTORY
 SPLITS = ('train', 'dev', 'lexical_test', 'structure_test')
+DISPUTES = base.ROOT / 'evidence/ntp_ifadah_disputes_v1/hal_over_negation.json'
+DISPUTES_SHA256 = '40a343e0ddd33e5a47fa58952471a1a829a6aaeac575b4af09803c1771ba04d8'
+QUARANTINED = 'QUARANTINED_DISPUTED_JUDGEMENT'
+
+
+def disputes():
+    """Retained rows whose judgement the current owner rule disputes; texts are never rewritten."""
+    raw = DISPUTES.read_bytes()
+    if sha256(raw).hexdigest() != DISPUTES_SHA256:
+        raise ValueError('Disputed-row manifest changed')
+    return json.loads(raw)
 canonical = recursive.canonical
 
 
@@ -30,8 +41,25 @@ def inputs():
         raise ValueError('Retained program source or initial model changed')
     rebuilt = {key: retained[key] for key in ('schema', 'source', 'source_sha256', 'slot_source_sha256')}
     rebuilt['rows'] = []
+    dispute = disputes()
+    if dispute['supervision_sha256'] != sha256(raw).hexdigest():
+        raise ValueError('Disputed-row manifest names another supervision')
+    disputed = {row['source_pointer']: row for row in dispute['rows']}
+    code = dispute['disputed_judgement']['rule_code']
     for index, row in enumerate(owner.dataset()['rows']):
         source_id = 'ifadah:' + row['id']
+        pointer = '/rows/' + str(index)
+        if pointer in disputed:
+            # The current owner must still exclude the row by the recorded rule, and the
+            # retained record must be byte-identical to the one the manifest isolated.
+            kept = retained['rows'][index]
+            reading = owner.understand(row['text'], source_id)
+            if (reading['readings'] or code not in {e['code'] for e in reading.get('rule_exclusions', [])}
+                    or disputed[pointer]['id'] != row['id'] or kept['id'] != row['id']
+                    or sha256(canonical(kept).encode()).hexdigest() != disputed[pointer]['retained_row_sha256']):
+                raise ValueError('Disputed row no longer matches its recorded dispute')
+            rebuilt['rows'].append(kept)
+            continue
         projected = net.project(row['text'], source_id)
         if len(projected['observations']) != 1:
             raise ValueError('Training source lacks a unique retained reading')
@@ -56,6 +84,15 @@ def inputs():
             or sum(row['status'] != 'ELIGIBLE' for row in rows) != protocol['excluded_rows']
             or any(row['target_program'] not in net.CANDIDATES for values in eligible.values() for row in values)):
         raise ValueError('Changed source split or eligibility population')
+    # Isolation happens after the frozen population is replayed: the protocol counts stay the
+    # historical record, and disputed rows leave fitting and evaluation with a visible status.
+    for values in splits.values():
+        for row in values:
+            if row['source_pointer'] in disputed:
+                row['quarantine'] = {'status': QUARANTINED, 'rule_code': code, 'retained_status': row['status']}
+    eligible = {split: [row for row in values if 'quarantine' not in row] for split, values in eligible.items()}
+    if any(row['split'] == 'train' for row in dispute['rows']):
+        raise ValueError('A disputed row reached the fitting split')
     return protocol, splits, eligible
 
 
@@ -142,7 +179,9 @@ def evaluate(m, rows):
     predictions = []
     for row in rows:
         item = {key: row[key] for key in ('id', 'text_sha256', 'split', 'target_program', 'status')}
-        if row['status'] == 'ELIGIBLE':
+        if 'quarantine' in row:
+            item['quarantine'] = row['quarantine']
+        elif row['status'] == 'ELIGIBLE':
             choices = net.scores(m, net.groups(row))
             best = max(value['score'] for value in choices)
             winners = [value['name'] for value in choices if value['score'] == best]
@@ -150,11 +189,46 @@ def evaluate(m, rows):
             item.update(predicted_program=guessed, correct=guessed == row['target_program'],
                         scores=choices, all_candidates_scored=True)
         predictions.append(item)
-    eligible_count = sum(row['status'] == 'ELIGIBLE' for row in rows)
-    return {'all_source_rows': len(rows), 'eligible_rows': eligible_count,
-            'deferred_rows': len(rows) - eligible_count,
+    return _counts(predictions)
+
+
+def _counts(predictions):
+    quarantined = sum('quarantine' in row for row in predictions)
+    eligible_count = sum(row['status'] == 'ELIGIBLE' and 'quarantine' not in row for row in predictions)
+    return {'all_source_rows': len(predictions), 'eligible_rows': eligible_count,
+            'deferred_rows': len(predictions) - eligible_count - quarantined, 'quarantined_rows': quarantined,
             'correct_programs': sum(row.get('correct', False) for row in predictions),
             'predictions': predictions}
+
+
+def quarantined_view(report):
+    """The frozen v1 evaluation with the disputed rows isolated exactly as inputs() isolates them.
+
+    v1 scored these rows before the dispute was recorded. Their retained scores are withheld,
+    not rewritten in the frozen file; counts are recomputed from the remaining predictions.
+    """
+    dispute = disputes()
+    code = dispute['disputed_judgement']['rule_code']
+    ids = {row['id'] for row in dispute['rows']}
+    view = json.loads(canonical(report))
+    for phase in ('before', 'trained', 'frozen'):
+        for split, block in view[phase].items():
+            predictions = []
+            for item in block['predictions']:
+                if item['id'] in ids:
+                    item = {key: item[key] for key in ('id', 'text_sha256', 'split', 'target_program', 'status')}
+                    item['quarantine'] = {'status': QUARANTINED, 'rule_code': code, 'retained_status': item['status']}
+                predictions.append(item)
+            view[phase][split] = _counts(predictions)
+    for split, novelty in view['input_novelty'].items():
+        held = sum(row['split'] == split for row in dispute['rows'])
+        if held and held != novelty['rows']:
+            raise ValueError('Partly disputed split needs its operator inputs recomputed')
+        if held:
+            view['input_novelty'][split] = {'rows': 0, 'distinct_operator_inputs': 0,
+                                            'seen_in_training': 0, 'new_operator_inputs': 0}
+    view['quarantined_rows'] = sorted(ids)
+    return view
 
 
 def gradient_check(protocol, groups, target):
@@ -199,7 +273,9 @@ def train(directory):
         'trained': {split: evaluate(learned, rows) for split, rows in splits.items()},
         'frozen': {split: evaluate(model(frozen, protocol), rows) for split, rows in splits.items()},
         'all_source_rows': sum(len(rows) for rows in splits.values()),
-        'excluded_rows': [row for rows in splits.values() for row in rows if row['status'] != 'ELIGIBLE'],
+        'excluded_rows': [row for rows in splits.values() for row in rows
+                          if row['status'] != 'ELIGIBLE' and 'quarantine' not in row],
+        'quarantined_rows': sorted(row['id'] for rows in splits.values() for row in rows if 'quarantine' in row),
         'subject_predicate_binding_learned': False, 'instruction_intent_learned': False,
         'general_ifadah_established': False, 'neural_selection_permitted': False, 'authority': 'NONE'}
     repeat, _ = fit(protocol, eligible['train'])
@@ -219,7 +295,7 @@ def check():
         report = train(destination)
         proposed_model = json.loads((destination / 'model.json').read_bytes())
         model_error = _difference(net.load(), proposed_model)
-        retained = json.loads((DIRECTORY / 'evaluation.json').read_bytes())
+        retained = quarantined_view(json.loads((DIRECTORY / 'evaluation.json').read_bytes()))
         actual = dict(report)
         retained.pop('model_sha256')
         actual.pop('model_sha256')

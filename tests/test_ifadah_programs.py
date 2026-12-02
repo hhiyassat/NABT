@@ -29,10 +29,19 @@ class IfadahPrograms(TestCase):
                 self.assertTrue(row['owner']['witnesses'])
 
     def test_scope_preserves_asked_negative_and_never_answers_question(self):
-        result = n.run(lesson('هَلْ لَيْسَ الْكَاتِبُ حَاضِرًا؟'))
+        # A negation is asked with the joined hamza; hal over a negation is excluded with its
+        # witness (Mughni 8104-8105) and defers instead of being read.
+        refused = n.run(lesson('هَلْ لَيْسَ الْكَاتِبُ حَاضِرًا؟'))
+        self.assertEqual(refused['status'], 'DEFER')
+        self.assertIsNone(refused['accepted_program'])
+        exclusion, = {e['code'] for e in refused['owner']['rule_exclusions']}
+        self.assertEqual(exclusion, 'HAL_RESTRICTED_TO_AFFIRMATIVE')
+        result = n.run(lesson('أَلَيْسَ الْكَاتِبُ حَاضِرًا؟'))
         expected = {'op': 'ask', 'body': {'op': 'negation', 'body': {
             'op': 'predication', 'subject': 0, 'predicate': 0}}}
         self.assertEqual(result['accepted_program'], expected)
+        senses = result['owner']['readings'][0]['question_sense_range']
+        self.assertIsNone(senses['selected'])
         self.assertFalse(result['owner']['readings'][0]['source_commitment'])
         self.assertNotIn('answer', result)
         self.assertFalse(result['world_truth_established'])
@@ -90,10 +99,15 @@ class IfadahPrograms(TestCase):
     def test_model_failure_keeps_all_exact_readings(self):
         with patch.object(n, 'MODEL', Path('/nonexistent/ifadah-model')):
             result = n.run(lesson())
+        # The owner reader decides; a missing model neither licenses nor vetoes. Its one
+        # distinct program is accepted on the owner's basis, and the proposal is recorded as absent.
         self.assertEqual(result['neural_proposal']['status'], 'MODEL_UNAVAILABLE')
-        self.assertEqual(result['status'], 'DEFER')
         self.assertEqual(len(result['owner']['readings']), 1)
-        self.assertIsNone(result['accepted_program'])
+        self.assertEqual(result['status'], 'CHECKED_IN_AUTHORED_FRAGMENT')
+        self.assertEqual(result['acceptance_basis'], 'UNIQUE_OWNER_PROGRAM')
+        self.assertEqual(result['accepted_program'], result['owner']['readings'][0]['program'])
+        self.assertFalse(result['proposal_agrees_with_owner'])
+        self.assertFalse(result['world_truth_established'])
 
     def test_lexical_source_withdrawal_cannot_be_replaced_by_weights(self):
         with patch.object(n.awamil, 'read', side_effect=ValueError('Pinned grammar source excerpt changed')):

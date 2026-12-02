@@ -1,0 +1,316 @@
+{
+ "decision": "Owner decision 2026-12-02: the retained texts are not rewritten; these rows are isolated from fitting and from evaluation of the disputed judgement until their labels and witnesses are reviewed.",
+ "disputed_judgement": {
+  "frame": "negation",
+  "particle": "hal",
+  "retained_label": "ask_negation written with hal (evidence/ntp_ifadah_v1/supervision.json, frozen)",
+  "rule_code": "HAL_RESTRICTED_TO_AFFIRMATIVE",
+  "rule_owner": "tools/grammar_catalog/question_particles.py excluded()",
+  "rule_witness": {
+   "lines": [
+    8104,
+    8105
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "7942d37a92070bae62faa4338301c53551b0a9f4e79650f3e80952418874f4ae",
+   "utf8_span": [
+    725892,
+    726123
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "ask_negation-0-0",
+   "retained_row_sha256": "8a6e6886e4801290406b451f67b3a578a988c52adf398d1a5b4b7730947c2517",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/288",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-0-1",
+   "retained_row_sha256": "d0806887a5dacc1d5a5925f6fc09dcdf17de22f956db3b6ea49b5e2ca113faf5",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/289",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-0-2",
+   "retained_row_sha256": "efd132716f0b68003849166234539f4a656b0c135a5cabfb21450742e459f4b0",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/290",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-0-3",
+   "retained_row_sha256": "d5040af6df02f20706b3da5c9a1f2eb7d4ad05020e832beb981478a038c62a6e",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/291",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-0-4",
+   "retained_row_sha256": "760bc66d5c232c3a9596d6cab30e143f5c58b3567d9f2287eaaed9c0ee016749",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/292",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-0-5",
+   "retained_row_sha256": "73dae085a26cea1bff2bb79b2bf6aa4de8b93cdf472ccf6a5adc895d63203161",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/293",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-1-0",
+   "retained_row_sha256": "cfa36d87de4d3ea76bef3ab1e61061f96013f2190faa24f13de0c22992136eb7",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/294",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-1-1",
+   "retained_row_sha256": "8ce25c1430c43a3e0037489860d45510da7bf8c4b0b463a54b8912e7e5721e7b",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/295",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-1-2",
+   "retained_row_sha256": "5c65e3236ce54b314ea9c32a37594fd47d95550a7b88e69cce4c923aefdbaa84",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/296",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-1-3",
+   "retained_row_sha256": "36a6f8c0baf5f7f5970419cff7bcbdb795e87618a4b7168f782dea7d66dbb9f5",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/297",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-1-4",
+   "retained_row_sha256": "3d7825a9435814b12c8dc92422afdf08fa5b349069bd60e00ca5a63f6b45538f",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/298",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-1-5",
+   "retained_row_sha256": "eda987909856f06e9c211f1dcbd443057c3efdfb88d5e7b4fe4eaa7029ca14e6",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/299",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-2-0",
+   "retained_row_sha256": "bc9fe65bbbd0f78a1414be6c5afab087193335e6a45ab8d7b1fb5db58d085499",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/300",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-2-1",
+   "retained_row_sha256": "3dc1b0638a218e063ab27c443e3965edc468033e52db7a29b579366dca5c93c1",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/301",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-2-2",
+   "retained_row_sha256": "956b9712725bb97e77d732d6b6c429872a260e1c534762b0c9a7c126613791b3",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/302",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-2-3",
+   "retained_row_sha256": "4f3b84c4f1aea00f0d85eb6d84ba5437224f61e4270c47706087e5283f9bf52c",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/303",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-2-4",
+   "retained_row_sha256": "8c1319f859b9b2707c82c4668f0b1a19e2da5e38ec135bd097d7780c5dceef1a",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/304",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-2-5",
+   "retained_row_sha256": "0669a84a77b290a6bbc5ecd0166c4b58a7fb83e2ecd2f709ba94719d3a665a30",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/305",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-3-0",
+   "retained_row_sha256": "cd9b9fca08598dcab52f2ec8d353c247d33220787e2d7048ca73ab4b26fdef73",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/306",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-3-1",
+   "retained_row_sha256": "27c617a7a2fb199900bcf4e6d13ddd595fa3b66a1d6cf4c351d333f5e73dbc2b",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/307",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-3-2",
+   "retained_row_sha256": "e0c1a087f0f28cdf6b14778f76db8dc953ec202cc47514ab3e007cb93df32862",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/308",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-3-3",
+   "retained_row_sha256": "f949d2af558ee151e192638560c90ac20be718901b48b41bce0794e25c259a09",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/309",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-3-4",
+   "retained_row_sha256": "5ba1ec6c32e53fdff6bcd688d8f43f3208ba40185d1d4284521114d3ad775601",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/310",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-3-5",
+   "retained_row_sha256": "4868ab4ccc5ebef8c255868033aed499d3285b87c2ab4a51c96c417c9ac54158",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/311",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-4-0",
+   "retained_row_sha256": "cf8328afd73e698c5ef37821966a671dd7cea5acc89ff828d60fca56f48e22d7",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/312",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-4-1",
+   "retained_row_sha256": "2aceef91798203d721a0304ecf5d1890b975f88a8ec2dff52e422b85e4dfbec5",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/313",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-4-2",
+   "retained_row_sha256": "df36b853aae5cf892172e7c22a0db8a9c51b6b12456b57d0ec0cd60c69a43093",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/314",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-4-3",
+   "retained_row_sha256": "fcf82453a1a78cf73daa5c24abcdc04ab667bea2095062f86e43a4ef3e807ba8",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/315",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-4-4",
+   "retained_row_sha256": "0335b73671f6e803e5049cb15988a6acda2073760c9ac59a8bb9b1676df4ebdf",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/316",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-4-5",
+   "retained_row_sha256": "99647716c787699e2d1f5ff9a1762a853d9d33ad5c31fe5ed4c8b9fa2cc14bf2",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/317",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-5-0",
+   "retained_row_sha256": "53ad28c9b79317d315bb137f0ac41316965b96ede11b55e7a7ecd818705ac732",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/318",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-5-1",
+   "retained_row_sha256": "5c52b526fff3f23630e3c825c8519a636fa2bee328de2ba34a94a78a17dbfb31",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/319",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-5-2",
+   "retained_row_sha256": "21d9d7d428589b6006974e30fc90f295863722b65ec2e9105ea95c424cce2d45",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/320",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-5-3",
+   "retained_row_sha256": "d33107a3e3f514de9ce3b8703a55a716e935ad56670781e68996b97946791cd5",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/321",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-5-4",
+   "retained_row_sha256": "46debb52148e3ea68ffc3a134b59d87dcde129d0ff34b030d5d19e72992857d8",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/322",
+   "split": "structure_test"
+  },
+  {
+   "id": "ask_negation-5-5",
+   "retained_row_sha256": "79c4506b7da04e8f11e69793804aaab9533b5951c69bd96ab823c7c0c4ab41a5",
+   "retained_status": "ELIGIBLE",
+   "retained_target_program": "ask_negation",
+   "source_pointer": "/rows/323",
+   "split": "structure_test"
+  }
+ ],
+ "schema": "nabt.ntp-ifadah-disputed-rows.v1",
+ "status": "QUARANTINED_PENDING_LABEL_AND_WITNESS_REVIEW",
+ "supervision": "evidence/ntp_ifadah_v1/supervision.json",
+ "supervision_sha256": "346d115a6231ce245b8508a3e4c4c9fdd477fe3913a380cf2e888ed922416a51"
+}

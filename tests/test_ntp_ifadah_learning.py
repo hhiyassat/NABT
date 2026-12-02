@@ -16,6 +16,7 @@ from tools.lexical_training import ntp_ifadah as net, train_ntp_ifadah as traini
 
 TEXT = 'لَيْسَ الْكَاتِبُ حَاضِرًا'
 COMPOSED = 'هَلْ لَيْسَ الْكَاتِبُ حَاضِرًا؟'
+ASKED = 'أَلَيْسَ الْكَاتِبُ حَاضِرًا؟'
 
 
 class ProgramSourceContract(unittest.TestCase):
@@ -26,12 +27,20 @@ class ProgramSourceContract(unittest.TestCase):
         self.assertEqual(Counter(row['status'] for row in rows),
                          {'ELIGIBLE': 144, 'DEFER_NO_OPERATOR': 36,
                           'DEFER_OPERATOR_REPRESENTATION': 144})
+        # The 36 retained hal-over-negation rows (all structure_test) are isolated, not rewritten:
+        # the owner now excludes hal over a negation (Mughni 8104-8105) and their label awaits review.
+        quarantined = [row for row in rows if 'quarantine' in row]
+        dispute = training.disputes()
+        self.assertEqual(sorted(row['id'] for row in quarantined), sorted(row['id'] for row in dispute['rows']))
+        self.assertEqual(len(quarantined), 36)
+        self.assertEqual({row['split'] for row in quarantined}, {'structure_test'})
+        self.assertEqual({row['quarantine']['rule_code'] for row in quarantined}, {'HAL_RESTRICTED_TO_AFFIRMATIVE'})
         self.assertEqual({key: len(value) for key, value in eligible.items()},
-                         {'train': 36, 'dev': 12, 'lexical_test': 60, 'structure_test': 36})
+                         {'train': 36, 'dev': 12, 'lexical_test': 60, 'structure_test': 0})
         novelty = training.input_novelty(eligible)
         self.assertEqual(novelty['train']['distinct_operator_inputs'], 3)
         self.assertEqual(novelty['lexical_test']['new_operator_inputs'], 0)
-        self.assertEqual(novelty['structure_test']['new_operator_inputs'], 1)
+        self.assertEqual(novelty['structure_test']['rows'], 0)
         self.assertFalse({row['text_sha256'] for row in splits['train']} &
                          {row['text_sha256'] for row in splits['structure_test']})
 
@@ -53,22 +62,29 @@ class ProgramSourceContract(unittest.TestCase):
             net.groups(projected)
 
     def test_source_operator_occurrences_and_missing_witness(self):
-        projected = net.project(COMPOSED, 'source')
-        observation = projected['observations'][0]
-        self.assertEqual(net.groups(observation), [[100, 91], [88, 111, 44]])
+        # hal over a negation is no longer read; the frozen v1 row keeps its operator cells.
+        excluded = owner.understand(COMPOSED, 'source')
+        self.assertEqual(excluded['readings'], [])
+        self.assertIn('HAL_RESTRICTED_TO_AFFIRMATIVE', {e['code'] for e in excluded['rule_exclusions']})
+        self.assertEqual(net.project(COMPOSED, 'source')['observations'], [])
+        kept = json.loads((net.DIRECTORY / 'supervision.json').read_bytes())['rows']
+        frozen, = [row for row in kept if row['text'] == COMPOSED]
+        self.assertEqual(net.groups(frozen), [[100, 91], [88, 111, 44]])
+        # The same witness boundary on the joined interrogative hamza over the negation.
+        observation = net.project(ASKED, 'source')['observations'][0]
         for word in observation['operator_occurrences']:
-            self.assertEqual(COMPOSED.encode()[slice(*word['utf8_span'])].decode(), word['surface'])
-        retained = owner.understand(COMPOSED, 'source')
+            self.assertEqual(ASKED.encode()[slice(*word['utf8_span'])].decode(), word['surface'])
+        retained = owner.understand(ASKED, 'source')
         missing = deepcopy(retained)
         del missing['readings'][0]['bindings']['g']
         with patch.object(owner, 'understand', return_value=missing), patch.object(
                 net, 'load', side_effect=AssertionError('model reached')):
-            self.assertEqual(net.observe(COMPOSED, 'source')['status'], 'DEFER_OPERATOR_WITNESS')
+            self.assertEqual(net.observe(ASKED, 'source')['status'], 'DEFER_OPERATOR_WITNESS')
         detached = deepcopy(retained)
         detached['readings'][0]['bindings']['g']['utf8_span'] = [0, 8]
         with patch.object(owner, 'understand', return_value=detached):
             with self.assertRaises(ValueError):
-                net.project(COMPOSED, 'source')
+                net.project(ASKED, 'source')
 
     def test_all_candidates_scored_without_owner_label_filtering(self):
         model = net.load()
