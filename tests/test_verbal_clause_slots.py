@@ -548,3 +548,71 @@ class FourthRerunAuditFixes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HalFrameV45(unittest.TestCase):
+    """Contract v4.5 (CONTRACT_v4_5_HAL_AR.md): هل is a frame around the clause, not an element.
+    A counter-case is meaningful only once its positive case Q1 reads; Q1 is asserted in each."""
+
+    def read(self, text):
+        return vc.read_text(text, "hal-v45", **NO_INPUT)
+
+    def q1(self):
+        report = self.read("هَلْ حَمَلَ الرَّجُلُ الْكِتَابَ؟")
+        clause = report["clauses"][0]
+        self.assertEqual(clause["status"], "READ")
+        return report, clause
+
+    def test_q1_frame_scope_and_slots(self):
+        report, clause = self.q1()
+        frame = report["question_frame"]
+        self.assertEqual(frame["cue_span"], {"start": 0, "end": 8})
+        self.assertEqual(frame["scope"], [9, len("هَلْ حَمَلَ الرَّجُلُ الْكِتَابَ".encode())])
+        self.assertFalse(frame["offered_to_slots"])
+        self.assertEqual(len(report["clauses"]), 1)
+        self.assertEqual(clause["reading"]["verb"]["surface"], "حَمَلَ")
+        self.assertEqual(clause["reading"]["subject"]["surface"], "الرَّجُلُ")
+        self.assertEqual(clause["reading"]["object"]["surface"], "الْكِتَابَ")
+        surfaces = [d["element"]["surface"] for d in clause["segmentation"]["element_decisions"]]
+        self.assertNotIn("هَلْ", surfaces)
+
+    def test_q5c_question_reports_no_occurrence(self):
+        report, clause = self.q1()
+        self.assertEqual(clause["under_question"], {"particle": "hal", "force": "ASK", "proposition_asserted": False,
+                                                    "occurrence_reported": False})
+        self.assertFalse(report["event_occurrence_established"])
+        self.assertFalse(report["world_truth_established"])
+        self.assertIn("QUESTION_DOES_NOT_REPORT_OCCURRENCE", report["obligations"])
+
+    def test_q1c_nominative_is_not_the_object(self):
+        self.q1()
+        report = self.read("هَلْ حَمَلَ الرَّجُلُ الْكِتَابُ؟")
+        self.assertIsNotNone(report["question_frame"])
+        clause = report["clauses"][-1]
+        self.assertNotEqual(clause["status"], "READ")
+        self.assertFalse(any(a["slot"]["id"] == "OBJECT" and (a["element"] or {}).get("surface") == "الْكِتَابُ"
+                             and a["verdict"] == "FIT" for tr in clause.get("slot_traces", []) for a in tr["attempts"]))
+
+    def test_q2c_q3c_q7c_no_frame_without_the_rule(self):
+        self.q1()
+        for text in ("حَمَلَ الرَّجُلُ هَلْ الْكِتَابَ؟", "هَلْ حَمَلَ الرَّجُلُ الْكِتَابَ.", "أَحَمَلَ الرَّجُلُ الْكِتَابَ؟"):
+            with self.subTest(text=text):
+                report = self.read(text)
+                self.assertIsNone(report["question_frame"])
+                self.assertNotIn("obligations", report)
+                self.assertNotEqual(report["status"], "SIDE_READING_COMPLETE")
+
+    def test_q4_scope_covers_both_clauses(self):
+        text = "هَلْ حَمَلَ الرَّجُلُ الْكِتَابَ ثُمَّ خَرَجَ؟"
+        report = self.read(text)
+        self.assertEqual(report["question_frame"]["scope"], [9, len(text[:-1].encode())])
+        self.assertEqual(report["question_frame"]["scope_covers"], "WHOLE_BODY")
+        self.assertEqual(len(report["clauses"]), 2)
+        self.assertTrue(all(c["under_question"]["occurrence_reported"] is False for c in report["clauses"]))
+
+    def test_q6c_negation_under_hal_is_not_read(self):
+        self.q1()
+        report = self.read("هَلْ لَمْ يَحْمِلْ الرَّجُلُ الْكِتَابَ؟")
+        self.assertIsNotNone(report["question_frame"])
+        self.assertEqual(report["status"], "SIDE_READING_DEFER")
+        self.assertTrue(all(c["status"] != "READ" for c in report["clauses"]))

@@ -30,6 +30,10 @@ v4.2 (CONTRACT_v4_2.md): coverage is not grammar: NO_FIT_IN_INSTALLED_LEXICON wi
   trace, and a certificate resting on it is LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON; a
   case mismatch rules out a slot, not membership in the clause; the existing owner is called on the
   core in role order.
+v4.5 (plan/program_2026-12-02/plan_batch2_reading/CONTRACT_v4_5_HAL_AR.md): a sentence-initial هل, as
+  segmented by the owner's own rule licensed_speech.under_question, is a frame around the clause, not
+  an element: it is offered to no slot, its scope is the body, and the reading is a questioned
+  proposition (force ASK, nothing asserted, no occurrence reported).
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -56,6 +60,8 @@ CONTRACT_V4_1_SHA256 = "d0452b17b915e464be10307d405b2ae9bf7462f389d672ba1de7a295
 CONTRACT_V4_2_SHA256 = "fc0428a6bd07d881558c3c9808d781c653d08eeeb2f9b9249761513b9f5b03ed"
 CONTRACT_V4_3_SHA256 = "b448918ce2a27fe250142a3485e5d71c1ff9a72434df29e2acc47d1a17c3fca0"
 CONTRACT_V4_4_SHA256 = "bff154cfabe8464964bd69eb6b6dd65d7405657c50ac9b270f808b330d7f1823"
+CONTRACT_V4_5_SHA256 = "61557f7ce51b5d3c495ac9fe0eb8abeda1206148e9ffca51afe3d526c31dc228"
+QUESTION_OBLIGATIONS = ["QUESTION_DOES_NOT_REPORT_OCCURRENCE", "QUESTIONED_PROPOSITION_ONLY"]
 CERTIFIED = ("LOCAL_STOP_AT_BOUNDARY_CLUE", "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
 AUTHORITY = "SIDE_READING_DOES_NOT_CHANGE_THE_OWNER_VERDICT"
 BOUNDARY_DOMAIN = {"slots": sorted(["V", "SUBJECT", "OBJECT", "EXT_PP", "COMPLEMENT"]),
@@ -816,12 +822,13 @@ def _failed_trace(tokens, failures):
     return rows
 
 
-def _elements(source):
+def _elements(source, body_start=0):
     """Written elements in order, each with the written clues (comma, end mark) just before it.
-    A thumma is an element like any other; it is flagged as a connective and kept as a clue."""
+    A thumma is an element like any other; it is flagged as a connective and kept as a clue.
+    v4.5 H1: what lies before body_start (the هل frame's cue) is not an element."""
     items, clue = [], []
     for segment in _scan(source):
-        if segment["kind"] == "spacing":
+        if segment["kind"] == "spacing" or segment["span"]["end"] <= body_start:
             continue
         surface = segment["surface"]
         if segment["kind"] == "punctuation" and (surface in CLAUSE_COMMAS or surface in CLAUSE_END):
@@ -878,10 +885,10 @@ def _try(ctx, verbs, cur, faces, element):
     return out
 
 
-def _segment(ctx, source):
+def _segment(ctx, source, body_start=0):
     """Clauses decided element by element (contract v4 A2): a clue never cuts by itself; an element
     that fits a live face joins the clause; a clause closes before an element that fits no face."""
-    items, trailing = _elements(source)
+    items, trailing = _elements(source, body_start)
     groups, connectives, boundaries, segmentation, followers = [], [], [], [], []
     i = 0
     while i < len(items):
@@ -1056,7 +1063,7 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
               "contract_v3_sha256": CONTRACT_V3_SHA256, "contract_v4_sha256": CONTRACT_V4_SHA256,
               "contract_v4_1_sha256": CONTRACT_V4_1_SHA256, "contract_v4_2_sha256": CONTRACT_V4_2_SHA256,
               "contract_v4_3_sha256": CONTRACT_V4_3_SHA256,
-              "contract_v4_4_sha256": CONTRACT_V4_4_SHA256,
+              "contract_v4_4_sha256": CONTRACT_V4_4_SHA256, "contract_v4_5_sha256": CONTRACT_V4_5_SHA256,
               "authority": AUTHORITY, "evidence_authority": "SOURCE_RELATIVE_READING",
               "world_truth_established": False, "event_occurrence_established": False,
               "neural_proposal_used": False}
@@ -1089,7 +1096,10 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     engine = _Reader(source, SCOPE, lexicon.model, None)
     ctx = _Context(engine, loaded, package)
     ctx.lexicon_identity = {"profile_id": report["lexicon"]["profile_id"], "sha256": report["lexicon"]["sha256"]}
-    token_groups, connectives, boundaries, segmentation, followers = _segment(ctx, source)
+    frame = _question_frame(text)
+    report["question_frame"] = frame
+    token_groups, connectives, boundaries, segmentation, followers = _segment(
+        ctx, source, frame["scope"][0] if frame else 0)
     clauses = [read_clause(ctx, tokens, following) for tokens, following in zip(token_groups, followers)]
     for clause, boundary, seg in zip(clauses, boundaries, segmentation):
         clause["boundary"], clause["segmentation"] = boundary, seg
@@ -1133,6 +1143,11 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
                            "topic_slot": "NOT_INSTALLED", "saturation_status": "NOT_ESTABLISHED",
                            "reason": "no paragraph rules or certificates are installed; nothing is claimed beyond the clause link"}
     report["injected_candidate_readings"] = ctx.injected
+    if frame:   # v4.5 H2: every clause in the scope is a questioned proposition (H3)
+        for clause in clauses:
+            clause["under_question"] = {"particle": "hal", "force": "ASK", "proposition_asserted": False,
+                                        "occurrence_reported": False}
+        report["obligations"] = list(QUESTION_OBLIGATIONS)
     report.update(clauses=clauses, relations=relations,
                   status=("SIDE_READING_DEFER" if not read or not all(read) or not all(
                       r["status"] == "APPLIED_IN_SIDE_READING" for r in relations)
@@ -1140,6 +1155,22 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
                           c["boundary"]["status"] not in CERTIFIED + ("END_OF_INPUT",) for c in clauses)
                       else "SIDE_READING_COMPLETE"))
     return report
+
+
+def _question_frame(text):
+    """v4.5 H1/H4: the owner's own segmentation of a sentence-initial هل, or None."""
+    from .licensed_speech import under_question
+    found = under_question(text)
+    if not found:
+        return None
+    body, start, cue = found
+    return {"particle": "hal", "cue_span": {"start": cue[0], "end": cue[1]},
+            "scope": [start, start + len(body.encode())], "scope_covers": "WHOLE_BODY",
+            "scope_alternative_not_applied": "FIRST_CLAUSE_ONLY",
+            "rule": "tools.grammar_catalog.licensed_speech.under_question",
+            "force": "ASK", "proposition_asserted": False, "occurrence_reported": False,
+            "offered_to_slots": False,
+            "negation_exclusion": "OWNER_ONLY (hal_affirmative_only is applied by the owner fragment, not here)"}
 
 
 def _thumma_components():
