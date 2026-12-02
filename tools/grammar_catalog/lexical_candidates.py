@@ -269,7 +269,9 @@ def _verb_occurrence(found, lemma, root, form):
                 break
             if words[j] in ("وبابه", "وبابهما", "باب") :
                 line, text = _line_of(found, i)
-                return {"words": words[i:j + 2], "line": line, "line_text": text, "basis": "BAB_STATEMENT"}
+                return {"words": words[i:j + 2], "line": line, "line_text": text, "basis": "BAB_STATEMENT",
+                        "note": "the bare word before the bab statement may itself be the masdar; the verb is "
+                                "attested by the bab statement that names its conjugation class"}
     core = bare(root)
     imperfect = _occurs(found, [lambda w, c=core: w in ("ي" + c, "ي" + c + "ه", "ي" + c + "ها")])
     if imperfect:

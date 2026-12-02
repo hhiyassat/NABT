@@ -240,7 +240,8 @@ def _clause_options(ctx, tokens, verb):
             return
         prep = _preposition(tokens[i])
         if prep is None:
-            failures.append({"token": tokens[i]["surface"], "span": tokens[i]["span"], "reason": "UNCONSUMED_TOKEN"})
+            failures.append({"token": tokens[i]["surface"], "span": tokens[i]["span"], "reason": "UNCONSUMED_TOKEN",
+                             "open_slots_at_attempt": ["EXT_PP"], "note": "no open slot or extension point accepts it"})
             return
         if i + 1 >= len(tokens):
             failures.append({"token": tokens[i]["surface"], "reason": "PREPOSITION_WITHOUT_OBJECT"})
@@ -260,14 +261,19 @@ def _clause_options(ctx, tokens, verb):
     def after_subject(i, bound):
         # Optional object, then the prepositional tail.
         if i < len(tokens) and _preposition(tokens[i]) is None:
+            if not verb.get("person_evidence", {}).get("valency_witnesses"):
+                # No transitivity witness: the OBJECT slot was never opened, so nothing is tried in it.
+                failures.append({"token": tokens[i]["surface"], "span": tokens[i]["span"], "slot": "OBJECT",
+                                 "reason": "OBJECT_SLOT_NOT_OPENED_NO_TRANSITIVITY_WITNESS",
+                                 "verb": tokens[0]["surface"], "open_slots_at_attempt": ["EXT_PP"]})
+                tail(i, bound)
+                return
             nouns, seen = _nouns(ctx, tokens[i], "direct_object")
             if not nouns:
                 failures.append({"token": tokens[i]["surface"], "span": tokens[i]["span"],
                                  "reason": "NO_ATTESTED_NOUN_READING" if not seen else "ACCUSATIVE_NOT_LICENSED",
-                                 "role": "direct_object", "assignment_statuses": sorted(set(seen))})
-            elif not verb.get("person_evidence", {}).get("valency_witnesses"):
-                failures.append({"token": tokens[i]["surface"], "span": tokens[i]["span"],
-                                 "reason": "TRANSITIVITY_WITNESS_MISSING", "verb": tokens[0]["surface"]})
+                                 "role": "direct_object", "assignment_statuses": sorted(set(seen)),
+                                 "open_slots_at_attempt": ["OBJECT", "EXT_PP"]})
             else:
                 for reading, assignment in nouns:
                     tail(i + 1, bound + [("object", tokens[i], reading, assignment)])
@@ -275,17 +281,18 @@ def _clause_options(ctx, tokens, verb):
 
     # Overt subject: the token after the verb, nominative and agreeing.
     # A first- or second-person verb form carries its own pronoun agent, so no overt agent follows it.
-    if len(tokens) > 1 and _preposition(tokens[1]) is None and vprofile.get("person") != 3:
+    pronoun_next = len(tokens) > 1 and any(r.get("lexical_features", {}).get("pos") == "PRON"
+                                           for r in engine.readings(tokens[1]))
+    if pronoun_next:
+        # A separate pronoun after the verb, for any person: its emphasis reading needs a rule not
+        # installed here. The face is kept PENDING; it is never marked as a proved misfit.
+        failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
+                         "reason": "SEPARATE_PRONOUN_AFTER_VERB_NOT_READ_AS_SUBJECT",
+                         "alternative": "EMPHASIS_OF_THE_VERB_PRONOUN_RULE_NOT_INSTALLED"})
+    if len(tokens) > 1 and _preposition(tokens[1]) is None and vprofile.get("person") != 3 and not pronoun_next:
         failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
                          "reason": "OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", "verb_person": vprofile.get("person")})
-    elif len(tokens) > 1 and _preposition(tokens[1]) is None:
-        pronouns = [r for r in engine.readings(tokens[1]) if r.get("lexical_features", {}).get("pos") == "PRON"]
-        if pronouns:
-            # A separate pronoun after the verb is not read as its overt subject here; reading it as
-            # emphasis of the verb's own pronoun needs its own rule. The alternative is kept as a reason.
-            failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
-                             "reason": "SEPARATE_PRONOUN_AFTER_VERB_NOT_READ_AS_SUBJECT",
-                             "alternative": "EMPHASIS_OF_THE_VERB_PRONOUN_RULE_NOT_INSTALLED"})
+    elif len(tokens) > 1 and _preposition(tokens[1]) is None and vprofile.get("person") == 3:
         nouns, seen = _nouns(ctx, tokens[1], "active_subject")
         if not nouns:
             failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
@@ -342,7 +349,8 @@ def _render(engine, tokens, verb, bound):
             reading["prepositional_phrases"].append({
                 "preposition": {"surface": ptoken["surface"], "span": ptoken["span"]},
                 "object": {**_word(ntoken, noun), "required_case": assignment["required_case"]},
-                "attached_to": "verb", "rule": _rule(engine, "idafa"),
+                "attached_to": "verb", "rule": dict(_rule(engine, "idafa"), rule_content=
+                    "the discourse-policy passage named idafa (Qatr 337-345) covers jarr by preposition as well as idafa"),
                 "sense_candidate": sense, "selected": None, "sense_witness": _witness(key)})
             reading["obligations"].append("PREPOSITION_SENSE_NOT_SELECTED_FROM_TEXT")
     return reading
@@ -431,10 +439,22 @@ def read_clause(ctx, tokens):
     for verb in past:
         options, fails = _clause_options(ctx, tokens, verb)
         failures += fails
-        paths[id(verb)] = options
+        paths[id(verb)] = None
+        kept = []
         for bound in options:
+            core = _core_owner(ctx, tokens, verb, bound)
+            if core["status"] == "EXISTING_OWNER_CALLED" and not any(a["licensed_syntax"] for a in core["analyses"]):
+                # The existing clause owner covers this core and does not license its syntax: the
+                # extension does not overrule it. (An open reference alone is not a refusal.)
+                failures.append({"token": tokens[0]["surface"], "span": tokens[0]["span"],
+                                 "reason": "EXISTING_CORE_OWNER_DOES_NOT_LICENSE_SYNTAX",
+                                 "owner_obligations": sorted({o for a in core["analyses"] for o in a["obligations"]})})
+                continue
+            kept.append((bound, core))
             reading = _render(ctx.engine, tokens, verb, bound)
+            reading["existing_core_owner"] = core
             readings.setdefault(_key(reading), reading)
+            paths[id(verb)] = kept
             if len(readings) > MAX_READINGS:
                 return {"text": text, "utf8_span": span, "status": "DEFER",
                         "reasons": [{"reason": "READING_BUDGET_EXCEEDED", "maximum": MAX_READINGS}]}
@@ -442,7 +462,7 @@ def read_clause(ctx, tokens):
     faces = [{"face": "EMPHASIS_OF_VERB_PRONOUN", "element": {"surface": f["token"], "span": f["span"]},
               "status": "PENDING", "reason": "RULE_NOT_INSTALLED"}
              for f in unique_failures if f.get("reason") == "SEPARATE_PRONOUN_AFTER_VERB_NOT_READ_AS_SUBJECT"]
-    traces = [_trace(ctx, tokens, verb, bound) for verb in past for bound in paths.get(id(verb), [])]
+    traces = [_trace(ctx, tokens, verb, bound, core) for verb in past for bound, core in (paths.get(id(verb)) or [])]
     failed = _failed_trace(tokens, unique_failures)
     if len(readings) == 1:
         out = {"text": text, "utf8_span": span, "status": "READ", "reading": next(iter(readings.values())),
@@ -476,7 +496,7 @@ def _attempt(step, before, token, slot, verdict, evidence, after):
             "evidence": evidence, "state_after": after}
 
 
-def _trace(ctx, tokens, verb, bound):
+def _trace(ctx, tokens, verb, bound, core):
     """The successive states of one complete binding: every addition with its slot, capacity,
     evidence and the state after it. Ends at the core/extension status, never at saturation."""
     engine = ctx.engine
@@ -528,12 +548,14 @@ def _trace(ctx, tokens, verb, bound):
                                      {"operator_template": template, "opens": "COMPLEMENT",
                                       "note": "the word ends here; the preposition's construction does not"}, mid))
             step += 1
-            after = _state(filled, before["open_slots"], ["EXT_PP"], True)
+            after = _state(filled, [s for s in before["open_slots"] if s != "OBJECT"], ["EXT_PP"], True)
+            if "OBJECT" in before["open_slots"]:
+                after["open_but_not_searched"] = ["OBJECT"]
+                after["not_searched_reason"] = "the order V [S] PP O is not covered by this reader"
             attempts.append(_attempt(step, mid, ntoken, "COMPLEMENT", "FILLED",
                                      {"required_case": assignment["required_case"], "assignment_status": assignment["status"],
                                       "lexical_source": noun.get("lexical_source", QAC)}, after))
         step += 1
-    core = _core_owner(ctx, tokens, verb, bound)
     object_status = ("FILLED" if "OBJECT" in filled else
                      "OPEN_OMISSION_LICENCE_NOT_CHECKED" if valency else "NOT_OPENED")
     return {"verb_reading": verb.get("reading_id"), "attempts": attempts,
@@ -570,18 +592,19 @@ def _core_owner(ctx, tokens, verb, bound):
 
 def _failed_trace(tokens, failures):
     """Each failed addition as an attempt: proved obstacles are NO_FIT, missing evidence is PENDING."""
-    proved = {"SUBJECT_AGREEMENT_CONFLICT", "OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", "UNCONSUMED_TOKEN"}
+    proved = {"OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", "UNCONSUMED_TOKEN"}
     slot_of = {"active_subject": "SUBJECT", "direct_object": "OBJECT", "preposition_object": "COMPLEMENT"}
     rows = []
     for n, f in enumerate(failures, start=1):
         statuses = set(f.get("assignment_statuses") or [])
         verdict = ("NO_FIT" if f.get("reason") in proved or statuses == {"CASE_SIGN_INCOMPATIBLE"} else "PENDING")
-        slot = slot_of.get(f.get("role"), "EXT_PP" if f.get("reason") == "UNCONSUMED_TOKEN" else
+        slot = f.get("slot") or slot_of.get(f.get("role"), "EXT_PP" if f.get("reason") == "UNCONSUMED_TOKEN" else
                            "SUBJECT" if "SUBJECT" in str(f.get("reason")) else "V")
         token = next((t for t in tokens if t["surface"] == f.get("token")), None)
         rows.append({"attempt": n, "element": None if token is None else {"surface": token["surface"], "span": token["span"]},
                      "slot": {"id": slot, "capacity": SLOT_CAPACITY.get(slot)}, "verdict": verdict,
-                     "reason": f.get("reason"), "assignment_statuses": sorted(statuses)})
+                     "reason": f.get("reason"), "assignment_statuses": sorted(statuses),
+                     "open_slots_at_attempt": f.get("open_slots_at_attempt")})
     return rows
 
 
@@ -632,6 +655,8 @@ def _antecedents(clauses):
         alternatives = []
         for j, c in enumerate(clauses[:i]):
             if c["status"] != "READ":
+                alternatives.append({"clause": j, "status": "CLAUSE_NOT_READ",
+                                     "note": "nouns of an unread clause are not evaluated as antecedents"})
                 continue
             earlier = c["reading"]["subject"]
             if earlier["kind"] in ("HIDDEN_PRONOUN", "ATTACHED_PRONOUN"):
@@ -640,15 +665,19 @@ def _antecedents(clauses):
                     alternatives.append({"clause": j, "role_there": "subject",
                                          "referent": "SAME_REFERENT_AS_THE_%s_SUBJECT_OF_CLAUSE" % earlier["kind"],
                                          "gender_agreement": "AGREES" if g == profile.get("gender") else "UNKNOWN"})
-            for role in ("subject", "object"):
-                noun = c["reading"].get(role)
+            nouns = [("subject", c["reading"].get("subject")), ("object", c["reading"].get("object"))]
+            nouns += [("preposition_complement", pp["object"]) for pp in c["reading"]["prepositional_phrases"]]
+            for role, noun in nouns:
                 if not noun or noun.get("kind", "OVERT") != "OVERT" or not noun.get("span"):
                     continue
-                g = noun["profile"].get("gender")
+                g, n = noun["profile"].get("gender"), noun["profile"].get("number")
                 if g is not None and profile.get("gender") is not None and g != profile.get("gender"):
                     continue
+                if n is not None and profile.get("number") is not None and n != profile.get("number"):
+                    continue
                 alternatives.append({"clause": j, "role_there": role, "surface": noun["surface"], "span": noun["span"],
-                                     "gender_agreement": "AGREES" if g == profile.get("gender") else "UNKNOWN"})
+                                     "gender_agreement": "AGREES" if g == profile.get("gender") else "UNKNOWN",
+                                     "number_agreement": "AGREES" if n == profile.get("number") else "UNKNOWN"})
         alternatives.append({"referent": "REFERENT_NOT_MENTIONED_IN_TEXT"})
         reading["subject"]["antecedent"] = {
             "status": "OPEN", "selected": None, "alternatives": alternatives,
@@ -691,7 +720,7 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     token_groups, connectives, clues = _split(source)
     clauses = [read_clause(ctx, tokens) for tokens in token_groups]
     for i, clause in enumerate(clauses):
-        clause["boundary"] = _boundary(token_groups, clues, clauses, i)
+        clause["boundary"] = _boundary(ctx, token_groups, clues, clauses, i)
     _antecedents(clauses)
     relations = []
     for connective in connectives:
@@ -733,7 +762,8 @@ def _word_outcome(row):
     cand = any(s["source"] == "ARABIC_NET_CANDIDATE" and (s.get("checked_readings") or s.get("licensed_in_role"))
                for s in sources)
     offered = any(s["source"] == "ARABIC_NET_CANDIDATE" and s.get("checks") for s in sources)
-    row["outcome"] = ("READ_FROM_QAC" if qac else "READ_FROM_CHECKED_CANDIDATE" if cand
+    orth = any(s["source"] == QAC and s.get("orthography") and s.get("verb_readings") for s in sources)
+    row["outcome"] = ("READ_FROM_QAC_VIA_ORTHOGRAPHY_RULE" if orth else "READ_FROM_QAC" if qac else "READ_FROM_CHECKED_CANDIDATE" if cand
                       else "CANDIDATE_ONLY_CONDITIONS_UNMET" if offered else "NO_ANALYSIS_DECLARED_GAP")
     return row
 
@@ -771,18 +801,28 @@ def _survey(ctx, tokens, k):
                                      variant=found[1] if found else None)
             else:
                 result, _ = _guarded(candidates.check_noun, token["surface"], analysis)
-            checks.append({"status": result["status"], "class": result["class"], "candidate": result["candidate"],
+            checks.append({"status": result["status"], "class": result.get("class"), "candidate": result["candidate"],
+                           "conditions": [{"condition": c["condition"], "met": c["met"]} for c in result.get("conditions", [])],
                            "unmet": result.get("unmet") or [c["condition"] for c in result["conditions"] if not c["met"]]})
     row["candidates"] = {"input_status": ctx.loaded.get("status"), "entry": entry is not None, "checks": checks,
                          "frozen_package": (entry or {}).get("frozen_package") or frozen.lookup(ctx.package, token["surface"])
                          and {k: v for k, v in frozen.lookup(ctx.package, token["surface"]).items() if k != "analyses"}}
     qac = (row["qac"]["verb_readings"] or row["qac"]["noun_readings_with_settled_construction"]
            or row.get("orthography", {}).get("verb_readings"))
-    row["summary"] = ("QAC_READING" if qac else "OPERATOR" if row.get("operator") else
-                      "CHECKED_CANDIDATE" if any(c["status"] == "CHECKED_BY_NABT" for c in checks) else
-                      "QAC_READING_CONSTRUCTION_UNSETTLED" if row["qac"]["noun_readings"] else
-                      "CHECKED_CANDIDATE" if any(c["status"] == "CHECKED_BY_NABT" for c in checks) else
-                      "CANDIDATE_ONLY_CONDITIONS_UNMET" if checks else "NO_ANALYSIS_DECLARED_GAP")
+    labels = []
+    if row["qac"]["verb_readings"] or row["qac"]["noun_readings_with_settled_construction"]:
+        labels.append("QAC_READING")
+    elif row["qac"]["noun_readings"]:
+        labels.append("QAC_READING_CONSTRUCTION_UNSETTLED")
+    if row.get("orthography", {}).get("verb_readings"):
+        labels.append("QAC_READING_VIA_" + row["orthography"]["rule"])
+    if row.get("operator"):
+        labels.append("OPERATOR")
+    if any(c["status"] == "CHECKED_BY_NABT" for c in checks):
+        labels.append("CHECKED_CANDIDATE")
+    elif checks:
+        labels.append("CANDIDATE_ONLY_CONDITIONS_UNMET")
+    row["summary"] = "+".join(labels) or "NO_ANALYSIS_DECLARED_GAP"
     return row
 
 
@@ -797,28 +837,48 @@ def _guarded(check, surface, analysis, **kwargs):
                 "conditions": [], "unmet": ["CANDIDATE_WELL_FORMED"]}, None
 
 
-def _boundary(groups, clues, clauses, i):
-    """Why clause i is closed: the written clue is kept, and the next element must have no fit in
-    any open slot or extension point of this clause; the next clause must open its own V slot."""
+def _boundary(ctx, groups, clues, clauses, i):
+    """Why clause i stops: the written clue is kept; the element that follows is checked against
+    every slot still open (and the extension point) in this clause; the next clause must fill its
+    own V slot. If the following element could fit, the boundary is not certified."""
     clue = clues[i] if i < len(clues) else []
     nxt = groups[i + 1][0] if i + 1 < len(groups) else None
-    opened = None
-    if nxt is not None and i + 1 < len(clauses):
-        first = next((a for a in clauses[i + 1].get("slot_traces", [{}])[0].get("attempts", [])
-                      if a["slot"]["id"] == "V"), None) if clauses[i + 1].get("slot_traces") else None
-        opened = "V_FILLED" if first else "V_NOT_FILLED"
-    kinds = [c["kind"] for c in clue]
-    if nxt is None:
-        fit = "END_OF_INPUT"
-    elif "THUMMA" in kinds:
-        fit = "NO_FIT: ثُمَّ is a clause connective (policy clause_conjunction), not a noun or preposition for an open slot"
+    thumma = next((c for c in clue if c["kind"] == "THUMMA"), None)
+    clause = clauses[i]
+    if clause.get("slot_traces"):
+        final = clause["slot_traces"][0]["attempts"][-1]["state_after"]
+        open_slots = final["open_slots"] + final["extension_points"]
     else:
-        fit = "NO_FIT: a verb reading cannot fill SUBJECT, OBJECT or EXT_PP of this clause"
-    return {"clues_kept_from_source": clue, "next_element": None if nxt is None else {"surface": nxt["surface"], "span": nxt["span"]},
-            "next_element_fit_here": fit, "next_clause_opens": opened,
-            "status": "LOCAL_STOP_AT_BOUNDARY_CLUE" if clue else "END_OF_INPUT",
-            "certificate": "CLUE_AND_NO_FIT" + ("_AND_NEW_V_SLOT" if opened == "V_FILLED" else ""),
+        open_slots = sorted({s for v in clause.get("verb_slot", []) for s in v["opens"]})
+    checks = []
+    for label, element in (("connective", thumma), ("next_word", nxt)):
+        if element is None:
+            continue
+        token = element if "token_id" in element else None
+        fits = []
+        if "EXT_PP" in open_slots and _preposition(element):
+            fits.append("EXT_PP")
+        if token is not None:
+            for slot, role in (("SUBJECT", "active_subject"), ("OBJECT", "direct_object")):
+                if slot in open_slots and _nouns(ctx, token, role)[0]:
+                    fits.append(slot)
+        elif any(r["kind"] == "noun" for r in ctx.engine.readings(_connective_token(ctx, element))):
+            fits.append("NOUN_READING_OF_CONNECTIVE")
+        checks.append({"element": label, "surface": element["surface"], "span": element["span"],
+                       "open_slots_checked": open_slots, "fits": fits, "verdict": "NO_FIT" if not fits else "FIT_POSSIBLE"})
+    nv = clauses[i + 1].get("verb_slot") if i + 1 < len(clauses) else None
+    opened = None if nxt is None else ("V_FILLED" if nv else "V_NOT_FILLED")
+    certified = all(c["verdict"] == "NO_FIT" for c in checks) and (nxt is None or opened == "V_FILLED")
+    return {"clues_kept_from_source": clue, "following_checks": checks, "next_clause_opens": opened,
+            "status": ("END_OF_INPUT" if nxt is None else
+                       "LOCAL_STOP_CERTIFIED" if certified else "BOUNDARY_NOT_CERTIFIED"),
+            "certificate": "CLUE + NO_FIT(following, open slots) + NEXT_V_FILLED" if certified and nxt is not None else None,
             "not_a_saturation_claim": True}
+
+
+def _connective_token(ctx, element):
+    from nabt.discourse_reader import _token as make_token
+    return make_token(ctx.engine.source, {"kind": "written_run", "surface": element["surface"], "span": element["span"]})
 
 
 def _word_level(tokens, k):

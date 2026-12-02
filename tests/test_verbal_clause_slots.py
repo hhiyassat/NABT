@@ -72,7 +72,9 @@ class SlotReading(unittest.TestCase):
 
     def test_boundary_is_clue_plus_no_fit_never_saturation(self):
         boundary = self.report["clauses"][0]["boundary"]
-        self.assertEqual(boundary["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        self.assertEqual(boundary["status"], "LOCAL_STOP_CERTIFIED")
+        self.assertEqual([c["verdict"] for c in boundary["following_checks"]], ["NO_FIT", "NO_FIT"])
+        self.assertEqual(boundary["next_clause_opens"], "V_FILLED")
         self.assertTrue(boundary["not_a_saturation_claim"])
         self.assertIn("THUMMA", [c["kind"] for c in boundary["clues_kept_from_source"]])
         self.assertEqual(self.report["paragraph"]["saturation_status"], "NOT_ESTABLISHED")
@@ -179,6 +181,38 @@ class CounterCases(unittest.TestCase):
             path.write_bytes(original)
         self.assertEqual(path.read_bytes(), original)
         self.assertTrue(gateway.accept_output(receipt, expected_request=request)["valid"])
+
+class ReviewFixes(unittest.TestCase):
+    """Monitor/auditor findings of 2026-12-03, each turned into a check."""
+
+    def test_pronoun_face_kept_for_first_person_verb(self):
+        report = vc.read_text("قُلْتُ أَنَا.", "pronoun-face", candidate_path=Path("/nonexistent/c.json"),
+                              package_path=Path("/nonexistent/p.tsv"))
+        clause = report["clauses"][0]
+        self.assertEqual([f["face"] for f in clause["pending_faces"]], ["EMPHASIS_OF_VERB_PRONOUN"])
+        self.assertFalse([a for a in clause["failed_attempts"]
+                          if a["element"] and a["element"]["surface"] == "أَنَا" and a["verdict"] == "NO_FIT"
+                          and a["slot"]["id"] == "SUBJECT"])
+
+    def test_nothing_is_tried_in_an_unopened_object_slot(self):
+        report = vc.read_text("خَرَجَ الرَّجُلُ الْبَيْتَ.", "unopened", candidate_path=Path("/nonexistent/c.json"),
+                              package_path=Path("/nonexistent/p.tsv"))
+        tried = [a for a in report["clauses"][0]["failed_attempts"] if a["slot"]["id"] == "OBJECT"]
+        self.assertTrue(tried)
+        self.assertEqual({a["reason"] for a in tried}, {"OBJECT_SLOT_NOT_OPENED_NO_TRANSITIVITY_WITNESS"})
+        self.assertEqual({a["verdict"] for a in tried}, {"PENDING"})
+
+    def test_existing_core_owner_refusal_is_binding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = candidate_file(folder, [{"surface": "أَغْلَقَ", "analyses": [FORM_IV]}])
+            with patch.object(vc._Reader, "verbal", return_value=[]):
+                report = vc.read_text(CLAUSE, "owner-refuses", candidate_path=path,
+                                      package_path=Path(folder) / "absent.tsv")
+        first = report["clauses"][0]
+        self.assertEqual(first["status"], "DEFER")
+        self.assertIn("EXISTING_CORE_OWNER_DOES_NOT_LICENSE_SYNTAX", {f["reason"] for f in first["reasons"]})
+        self.assertEqual(report["relations"][0]["status"], "NOT_APPLIED")
+
 
 if __name__ == "__main__":
     unittest.main()
