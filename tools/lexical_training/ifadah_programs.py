@@ -143,6 +143,11 @@ def understand(text, source_id):
         except NabtError as error:
             owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'DEFER',
                                        'reasons': [{'reason': 'READER_ERROR', 'code': error.code}]}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+            # A pinned witness or input that does not replay defers the side reading; it never
+            # takes down the owner's own result.
+            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'DEFER',
+                                       'reasons': [{'reason': 'READER_ERROR', 'error': type(error).__name__}]}
     return owner
 
 

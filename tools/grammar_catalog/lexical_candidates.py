@@ -30,7 +30,7 @@ INPUT_SCHEMA = "arabic-net.word-candidates-for-nabt.v1"
 DEFAULT_INPUT = ROOT / "artifacts/local/external/arabic_net_candidates.json"
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 INVENTORY = "tools/grammar_catalog/data/lexical_candidates_v1.json"
-INVENTORY_SHA256 = "0de899d19588e83ecbf5d4eceb0a0f43890d8ba19cd551854c2c55260b497c9c"
+INVENTORY_SHA256 = "0f6b48a3404edecdbb99a7a86e8ff1a1b387b7a2c26c0557548a29c5941f9992"
 SUKUN, KASRA, FATHA, SHADDA = "ْ", "ِ", "َ", "ّ"
 SUN = "تثدذرزسشصضطظلن"
 SOUND_FINAL = set("بتثجحخدذرزسشصضطظعغفقكلمنهة")   # stems ending in ا ى و ي ء are not covered
@@ -72,12 +72,18 @@ def load_input(path=None):
         return {"status": "CANDIDATE_INPUT_INVALID", "path": str(path)}
     if type(doc) is not dict or doc.get("schema") != INPUT_SCHEMA or type(doc.get("entries")) is not list:
         return {"status": "CANDIDATE_INPUT_INVALID", "path": str(path)}
+    entries = {}
+    for e in doc["entries"]:
+        if (type(e) is not dict or type(e.get("surface")) is not str or type(e.get("analyses")) is not list
+                or any(type(a) is not dict for a in e["analyses"])):
+            return {"status": "CANDIDATE_INPUT_INVALID", "path": str(path), "reason": "MALFORMED_ENTRY"}
+        entries[e["surface"]] = e
     shown = path.resolve()
     if shown.is_relative_to(ROOT):
         shown = shown.relative_to(ROOT)
     return {"status": "CANDIDATE_INPUT_LOADED", "path": str(shown), "sha256": sha256(raw).hexdigest(),
             "producer": doc.get("producer"), "authority": doc.get("authority"),
-            "entries": {e.get("surface"): e for e in doc["entries"] if type(e) is dict}}
+            "entries": entries}
 
 
 def for_surface(loaded, surface):
@@ -176,13 +182,14 @@ def check_verb(surface, analysis, *, variant=None):
                             pos=analysis.get("pos"), aspect=analysis.get("aspect"), voice=analysis.get("voice")))
     if type(root) is not str:
         conds.append(_condition("CANDIDATE_HAS_ROOT", False, root=root))
-    if not is_past_active or type(root) is not str:
+    if not is_past_active or type(root) is not str or type(form) is not str:
         result["status"] = "CANDIDATE_ONLY"
         result["unmet"] = [c["condition"] for c in conds if not c["met"]]
         return result, None
     from nabt.derivation import generate_derivation
+    found = entry(root)
     targets = [surface] + ([variant["matched_form"]] if variant else [])
-    generated = None
+    matches = []
     tried = []
     for pattern_id in PAST_PATTERNS.get(form, ()):
         try:
@@ -190,26 +197,30 @@ def check_verb(surface, analysis, *, variant=None):
         except NabtError as error:
             tried.append({"pattern": pattern_id, "error": error.code})
             continue
+        # The generator writes hamza unseated (ء). Its written seat is taken only from the pinned
+        # dictionary's own spelling of the lemma (checked under LEMMA_IN_ENTRY), never assumed.
         written = ("أ" + stem[1:]) if stem.startswith("ء") else stem
         for person, (ending, profile) in ENDINGS.items():
             full = written + ending
             tried.append({"pattern": pattern_id, "person": person, "generated": full})
             for target in targets:
                 if canonical_marks(full) == canonical_marks(target):
-                    generated = {"pattern": pattern_id, "person": person, "profile": profile, "generated": full,
-                                 "matched": target, "stem": stem, "written_stem": written, "lemma": written + FATHA}
-    witnesses = ["past_known_by_quiescent_feminine_ta"]
-    if generated and generated["stem"].startswith("ء"):
-        witnesses.append("initial_hamza_of_form_iv_written_alif")
-    conds.append(_condition("FORM_GENERATED", generated, tried=tried if not generated else None,
+                    matches.append({"pattern": pattern_id, "person": person, "profile": profile, "generated": full,
+                                    "matched": target, "stem": stem, "written_stem": written, "lemma": written + FATHA})
+    generated = matches[0] if len(matches) == 1 else None
+    conds.append(_condition("FORM_GENERATED", generated, tried=tried if not matches else None,
+                            several=[{k: m[k] for k in ("pattern", "person")} for m in matches] if len(matches) > 1 else None,
                             generated=generated and {k: generated[k] for k in ("pattern", "person", "generated", "matched")},
                             installed_forms=sorted(PAST_PATTERNS), owner="src/nabt/derivation.generate_derivation",
-                            witnesses=[witness(w) for w in witnesses] if generated else None))
-    found = entry(root)
+                            witness=witness("past_known_by_quiescent_feminine_ta") if generated else None,
+                            note="Qatr 55: the past is known by the quiescent feminine ta and is built on fatha"))
     conds.append(_condition("ROOT_ENTRY", found, entry=found and _cite(found)))
     lemma = bare(generated["lemma"]) if generated else None
-    in_entry = found and lemma and _occurs(found, [lambda w, l=lemma: w == l])
-    conds.append(_condition("LEMMA_IN_ENTRY", in_entry, lemma=lemma, occurrence=in_entry or None))
+    in_entry = found and lemma and _verb_occurrence(found, lemma, root, form)
+    conds.append(_condition("LEMMA_IN_ENTRY", in_entry, lemma=lemma, occurrence=in_entry or None,
+                            rule="form IV: the written lemma أفعل (its masdar is إفعال, so it is a verb and its hamza seat is the "
+                                 "dictionary's spelling); form I: the lemma followed in the same sentence by a باب statement, "
+                                 "or the imperfect يفعل in the entry; a bare letter match may be the masdar"))
     transitivity = None
     if found and generated:
         core = bare(root)
@@ -245,12 +256,34 @@ def check_verb(surface, analysis, *, variant=None):
     return result, reading
 
 
+def _verb_occurrence(found, lemma, root, form):
+    """The lemma used as a verb in the entry, not a masdar with the same letters."""
+    if form == "IV":
+        return _occurs(found, [lambda w, l=lemma: w == l])
+    words = _words(found["text"])
+    for i, w in enumerate(words):
+        if w != lemma:
+            continue
+        for j in range(i + 1, min(i + 16, len(words))):
+            if words[j] == "و":
+                break
+            if words[j] in ("وبابه", "وبابهما", "باب") :
+                line, text = _line_of(found, i)
+                return {"words": words[i:j + 2], "line": line, "line_text": text, "basis": "BAB_STATEMENT"}
+    core = bare(root)
+    imperfect = _occurs(found, [lambda w, c=core: w in ("ي" + c, "ي" + c + "ه", "ي" + c + "ها")])
+    if imperfect:
+        return {**imperfect, "basis": "IMPERFECT_IN_ENTRY"}
+    return None
+
+
 def check_noun(surface, analysis):
     """Conditions for a noun candidate; returns (result, supplementary index entry or None)."""
     root = analysis.get("root")
     result = {"schema": SCHEMA, "class": "noun", "candidate": _brief(analysis), "conditions": []}
     conds = result["conditions"]
     is_noun = type(analysis.get("pos")) is str and not analysis["pos"].startswith("فعل")
+    pattern = analysis.get("pattern")
     conds.append(_condition("CANDIDATE_IS_NOUN", is_noun, pos=analysis.get("pos")))
     clusters = lookup_clusters(surface)
     if type(root) is not str:
@@ -272,11 +305,22 @@ def check_noun(surface, analysis):
     occurrence = found and (_occurs(found, [lambda w, s=stem: w == "ال" + s]) or named)
     conds.append(_condition("STEM_IN_ENTRY", occurrence, stem=stem, occurrence=occurrence or None,
                             rule="cited with ال, or as a name (X اسم امرأة/رجل)"))
+    shape = _pattern_matches(pattern, root, stem_clusters, article)
+    conds.append(_condition("PATTERN_MATCHES_HARAKAT", shape["met"], pattern=pattern, **shape))
+    final_marks = clusters[-1][1]
+    indefinite_bare = (not article and final_marks & VOWELS and not final_marks & set("ًٌٍ"))
+    conds.append(_condition("INDEFINITE_FORM_HAS_TANWIN", not indefinite_bare,
+                            note="without ال and outside an idafa (not covered here) an inflected noun ends in tanwin"))
     final = stem[-1:]
-    inflected = final in SOUND_FINAL
+    boundary = None
+    if final not in SOUND_FINAL:
+        boundary = "STEM_FINAL_NOT_COVERED"
+    elif named:
+        boundary = "PROPER_NAME_MAY_BE_DIPTOTE"
+    inflected = boundary is None
     conds.append(_condition("CONSTRUCTION_INFLECTED", inflected, final_letter=final,
                             witness=witness("noun_is_inflected_by_default") if inflected else None,
-                            boundary=None if inflected else "STEM_FINAL_NOT_COVERED"))
+                            boundary=boundary))
     gender, basis = None, None
     if final == "ة":
         gender, basis = "feminine", "FINAL_TA_MARBUTA"
@@ -285,7 +329,8 @@ def check_noun(surface, analysis):
     elif named:
         gender, basis = "masculine", "DICTIONARY_SAYS_NAME_OF_A_MAN"
     conds.append(_condition("GENDER", gender, gender=gender, basis=basis))
-    needed = ("ROOT_ENTRY", "STEM_IN_ENTRY", "CONSTRUCTION_INFLECTED")
+    needed = ("ROOT_ENTRY", "STEM_IN_ENTRY", "PATTERN_MATCHES_HARAKAT", "INDEFINITE_FORM_HAS_TANWIN",
+              "CONSTRUCTION_INFLECTED")
     ok = all(c["met"] for c in conds if c["condition"] in needed)
     result["status"] = "CHECKED_BY_NABT" if ok else "CANDIDATE_ONLY"
     result["unmet"] = [c["condition"] for c in conds if not c["met"]]
@@ -309,6 +354,37 @@ def check_noun(surface, analysis):
             "variant": "candidate_checked_by_nabt", "voice": None}
     body["lexical_id"] = sha256(json.dumps(body, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return result, body
+
+
+HAMZA_SEATS = set("ءأإؤئ")
+
+
+def _pattern_matches(pattern, root, stem_clusters, article):
+    """Fill the candidate's vowelled pattern (ف ع ل) with the root and compare letter by letter and
+    mark by mark with the written stem. The final cluster's vowels are the case and are not compared;
+    the shadda of a sun letter after ال is the article's assimilation. A root hamza may be written on
+    any seat (the stem's spelling is the dictionary's, checked under STEM_IN_ENTRY)."""
+    if type(pattern) is not str or type(root) is not str or len(root) != 3:
+        return {"met": False, "reason": "NO_TRILITERAL_PATTERN"}
+    slots = {"ف": root[0], "ع": root[1], "ل": root[2]}
+    filled = lookup_clusters("".join(slots.get(c, c) for c in pattern))
+    if not filled:
+        return {"met": False, "reason": "PATTERN_NOT_IN_LOOKUP_PROFILE"}
+    if len(filled) != len(stem_clusters):
+        return {"met": False, "reason": "CLUSTER_COUNT_DIFFERS", "filled": len(filled), "observed": len(stem_clusters)}
+    for i, (a, b) in enumerate(zip(stem_clusters, filled)):
+        if a[0] != b[0] and not (a[0] in HAMZA_SEATS and b[0] in HAMZA_SEATS):
+            return {"met": False, "reason": "LETTER_DIFFERS", "position": i}
+        left, right = set(a[1]), set(b[1])
+        if i == 0 and article and a[0] in SUN:
+            left.discard(SHADDA)
+        if i == len(filled) - 1:
+            left, right = left - VOWELS, right - VOWELS
+        if left & VOWELS and right & VOWELS and left & VOWELS != right & VOWELS:
+            return {"met": False, "reason": "VOWEL_DIFFERS", "position": i}
+        if (SHADDA in left) != (SHADDA in right):
+            return {"met": False, "reason": "SHADDA_DIFFERS", "position": i}
+    return {"met": True}
 
 
 def _brief(analysis):

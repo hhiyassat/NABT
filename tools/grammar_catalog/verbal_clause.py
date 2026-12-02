@@ -10,7 +10,8 @@ clauses are read, and its ordering may be of the report, not of the events (Mugh
 No event occurrence, world truth or speaker intention is established.
 
 v2 (contract plan/stage_verbal_clause_2026-12-02/01_contract/CONTRACT_v2.json, sha256 d0807064...):
-- the lexicon is read through the opt-in QAC lookup profile that projects the recitation maddah;
+- the lexicon is the pinned QAC with the recitation maddah projected out (qac_maddah_projection;
+  frozen runtime files unchanged);
 - a final kasra before a word opening with hamzat al-wasl is matched as the sukun form (two sukuns);
 - when the pinned lexicon has no licensed reading, external candidates (arabic-net export) are
   checked by tools.grammar_catalog.lexical_candidates; only checked candidates are read, the rest
@@ -21,7 +22,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 
-from nabt.corpus_evidence import LOOKUP_MADDA_ID, lookup_clusters, lookup_key, template_matches
+from nabt.corpus_evidence import lookup_clusters, lookup_key, template_matches
 from nabt.discourse_reader import _Reader, _profile, _token
 from nabt.errors import NabtError
 from nabt.inflection_reader import _OPERATORS as PREPOSITION_OPERATORS, _read_run
@@ -170,7 +171,7 @@ def _nouns(ctx, token, role):
     for analysis in entry.get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
         if str(analysis.get("pos", "")).startswith("فعل"):
             continue
-        result, body = candidates.check_noun(token["surface"], analysis)
+        result, body = _guarded(candidates.check_noun, token["surface"], analysis)
         checks.append(result)
         if body is None:
             continue
@@ -346,13 +347,14 @@ def _verbs(ctx, tokens):
     for analysis in entry.get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
         if not str(analysis.get("pos", "")).startswith("فعل"):
             continue
-        result, reading = candidates.check_verb(token["surface"], analysis,
-                                                variant=found[1] if found else None)
+        result, reading = _guarded(candidates.check_verb, token["surface"], analysis,
+                                   variant=found[1] if found else None)
         checks.append(result)
         if reading is not None:
             reading = dict(reading, lexical_source=CANDIDATE, reading_id=sha256(json.dumps(
                 result["candidate"], ensure_ascii=False, sort_keys=True).encode()).hexdigest())
-            if found and canonical_marks(result["conditions"][1]["generated"]["matched"]) != canonical_marks(token["surface"]):
+            matched = next(c for c in result["conditions"] if c["condition"] == "FORM_GENERATED")["generated"]["matched"]
+            if found and canonical_marks(matched) != canonical_marks(token["surface"]):
                 reading["orthography"] = found[1]
             readings.append(reading)
     ctx.log(token, "ARABIC_NET_CANDIDATE", role="verb", checks=checks, checked_readings=len(readings))
@@ -442,16 +444,24 @@ def read_text(text, source_id, *, candidate_path=None):
               "world_truth_established": False, "event_occurrence_established": False,
               "neural_proposal_used": False}
     try:
-        from tools.attested_lexical_loader import load_attested_lexicon
-        lexicon = load_attested_lexicon(lookup_id=LOOKUP_MADDA_ID)
+        from .qac_maddah_projection import load as load_projected_lexicon
+        lexicon = load_projected_lexicon()
     except (OSError, NabtError) as error:
         return {**report, "status": "DEFER", "reasons": [{"reason": "ATTESTED_LEXICON_UNAVAILABLE",
                 "error": getattr(error, "code", type(error).__name__)}]}
     report["lexicon"] = {"profile_id": lexicon.report["profile_id"], "sha256": lexicon.report["source"]["sha256"],
                          "lookup_id": lexicon.report["model_summary"]["lookup_id"],
+                         "projection": lexicon.report["projection"],
                          "inventory_sha256": lexicon.report["model_summary"]["inventory_sha256"],
                          "authority": lexicon.report["source"]["authority"]}
     loaded = candidates.load_input(candidate_path)
+    if loaded.get("status") == "CANDIDATE_INPUT_LOADED":
+        try:   # the checks' own pinned witnesses and dictionary must replay before any candidate is used
+            candidates.inventory()
+            candidates.dictionary()
+        except (OSError, ValueError) as error:
+            loaded = {"status": "CANDIDATE_CHECKS_UNAVAILABLE", "error": type(error).__name__,
+                      "input_sha256": loaded.get("sha256")}
     report["candidate_input"] = {k: v for k, v in loaded.items() if k != "entries"}
     # The word owner accepts only [a-z][a-z0-9_]* identities; derive one and keep the original.
     internal_id = "clause_" + sha256(source_id.encode("utf-8")).hexdigest()[:24]
@@ -505,13 +515,16 @@ def _survey(ctx, tokens, k):
     whether that is a reading, a candidate with unmet conditions, or a declared gap. No role."""
     engine, token = ctx.engine, tokens[k]
     rows = engine.readings(token)
+    nouns = [r for r in rows if r["kind"] == "noun" and not r.get("annotation_only")]
     row = {"surface": token["surface"], "span": token["span"], "clause_position": k,
            "qac": {"verb_readings": len(engine.verbs(token)),
-                   "noun_readings": sum(r["kind"] == "noun" and not r.get("annotation_only") for r in rows),
+                   "noun_readings": len(nouns),
+                   "noun_readings_with_settled_construction": sum(r.get("construction") is not None for r in nouns),
                    "particle_readings": sum(r["kind"] == "particle" for r in rows)}}
     if _preposition(token) is not None:
         row["operator"] = _preposition(token)
-    found = _iltiqa_variant(token, tokens[k + 1] if k + 1 < len(tokens) else None)
+    # The two-sukun form is tried where the reader tries it: the clause's first word (the verb).
+    found = _iltiqa_variant(token, tokens[k + 1]) if k == 0 and len(tokens) > 1 else None
     if found:
         row["orthography"] = {"rule": found[1]["rule"], "matched_form": found[1]["matched_form"],
                               "verb_readings": len(engine.verbs(found[0]))}
@@ -520,14 +533,29 @@ def _survey(ctx, tokens, k):
     if entry is not None:
         for analysis in entry.get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
             if str(analysis.get("pos", "")).startswith("فعل"):
-                result, _ = candidates.check_verb(token["surface"], analysis, variant=found[1] if found else None)
+                result, _ = _guarded(candidates.check_verb, token["surface"], analysis,
+                                     variant=found[1] if found else None)
             else:
-                result, _ = candidates.check_noun(token["surface"], analysis)
+                result, _ = _guarded(candidates.check_noun, token["surface"], analysis)
             checks.append({"status": result["status"], "class": result["class"], "candidate": result["candidate"],
                            "unmet": result.get("unmet") or [c["condition"] for c in result["conditions"] if not c["met"]]})
     row["candidates"] = {"input_status": ctx.loaded.get("status"), "entry": entry is not None, "checks": checks}
-    qac = row["qac"]["verb_readings"] or row["qac"]["noun_readings"] or row.get("orthography", {}).get("verb_readings")
+    qac = (row["qac"]["verb_readings"] or row["qac"]["noun_readings_with_settled_construction"]
+           or row.get("orthography", {}).get("verb_readings"))
     row["summary"] = ("QAC_READING" if qac else "OPERATOR" if row.get("operator") else
+                      "CHECKED_CANDIDATE" if any(c["status"] == "CHECKED_BY_NABT" for c in checks) else
+                      "QAC_READING_CONSTRUCTION_UNSETTLED" if row["qac"]["noun_readings"] else
                       "CHECKED_CANDIDATE" if any(c["status"] == "CHECKED_BY_NABT" for c in checks) else
                       "CANDIDATE_ONLY_CONDITIONS_UNMET" if checks else "NO_ANALYSIS_DECLARED_GAP")
     return row
+
+
+def _guarded(check, surface, analysis, **kwargs):
+    """A malformed candidate is reported, never allowed to stop the reading."""
+    try:
+        return check(surface, analysis, **kwargs)
+    except (TypeError, AttributeError, KeyError, ValueError) as error:
+        brief = analysis if type(analysis) is dict else {}
+        return {"schema": candidates.SCHEMA, "status": "CANDIDATE_MALFORMED", "error": type(error).__name__,
+                "candidate": {k: brief.get(k) for k in ("location", "root", "pattern", "pos")},
+                "conditions": [], "unmet": ["CANDIDATE_WELL_FORMED"]}, None

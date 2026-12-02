@@ -19,18 +19,6 @@
     38763
    ]
   },
-  "initial_hamza_of_form_iv_written_alif": {
-   "lines": [
-    10558,
-    10558
-   ],
-   "path": "src/nabt/data/source_evidence/ibn_aqil.txt",
-   "sha256": "8f0d28dd738ff0a825d61ad40b6be706c9c1628d56486e8532222d7dee57164c",
-   "utf8_span": [
-    988051,
-    988182
-   ]
-  },
   "kasra_before_wasl_ma_ibnik": {
    "lines": [
     5161,

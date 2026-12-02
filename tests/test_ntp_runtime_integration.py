@@ -372,8 +372,19 @@ class PublicSourceReplay(unittest.TestCase):
         self.assertFalse(gateway.accept_output(forged, expected_request=req)['valid'])
 
     def test_program_observation_requires_fresh_source_bound_replay(self):
+        # hal over a negation is excluded by the owner (Mughni 8104-8105): replayed, deferred, unobserved.
+        refused = request({'schema': ifadah_programs.SCHEMA, 'mode': 'understand',
+                           'source_id': 'program-source', 'text': 'هَلْ لَيْسَ الْكَاتِبُ حَاضِرًا؟'})
+        receipt = gateway.run(refused)
+        self.assertTrue(gateway.accept_output(receipt, expected_request=refused)['valid'])
+        owner_result = receipt['execution']['owner_result']['owner_result']
+        self.assertEqual(owner_result['status'], 'DEFER')
+        self.assertIsNone(owner_result['accepted_program'])
+        self.assertEqual(receipt['execution']['owner_result']['program_choice_observation']['observation']['status'],
+                         'DEFER_OUTSIDE_FRAGMENT')
+        # The source-bound replay boundary on an observed operator source.
         req = request({'schema': ifadah_programs.SCHEMA, 'mode': 'understand',
-                       'source_id': 'program-source', 'text': 'هَلْ لَيْسَ الْكَاتِبُ حَاضِرًا؟'})
+                       'source_id': 'program-source', 'text': 'لَيْسَ الْكَاتِبُ حَاضِرًا'})
         receipt = gateway.run(req)
         self.assertEqual(receipt['status'], 'EXECUTED', receipt)
         accepted = gateway.accept_output(receipt, expected_request=req)
@@ -383,8 +394,7 @@ class PublicSourceReplay(unittest.TestCase):
         self.assertEqual(observation['source_id'], 'program-source')
         self.assertFalse(result['neural_selection_permitted'])
         self.assertEqual(result['owner_result']['accepted_program'], {
-            'op': 'ask', 'body': {'op': 'negation', 'body': {
-                'op': 'predication', 'subject': 0, 'predicate': 0}}})
+            'op': 'negation', 'body': {'op': 'predication', 'subject': 0, 'predicate': 0}})
         self.assertEqual(observation['status'], 'PROPOSED')
         self.assertEqual([item['name'] for item in observation['observations'][0]['scores']],
                          ['negation', 'wish', 'ask', 'ask_negation'])
@@ -397,7 +407,9 @@ class PublicSourceReplay(unittest.TestCase):
 
 class ConditionalProgramObservations(unittest.TestCase):
     def test_understanding_observes_original_operators_without_gold_inputs(self):
-        source = 'هَلْ لَيْسَ الْكَاتِبُ حَاضِرًا؟'
+        # hal over a negation is no longer read (Mughni 8104-8105); the observation boundary is
+        # checked on a source whose operator the owner reads.
+        source = 'لَيْسَ الْكَاتِبُ حَاضِرًا'
         lesson = {'schema': ifadah_programs.SCHEMA, 'mode': 'understand',
                   'source_id': 'operator-source', 'text': source}
         expected = teaching.run_lesson(lesson)
@@ -417,7 +429,7 @@ class ConditionalProgramObservations(unittest.TestCase):
         self.assertFalse(observation['neural_selection_permitted'])
         self.assertNotIn('accepted_program', observation)
         occurrences = observation['observations'][0]['operator_occurrences']
-        self.assertEqual([item['surface'] for item in occurrences], ['هَلْ', 'لَيْسَ'])
+        self.assertEqual([item['surface'] for item in occurrences], ['لَيْسَ'])
         for item in occurrences:
             start, end = item['utf8_span']
             self.assertEqual(source.encode()[start:end].decode(), item['surface'])

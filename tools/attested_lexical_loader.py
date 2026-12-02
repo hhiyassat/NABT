@@ -246,7 +246,7 @@ def _replay_matrix(matrix_raw: bytes, raw: bytes, catalogue_raw: bytes,
     return json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
-def load_attested_lexicon(source_path: str | Path | None = None, *, lookup_id: str | None = None) -> LoadedLexicon:
+def load_attested_lexicon(source_path: str | Path | None = None) -> LoadedLexicon:
     """Load only the pinned corpus; a path chooses storage, never source authority.
 
     Downloads are explicit via ``tools/fetch_qac_source.py``. The full unchanged
@@ -263,9 +263,7 @@ def load_attested_lexicon(source_path: str | Path | None = None, *, lookup_id: s
     raw = _decode_source(payload)
     matrix, matrix_digest = _installed_matrix()
     matrix_receipt = _matrix_report(matrix, raw, matrix_digest)
-    # lookup_id selects a declared lookup projection of the same pinned bytes (default v1).
-    model = (learn_qac_lexicon(raw, source_id=PROFILE_ID) if lookup_id is None
-             else learn_qac_lexicon(raw, source_id=PROFILE_ID, lookup_id=lookup_id))
+    model = learn_qac_lexicon(raw, source_id=PROFILE_ID)
     display_path = path.resolve()
     if display_path.is_relative_to(ROOT):
         display_path = display_path.relative_to(ROOT)
