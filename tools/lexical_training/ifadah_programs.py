@@ -343,6 +343,9 @@ def run(request):
         result['proposal_agrees_with_owner'] = bool(matching)
         if 'clause_reading' in owner:
             # The side reading carries the owner's verdict beside it; the verdict is NABT's, not the side reading's.
+            side = owner['clause_reading']
+            owner['clause_reading'] = {'owner_verdict': None}   # the binding verdict is the first key
+            owner['clause_reading'].update(side)
             owner['clause_reading']['owner_verdict'] = {
                 'authority': 'BINDING_NABT_VERDICT', 'result_status': result.get('status'),
                 'defer_reason': result.get('defer_reason'), 'owner_status': owner['status'],

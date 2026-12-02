@@ -251,11 +251,12 @@ class BoundaryBeforeCut(unittest.TestCase):
         first = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ، ثُمَّ خَرَجَ.")[0]
         self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
         self.assertEqual({r["verdict"] for r in first["boundary"]["following_checks"][0]["reasons"]}, {"NO_FIT"})
-        # With OBJECT still open, what follows thumma may be a coordinated object; a word with no
-        # attested noun reading is not proved unfit, so the stop is not certified.
+        # With OBJECT still open, what follows thumma may be a coordinated object; خَرَجَ is attested
+        # only as a verb, so it is NO_FIT relative to the installed lexicon, and the boundary says so.
         open_object = self.clauses("حَمَلَ الرَّجُلُ، ثُمَّ خَرَجَ.")[0]
-        self.assertEqual([c["verdict"] for c in open_object["boundary"]["following_checks"]], ["NO_FIT", "PENDING"])
-        self.assertEqual(open_object["boundary"]["reason"], "FOLLOWING_FIT_PENDING")
+        self.assertEqual([c["verdict"] for c in open_object["boundary"]["following_checks"]], ["NO_FIT", "NO_FIT"])
+        self.assertEqual(open_object["boundary"]["following_checks"][1]["relative_to"], "INSTALLED_LEXICON")
+        self.assertTrue(open_object["boundary"]["relative_to_installed_lexicon"])
         reasons = {r["reason"] for r in open_object["boundary"]["following_checks"][0]["reasons"]}
         self.assertIn("CONJUNCTION_PARTICLE_FILLS_NO_SLOT", reasons)   # tried in the open OBJECT slot
         bare = self.clauses("حَمَلَ الرَّجُلُ ثم خَرَجَ.")[0]
@@ -268,7 +269,8 @@ class BoundaryBeforeCut(unittest.TestCase):
         decisions = first["segmentation"]["element_decisions"]
         subject_step = decisions[0]
         self.assertEqual(subject_step["element"]["surface"], "الرَّجُلُ")
-        self.assertGreaterEqual(len(subject_step["faces"]), 2)       # bare V and hidden-subject faces
+        face, = subject_step["faces"]       # the bare V face: SUBJECT stays open until the clause closes
+        self.assertEqual(face["state"]["open_slots"], ["SUBJECT", "OBJECT"])
         self.assertEqual(decisions[-1]["decision"], "CLAUSE_CLOSES_BEFORE_IT")
         self.assertEqual(decisions[-1]["element"]["surface"], "ثُمَّ")
 
@@ -277,6 +279,49 @@ class BoundaryBeforeCut(unittest.TestCase):
         self.assertEqual(first["status"], "DEFER")
         self.assertEqual((first["boundary"]["status"], first["boundary"]["reason"]),
                          ("BOUNDARY_NOT_CERTIFIED", "NO_LIVE_FACE_CLUE_ONLY"))
+
+
+class RerunAuditFixes(unittest.TestCase):
+    """Findings of the auditor's independent rerun of 87c1a08 (contract v4.1)."""
+
+    def clauses(self, text):
+        return vc.read_text(text, "rerun-audit", **NO_INPUT)
+
+    def test_delayed_subject_stays_in_its_clause(self):
+        for text in ("خَرَجَ مِنَ الْبَيْتِ الرَّجُلُ.", "حَمَلَ الْكِتَابَ الرَّجُلُ."):
+            clause, = self.clauses(text)["clauses"]
+            self.assertEqual(clause["status"], "READ", text)
+            self.assertEqual((clause["reading"]["subject"]["kind"], clause["reading"]["subject"]["surface"]),
+                             ("OVERT", "الرَّجُلُ"), text)
+        v_o_s, = self.clauses("حَمَلَ الْكِتَابَ الرَّجُلُ.")["clauses"]
+        self.assertEqual(v_o_s["reading"]["existing_core_owner"]["status"], "CORE_SHAPE_OUTSIDE_EXISTING_VERBAL_OWNER")
+
+    def test_object_after_a_prepositional_phrase_is_searched_before_the_cut(self):
+        report = self.clauses("حَمَلَ الرَّجُلُ مِنَ الْبَيْتِ الْكِتَابَ، ثُمَّ خَرَجَ.")
+        first = report["clauses"][0]
+        self.assertEqual(first["reading"]["object"]["surface"], "الْكِتَابَ")
+        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+
+    def test_noun_outside_the_domain_is_pending_not_no_fit(self):
+        first = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ الْكَبِيرَ، ثُمَّ خَرَجَ.")["clauses"][0]
+        decision = [d for d in first["segmentation"]["element_decisions"] if d["element"]["surface"] == "الْكَبِيرَ"][0]
+        self.assertEqual(decision["verdict"], "PENDING")
+        self.assertIn("NO_OPEN_NOUN_SLOT_IN_DOMAIN_CONSTRUCTION_OUTSIDE_DOMAIN", {r["reason"] for r in decision["reasons"]})
+        self.assertNotEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+
+    def test_thumma_is_not_applied_across_an_uncertified_boundary(self):
+        report = self.clauses("خَرَجَ الرَّجُلُ، ثم دَخَلَ.")
+        self.assertEqual([c["status"] for c in report["clauses"]], ["READ", "READ"])
+        self.assertEqual(report["clauses"][0]["boundary"]["status"], "BOUNDARY_NOT_CERTIFIED")
+        self.assertEqual((report["relations"][0]["status"], report["relations"][0]["reason"]),
+                         ("NOT_APPLIED", "BOUNDARY_NOT_CERTIFIED"))
+        self.assertEqual(report["status"], "SIDE_READING_DEFER")
+
+    def test_lexicon_relative_no_fit_is_marked(self):
+        first = self.clauses(OWNER_SENTENCE)["clauses"][0]
+        self.assertTrue(first["boundary"]["relative_to_installed_lexicon"])
+        after = first["boundary"]["following_checks"][1]
+        self.assertEqual((after["element"]["surface"], after["relative_to"]), ("خَرَجَ", "INSTALLED_LEXICON"))
 
 
 class AuditFixes(unittest.TestCase):
@@ -294,9 +339,8 @@ class AuditFixes(unittest.TestCase):
             self.assertEqual(a["state_before"], a["state_after"])
             self.assertEqual(a["open_slots_at_attempt"],
                              a["state_before"]["open_slots"] + a["state_before"]["extension_points"])
-        to_pp = [a for a in failed if a["element"] and a["element"]["surface"] == "الْكِتَابَ" and a["slot"]["id"] == "EXT_PP"]
-        for a in to_pp:   # the face skipped the object: OBJECT was still open there
-            self.assertIn("OBJECT", a["open_slots_at_attempt"])
+        reasons = {a["reason"] for a in failed}
+        self.assertNotIn("UNCONSUMED_TOKEN", reasons)
 
     def test_object_slot_cites_its_transitivity_witness(self):
         reading = self.report["clauses"][0]["reading"]

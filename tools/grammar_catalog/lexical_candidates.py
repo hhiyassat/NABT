@@ -311,10 +311,11 @@ def check_noun(surface, analysis):
     # v4: a candidate classed only as a masdar is not taken as a noun without a condition: the entry
     # must state the stem as the masdar after an imperfect of the same root («يفعله فعلا»).
     # A class list that also offers a noun class (اسم / جمع) keeps the masdar class unclaimed.
-    classes = [c.strip() for c in str(analysis.get("pos")).split("أو")]
+    classes = [c.strip() for c in re.split(r"\s+أو\s+", str(analysis.get("pos")))]
     if all(c.startswith("مصدر") for c in classes):
-        letters_of_root = [c for c in root if c != " "]
-        stated = found and _occurs(found, [lambda w, r=letters_of_root: w.startswith("ي") and all(x in w for x in r),
+        # the imperfect: ي followed by the root letters in order (other letters may come between)
+        imperfect = re.compile("^ي" + ".*".join(re.escape(c) for c in root if c != " "))
+        stated = found and _occurs(found, [lambda w, r=imperfect: bool(r.match(w)),
                                            lambda w, s=stem: w in (s, s + "ا")])
         conds.append(_condition("MASDAR_STATED_IN_ENTRY", stated, occurrence=stated or None,
                                 rule="a masdar-only class needs «يفعل + stem» in the entry; it is never assumed"))
