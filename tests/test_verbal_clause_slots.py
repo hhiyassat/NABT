@@ -508,5 +508,43 @@ class ThirdRerunAuditFixes(unittest.TestCase):
         self.assertIn("noun_candidates", trace)
 
 
+class FourthRerunAuditFixes(unittest.TestCase):
+    """Findings of the auditor's focused rerun of f9d4343 (contract v4.4)."""
+
+    def read(self, text):
+        return vc.read_text(text, "fourth-rerun-audit", **NO_INPUT)
+
+    def test_no_cut_without_a_clue_after_a_set_aside_element(self):
+        for text in ("خَرَجَ الرَّجُلُ الَّذِي دَخَلَ.", "خَرَجَ الرَّجُلُ الْكَبِيرُ دَخَلَ."):
+            report = self.read(text)
+            clause, = report["clauses"]
+            self.assertEqual(clause["status"], "DEFER", text)
+            last = clause["segmentation"]["element_decisions"][-1]
+            self.assertEqual(last["verdict"], "PENDING", text)
+            self.assertEqual(last["core_verdict"], "NO_FIT_IN_INSTALLED_LEXICON", text)
+            self.assertEqual({r["reason"] for r in last["reasons"]}, {"REJECTED_ON_CORE_FACES_ELEMENTS_SET_ASIDE"}, text)
+            self.assertEqual(report["status"], "SIDE_READING_DEFER", text)
+
+    def test_set_aside_boundary_is_never_certified_or_no_fit_without_clue(self):
+        first = self.read("حَمَلَ الرَّجُلُ الْكِتَابَ الْكَبِيرَ، ثُمَّ خَرَجَ.")["clauses"][0]
+        self.assertEqual((first["boundary"]["status"], first["boundary"]["reason"]),
+                         ("BOUNDARY_NOT_CERTIFIED", "ELEMENTS_SET_ASIDE_AS_PENDING"))
+        self.assertTrue(all(c["verdict"] == "PENDING" for c in first["boundary"]["following_checks"]))
+
+    def test_a_set_aside_complement_takes_its_preposition_with_it(self):
+        clause, = self.read("خَرَجَ الرَّجُلُ مِنَ الرَّفِّ الْبَيْتِ.")["clauses"]
+        last = clause["segmentation"]["element_decisions"][-1]
+        self.assertEqual(last["element"]["surface"], "الْبَيْتِ")
+        self.assertNotEqual(last["verdict"], "FIT")
+        self.assertEqual(last["faces_basis"]["set_aside"], ["مِنَ", "الرَّفِّ"])
+        self.assertTrue(all("COMPLEMENT" not in f["state"]["open_slots"] for f in last["faces"]))
+        # a later preposition opens its own phrase; its noun is its complement, not مِنَ's
+        clause, = self.read("خَرَجَ الرَّجُلُ مِنَ الرَّفِّ إِلَى الْبَيْتِ.")["clauses"]
+        decisions = clause["segmentation"]["element_decisions"]
+        self.assertEqual([d["verdict"] for d in decisions[-2:]], ["FIT", "FIT"])
+        self.assertEqual(decisions[-1]["faces_basis"]["set_aside"], ["مِنَ", "الرَّفِّ"])
+
+
+
 if __name__ == "__main__":
     unittest.main()
