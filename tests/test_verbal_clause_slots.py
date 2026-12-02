@@ -72,15 +72,22 @@ class SlotReading(unittest.TestCase):
 
     def test_boundary_is_clue_plus_no_fit_never_saturation(self):
         boundary = self.report["clauses"][0]["boundary"]
-        self.assertEqual(boundary["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        # v4.2 C3: خَرَجَ is NO_FIT only because no installed source reads it as a noun.
+        self.assertEqual(boundary["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
+        self.assertEqual(boundary["local_to"]["lexicon"]["profile_id"], self.report["lexicon"]["profile_id"])
         self.assertTrue(boundary["decided_before_cut"])
         self.assertTrue(boundary["faces_checked"])
         self.assertEqual(boundary["domain"], vc.BOUNDARY_DOMAIN)
-        self.assertEqual([c["verdict"] for c in boundary["following_checks"]], ["NO_FIT", "NO_FIT"])
+        self.assertEqual([c["verdict"] for c in boundary["following_checks"]], ["NO_FIT", "NO_FIT_IN_INSTALLED_LEXICON"])
         self.assertEqual(boundary["next_clause_opens"], "V_FILLED")
         self.assertTrue(boundary["not_a_saturation_claim"])
         self.assertIn("THUMMA", [c["kind"] for c in boundary["clues_kept_from_source"]])
         self.assertEqual(self.report["paragraph"]["saturation_status"], "NOT_ESTABLISHED")
+
+    def test_candidate_read_word_is_not_labelled_qac(self):
+        # second rerun audit F5: an injected candidate reading is not logged again as a QAC reading
+        word, = [w for w in self.report["words"] if w["surface"] == "أَغْلَقَ"]
+        self.assertEqual(word["outcome"], "READ_FROM_CHECKED_CANDIDATE")
 
     def test_hidden_subject_reference_stays_open(self):
         subject = self.report["clauses"][1]["reading"]["subject"]
@@ -249,14 +256,15 @@ class BoundaryBeforeCut(unittest.TestCase):
 
     def test_vowelled_thumma_is_no_fit_but_unvowelled_is_pending(self):
         first = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ، ثُمَّ خَرَجَ.")[0]
-        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
         self.assertEqual({r["verdict"] for r in first["boundary"]["following_checks"][0]["reasons"]}, {"NO_FIT"})
-        # With OBJECT still open, what follows thumma may be a coordinated object; خَرَجَ is attested
-        # only as a verb, so it is NO_FIT relative to the installed lexicon, and the boundary says so.
+        # With OBJECT still open, what follows thumma may be a coordinated object; no installed source
+        # reads خَرَجَ as a noun, so it is NO_FIT_IN_INSTALLED_LEXICON (coverage, not grammar, v4.2 C1).
         open_object = self.clauses("حَمَلَ الرَّجُلُ، ثُمَّ خَرَجَ.")[0]
-        self.assertEqual([c["verdict"] for c in open_object["boundary"]["following_checks"]], ["NO_FIT", "NO_FIT"])
+        self.assertEqual([c["verdict"] for c in open_object["boundary"]["following_checks"]],
+                         ["NO_FIT", "NO_FIT_IN_INSTALLED_LEXICON"])
         self.assertEqual(open_object["boundary"]["following_checks"][1]["relative_to"], "INSTALLED_LEXICON")
-        self.assertTrue(open_object["boundary"]["relative_to_installed_lexicon"])
+        self.assertEqual(open_object["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
         reasons = {r["reason"] for r in open_object["boundary"]["following_checks"][0]["reasons"]}
         self.assertIn("CONJUNCTION_PARTICLE_FILLS_NO_SLOT", reasons)   # tried in the open OBJECT slot
         bare = self.clauses("حَمَلَ الرَّجُلُ ثم خَرَجَ.")[0]
@@ -294,13 +302,16 @@ class RerunAuditFixes(unittest.TestCase):
             self.assertEqual((clause["reading"]["subject"]["kind"], clause["reading"]["subject"]["surface"]),
                              ("OVERT", "الرَّجُلُ"), text)
         v_o_s, = self.clauses("حَمَلَ الْكِتَابَ الرَّجُلُ.")["clauses"]
-        self.assertEqual(v_o_s["reading"]["existing_core_owner"]["status"], "CORE_SHAPE_OUTSIDE_EXISTING_VERBAL_OWNER")
+        core = v_o_s["reading"]["existing_core_owner"]          # v4.2 C6: called in role order
+        self.assertEqual(core["status"], "EXISTING_OWNER_CALLED")
+        self.assertEqual((core["core_tokens"], core["text_order"]),
+                         (["حَمَلَ", "الرَّجُلُ", "الْكِتَابَ"], ["حَمَلَ", "الْكِتَابَ", "الرَّجُلُ"]))
 
     def test_object_after_a_prepositional_phrase_is_searched_before_the_cut(self):
         report = self.clauses("حَمَلَ الرَّجُلُ مِنَ الْبَيْتِ الْكِتَابَ، ثُمَّ خَرَجَ.")
         first = report["clauses"][0]
         self.assertEqual(first["reading"]["object"]["surface"], "الْكِتَابَ")
-        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
 
     def test_noun_outside_the_domain_is_pending_not_no_fit(self):
         first = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ الْكَبِيرَ، ثُمَّ خَرَجَ.")["clauses"][0]
@@ -319,9 +330,67 @@ class RerunAuditFixes(unittest.TestCase):
 
     def test_lexicon_relative_no_fit_is_marked(self):
         first = self.clauses(OWNER_SENTENCE)["clauses"][0]
-        self.assertTrue(first["boundary"]["relative_to_installed_lexicon"])
+        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
         after = first["boundary"]["following_checks"][1]
-        self.assertEqual((after["element"]["surface"], after["relative_to"]), ("خَرَجَ", "INSTALLED_LEXICON"))
+        self.assertEqual((after["element"]["surface"], after["verdict"], after["relative_to"]),
+                         ("خَرَجَ", "NO_FIT_IN_INSTALLED_LEXICON", "INSTALLED_LEXICON"))
+
+
+class SecondRerunAuditFixes(unittest.TestCase):
+    """Findings of the auditor's second independent rerun (eabb143), contract v4.2."""
+
+    def read(self, text):
+        return vc.read_text(text, "second-audit", **NO_INPUT)
+
+    def test_a_modifier_never_cuts_the_clause(self):
+        for text in ("حَمَلَ الْكِتَابَ الْكَبِيرَ الرَّجُلُ.", "حَمَلَ الرَّجُلُ الْكَبِيرُ الْكِتَابَ."):
+            report = self.read(text)
+            self.assertEqual(len(report["clauses"]), 1, text)
+            self.assertEqual(report["clauses"][0]["status"], "DEFER", text)
+            decision = report["clauses"][0]["segmentation"]["element_decisions"][1]
+            self.assertEqual((decision["element"]["surface"], decision["verdict"]), ("الْكَبِيرَ" if "الْكَبِيرَ" in text else "الْكَبِيرُ", "PENDING"))
+
+    def test_certificate_possible_after_an_intransitive_verb_and_named_local(self):
+        report = self.read("خَرَجَ الرَّجُلُ، ثُمَّ دَخَلَ.")
+        boundary = report["clauses"][0]["boundary"]
+        self.assertEqual(boundary["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
+        relation, = report["relations"]
+        self.assertEqual(relation["boundary_basis"], "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
+        self.assertIn("CLAUSE_LINK_RESTS_ON_INSTALLED_LEXICON_COVERAGE", relation["obligations"])
+
+    def test_coverage_trace_lists_every_source(self):
+        boundary = self.read(OWNER_SENTENCE)["clauses"][0]["boundary"]
+        trace = boundary["following_checks"][1]["coverage_trace"]
+        self.assertEqual((trace["qac"]["noun_readings"], trace["qac"]["verb_readings"] > 0), (0, True))
+        self.assertIn("frozen_package", trace)
+        self.assertIn("not a grammatical verdict", trace["reading"])
+
+    def test_owner_refusal_binds_across_an_intervening_phrase(self):
+        with patch.object(vc._Reader, "verbal", return_value=[]):
+            clause, = self.read("حَمَلَ الرَّجُلُ مِنَ الْبَيْتِ الْكِتَابَ.")["clauses"]
+        self.assertEqual(clause["status"], "DEFER")
+        self.assertIn("EXISTING_CORE_OWNER_DOES_NOT_LICENSE_SYNTAX", {f["reason"] for f in clause["reasons"]})
+
+    def test_object_without_overt_subject_is_declared_uncovered_by_the_owner(self):
+        calls = []
+        real = vc._Reader.verbal
+        def spy(self, tokens, **kw):
+            calls.append([t["surface"] for t in tokens])
+            return real(self, tokens, **kw)
+        with patch.object(vc._Reader, "verbal", spy):
+            report = self.read("حَمَلَ الْكِتَابَ.")
+        self.assertTrue(calls)
+        self.assertTrue(all(c == ["حَمَلَ"] for c in calls))      # never [V, O]: O is not read as subject
+        core = report["clauses"][0]["reading"]["existing_core_owner"]
+        self.assertEqual((core["status"], core["uncovered_by_owner"]), ("EXISTING_OWNER_CALLED_ON_PART_OF_CORE", ["OBJECT"]))
+
+    def test_uncertified_boundary_is_not_complete(self):
+        report = self.read("خَرَجَ الرَّجُلُ، ثم دَخَلَ.")
+        self.assertNotEqual(report["status"], "SIDE_READING_COMPLETE")
+
+    def test_untested_hal_clause_is_declared_without_a_connective(self):
+        boundary = self.read("خَرَجَ الرَّجُلُ، خَرَجَ الْوَلَدُ.")["clauses"][0]["boundary"]
+        self.assertTrue(boundary["not_tested"])
 
 
 class AuditFixes(unittest.TestCase):

@@ -25,7 +25,11 @@ v4 (plan/stage_verbal_clause_v4_boundary_2026-12-02/01_contract/CONTRACT_v4.md):
 - every attempt carries its state; witnesses are cited where used; attachment of a prepositional
   phrase and thumma's disputed components stay open with their witnesses.
 v4.1 (CONTRACT_v4_1.md): faces are partial bindings in any order (V O S, V PP S, V S PP O ...);
-  NO_FIT is a proved obstacle only (lexicon-relative when so); thumma needs a certified boundary.
+  NO_FIT is a proved obstacle only; thumma needs a certified boundary.
+v4.2 (CONTRACT_v4_2.md): coverage is not grammar: NO_FIT_IN_INSTALLED_LEXICON with its coverage
+  trace, and a certificate resting on it is LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON; a
+  case mismatch rules out a slot, not membership in the clause; the existing owner is called on the
+  core in role order.
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -49,6 +53,7 @@ CONTRACT_V2_SHA256 = "d0807064d0279323c14243582948c6a20afd3ca3b609989e61feff6379
 CONTRACT_V3_SHA256 = "9f3c56a2c59cd0ca38ea8ebff718762d7f62e8e485e98a6639f4ec51884222ec"
 CONTRACT_V4_SHA256 = "6ab5a58eaaf9c863331a8ae534a868b8907c18a1d5b27d3ea603c937afddb4e7"
 CONTRACT_V4_1_SHA256 = "d0452b17b915e464be10307d405b2ae9bf7462f389d672ba1de7a295b0610e99"
+CONTRACT_V4_2_SHA256 = "fc0428a6bd07d881558c3c9808d781c653d08eeeb2f9b9249761513b9f5b03ed"
 AUTHORITY = "SIDE_READING_DOES_NOT_CHANGE_THE_OWNER_VERDICT"
 BOUNDARY_DOMAIN = {"slots": sorted(["V", "SUBJECT", "OBJECT", "EXT_PP", "COMPLEMENT"]),
                    "clause_shape": "V [S] [O] (P N)*",
@@ -56,9 +61,9 @@ BOUNDARY_DOMAIN = {"slots": sorted(["V", "SUBJECT", "OBJECT", "EXT_PP", "COMPLEM
 # A missing transitivity witness is not proof of intransitivity, and a noun with no open slot may be
 # a constituent outside the covered constructions: neither is listed here (PENDING). The two
 # VERB_ONLY reasons are relative to the installed lexicon and say so.
-PROVED_NO_FIT = {"OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", "CONJUNCTION_PARTICLE_FILLS_NO_SLOT",
-                 "VERB_ONLY_IN_INSTALLED_LEXICON", "NO_OPEN_SLOT_AND_VERB_ONLY_IN_INSTALLED_LEXICON"}
-LEXICON_RELATIVE = {"VERB_ONLY_IN_INSTALLED_LEXICON", "NO_OPEN_SLOT_AND_VERB_ONLY_IN_INSTALLED_LEXICON"}
+PROVED_NO_FIT = {"OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", "CONJUNCTION_PARTICLE_FILLS_NO_SLOT"}
+# v4.2 C1: a rejection that rests on what the installed sources cover is not a grammatical verdict.
+LEXICON_RELATIVE = {"VERB_ONLY_IN_INSTALLED_LEXICON"}
 SLOT_CAPACITY = {
     "V": "a past active verb reading (pinned QAC, or an external candidate checked by NABT)",
     "SUBJECT": "an overt noun in the nominative agreeing with a third-person verb; or the attached subject "
@@ -279,10 +284,43 @@ def _conjunction(token):
 
 
 def _verb_only(ctx, token):
-    """Attested only as a verb in the installed lexicon: QAC verb readings and no QAC noun reading.
-    A statement relative to the installed lexicon, recorded as such."""
+    """No installed source licenses a noun reading: QAC has verb readings and no noun reading, and
+    no external noun candidate passes NABT's checks. A statement about coverage, not grammar."""
     rows = ctx.engine.readings(token)
-    return bool(ctx.engine.verbs(token)) and not any(r["kind"] == "noun" for r in rows)
+    if not ctx.engine.verbs(token) or any(r["kind"] == "noun" and r.get("lexical_source", QAC) == QAC
+                                          and r["reading_id"] not in set(ctx.injected.get(token["token_id"], []))
+                                          for r in rows):
+        return False
+    return not any(c["status"] == "CHECKED_BY_NABT" for c in _noun_candidate_checks(ctx, token))
+
+
+def _noun_candidate_checks(ctx, token):
+    entry = ctx.candidate_entry(token)
+    checks = []
+    for analysis in (entry or {}).get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
+        pos = str(analysis.get("pos", "")) if type(analysis) is dict else ""
+        if pos.startswith("فعل") or pos.startswith("حرف"):
+            continue
+        result, _ = _guarded(candidates.check_noun, token["surface"], analysis)
+        checks.append(result)
+    return checks
+
+
+def _coverage_trace(ctx, token):
+    """v4.2 C2: what each installed source says about the word, every noun candidate included."""
+    injected = set(ctx.injected.get(token["token_id"], []))
+    rows = [r for r in ctx.engine.readings(token) if r["reading_id"] not in injected]
+    entry = ctx.candidate_entry(token)
+    return {"qac": {"profile_id": ctx.lexicon_identity.get("profile_id"), "sha256": ctx.lexicon_identity.get("sha256"),
+                    "verb_readings": len([v for v in ctx.engine.verbs(token) if v["reading_id"] not in injected]),
+                    "noun_readings": sum(r["kind"] == "noun" for r in rows)},
+            "candidate_input": {"status": ctx.loaded.get("status"), "sha256": ctx.loaded.get("sha256"),
+                                "producer": ctx.loaded.get("producer")},
+            "noun_candidates": [{"candidate": c["candidate"], "status": c["status"], "unmet": c.get("unmet")}
+                                for c in _noun_candidate_checks(ctx, token)],
+            "frozen_package": (entry or {}).get("frozen_package") or {
+                k: v for k, v in frozen.lookup(ctx.package, token["surface"]).items() if k != "analyses"},
+            "reading": "no installed source licenses a noun reading; this is coverage, not a grammatical verdict"}
 
 
 def _fail(token, reason, verb, bound, complement_open=False, **detail):
@@ -340,8 +378,14 @@ def _bindings(ctx, tokens, verb):
             failures.append(_fail(token, "SEPARATE_PRONOUN_AFTER_VERB_NOT_READ_AS_SUBJECT", verb, bound,
                                   slot="SUBJECT", alternative="EMPHASIS_OF_THE_VERB_PRONOUN_RULE_NOT_INSTALLED"))
             return
+        if _verb_only(ctx, token):
+            # No installed source reads it as a noun: no noun slot is tried (coverage, v4.2 C1).
+            failures.append(_fail(token, "VERB_ONLY_IN_INSTALLED_LEXICON", verb, bound, slot="ANY_NOUN_SLOT",
+                                  coverage_trace=_coverage_trace(ctx, token)))
+            return
         subject_open = person == 3 and not any(item[0] == "subject" for item in bound)
         object_open = bool(_valency(verb)) and not any(item[0] == "object" for item in bound)
+        placed = False
         if person in (1, 2):
             # The subject of a first/second-person form is its attached pronoun; no overt noun fills it.
             failures.append(_fail(token, "OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", verb, bound, slot="SUBJECT",
@@ -358,6 +402,7 @@ def _bindings(ctx, tokens, verb):
                 elif agreement is None:
                     failures.append(_fail(token, "SUBJECT_AGREEMENT_UNKNOWN", verb, bound, slot="SUBJECT"))
                 else:
+                    placed = True
                     step(i + 1, bound + [("subject", token, reading, assignment)])
         if object_open:
             nouns, seen = _nouns(ctx, token, "direct_object")
@@ -365,27 +410,26 @@ def _bindings(ctx, tokens, verb):
                 failures.append(_fail(token, _no_noun_reason(ctx, token, seen, "ACCUSATIVE_NOT_LICENSED"), verb, bound,
                                       role="direct_object", assignment_statuses=sorted(set(seen))))
             for reading, assignment in nouns:
+                placed = True
                 step(i + 1, bound + [("object", token, reading, assignment)])
         elif not _valency(verb) and not any(item[0] == "object" for item in bound):
             # No transitivity witness: OBJECT was never opened, so nothing is tried in it (not a proof).
             failures.append(_fail(token, "OBJECT_SLOT_NOT_OPENED_NO_TRANSITIVITY_WITNESS", verb, bound,
                                   slot="OBJECT", verb_surface=tokens[0]["surface"]))
-        if not subject_open and not object_open:
-            # No noun slot of the domain is open. A word attested only as a verb fills none of them
-            # (relative to the installed lexicon); any other word may be a constituent outside the
-            # covered constructions (na't, badal, hal, coordination...), so its fit is pending.
-            reason = ("NO_OPEN_SLOT_AND_VERB_ONLY_IN_INSTALLED_LEXICON" if _verb_only(ctx, token)
-                      else "NO_OPEN_NOUN_SLOT_IN_DOMAIN_CONSTRUCTION_OUTSIDE_DOMAIN")
-            failures.append(_fail(token, reason, verb, bound, slot="EXT_PP"))
+        # Whatever the open slots: a word that may be a noun may also belong to a construction outside
+        # the domain (na't, badal, hal, tawkid, coordination). A case mismatch rules out a slot, not
+        # membership in the clause, so this face keeps the word's fit PENDING (v4.2 C5).
+        if not placed:
+            failures.append(_fail(token, "NO_OPEN_NOUN_SLOT_IN_DOMAIN_CONSTRUCTION_OUTSIDE_DOMAIN"
+                                  if not subject_open and not object_open else
+                                  "MAY_BELONG_TO_A_CONSTRUCTION_OUTSIDE_DOMAIN", verb, bound, slot="OUTSIDE_DOMAIN"))
 
     step(1, base)
     return partial, failures
 
 
 def _no_noun_reason(ctx, token, seen, licensed_reason):
-    if seen:
-        return licensed_reason
-    return "VERB_ONLY_IN_INSTALLED_LEXICON" if _verb_only(ctx, token) else "NO_ATTESTED_NOUN_READING"
+    return licensed_reason if seen else "NO_ATTESTED_NOUN_READING"
 
 
 def _close(verb, bound):
@@ -411,6 +455,8 @@ def _verdict(failure):
     """Proved obstacles are NO_FIT; missing evidence or a construction outside the domain is PENDING.
     NO_FIT relative to the installed lexicon is named so in the reason."""
     statuses = set(failure.get("assignment_statuses") or [])
+    if failure.get("reason") in LEXICON_RELATIVE:
+        return "NO_FIT_IN_INSTALLED_LEXICON"
     return ("NO_FIT" if failure.get("reason") in PROVED_NO_FIT or (statuses and statuses == {"CASE_SIGN_INCOMPATIBLE"})
             else "PENDING")
 
@@ -517,7 +563,12 @@ def _verbs(ctx, tokens, following=None):
     then checked candidates. Each attempt is logged for the word."""
     engine, token = ctx.engine, tokens[0]
     verbs = engine.verbs(token)
-    ctx.log(token, QAC, role="verb", verb_readings=len(verbs))
+    injected = set(ctx.injected.get(token["token_id"], []))
+    own = [v for v in verbs if v["reading_id"] not in injected]
+    if injected and not own:
+        # A later call over a word whose readings were injected earlier: they are not QAC readings.
+        return verbs
+    ctx.log(token, QAC, role="verb", verb_readings=len(own))
     if verbs:
         return verbs
     following = tokens[1] if len(tokens) > 1 else following
@@ -591,7 +642,7 @@ def read_clause(ctx, tokens, following=None):
         kept = []
         for bound in options:
             core = _core_owner(ctx, tokens, verb, bound)
-            if core["status"] == "EXISTING_OWNER_CALLED" and not any(a["licensed_syntax"] for a in core["analyses"]):
+            if core["status"].startswith("EXISTING_OWNER_CALLED") and not any(a["licensed_syntax"] for a in core["analyses"]):
                 # The existing clause owner covers this core and does not license its syntax: the
                 # extension does not overrule it. (An open reference alone is not a refusal.)
                 failures.append({"token": tokens[0]["surface"], "span": tokens[0]["span"],
@@ -707,29 +758,26 @@ def _trace(ctx, tokens, verb, bound, core):
 
 
 def _core_owner(ctx, tokens, verb, bound):
-    """The existing clause owner (_Reader.verbal) on the core tokens it covers; its verdict is kept."""
-    core = [tokens[0]]
-    for item in bound:
-        if item[0] == "subject":
-            core.append(item[1])
-        elif item[0] == "object":
-            core.append(item[1])
-    if any(item[0] == "hidden_subject" for item in bound) and any(item[0] == "object" for item in bound):
-        return {"status": "CORE_SHAPE_OUTSIDE_EXISTING_VERBAL_OWNER",
-                "reason": "_Reader.verbal reads the second token as the subject; hidden subject + object is not one of its frames"}
-    overt = [item[1] for item in bound if item[0] == "subject"]
-    if overt and core[1] is not overt[0]:
-        return {"status": "CORE_SHAPE_OUTSIDE_EXISTING_VERBAL_OWNER",
-                "reason": "the object precedes the overt subject; _Reader.verbal reads the second token as the subject"}
-    if len(core) > 3 or [t["span"]["start"] for t in core] != [t["span"]["start"] for t in tokens[:len(core)]]:
-        return {"status": "CORE_SHAPE_OUTSIDE_EXISTING_VERBAL_OWNER", "reason": "not a contiguous V [S] [O] prefix of at most 3 tokens"}
+    """The existing clause owner (_Reader.verbal) reads its second token as the subject and the third
+    as the object. It is called on the core in that role order (V S [O]) wherever the words stand in
+    the text; without an overt subject it is called on V alone and the object is declared uncovered.
+    Its verdict binds."""
+    subject = next((item[1] for item in bound if item[0] == "subject"), None)
+    obj = next((item[1] for item in bound if item[0] == "object"), None)
+    core = [tokens[0]] + ([subject] if subject else []) + ([obj] if subject and obj else [])
+    uncovered = ["OBJECT"] if obj is not None and subject is None else []
+    text_order = [t["surface"] for t in sorted(core, key=lambda t: t["span"]["start"])]
     try:
         rows = ctx.engine.verbal(core, force="ASSERT", positive=True, tense="unspecified",
                                  time=None, place=None, restriction=None)
     except NabtError as error:
         return {"status": "EXISTING_OWNER_ERROR", "code": error.code}
-    return {"status": "EXISTING_OWNER_CALLED", "owner": "nabt.discourse_reader._Reader.verbal",
-            "core_tokens": [t["surface"] for t in core],
+    return {"status": "EXISTING_OWNER_CALLED" if not uncovered else "EXISTING_OWNER_CALLED_ON_PART_OF_CORE",
+            "owner": "nabt.discourse_reader._Reader.verbal",
+            "core_tokens": [t["surface"] for t in core], "core_role_order": ["V"] + (["S"] if subject else []) + (["O"] if subject and obj else []),
+            "text_order": text_order, "uncovered_by_owner": uncovered,
+            "uncovered_reason": "the owner reads its second token as the subject; with no overt subject the object "
+                                "cannot be passed to it" if uncovered else None,
             "analyses": [{"frame": a.get("frame"), "licensed_syntax": a.get("licensed_syntax"),
                           "references_complete": a.get("references_complete"),
                           "obligations": a.get("obligations", [])} for a in rows]}
@@ -797,15 +845,19 @@ def _try(ctx, verbs, cur, faces, element):
                      "result": "FIT" if fit else "NOT_EXTENDED"})
     mine = [f for f in fails if f.get("span") == token["span"]]
     reasons = list({json.dumps(f, ensure_ascii=False, sort_keys=True): dict(f, verdict=_verdict(f)) for f in mine}.values())
+    kinds = {r["verdict"] for r in reasons}
     if any(r["result"] == "FIT" for r in rows):
         verdict = "FIT"
-    elif reasons and all(r["verdict"] == "NO_FIT" for r in reasons):
+    elif reasons and kinds == {"NO_FIT"}:
         verdict = "NO_FIT"
+    elif reasons and kinds <= {"NO_FIT", "NO_FIT_IN_INSTALLED_LEXICON"}:
+        verdict = "NO_FIT_IN_INSTALLED_LEXICON"
     else:
         verdict = "PENDING"
     out = dict(row, verdict=verdict, faces=rows, reasons=reasons)
-    if verdict == "NO_FIT" and any(r["reason"] in LEXICON_RELATIVE for r in reasons):
+    if verdict == "NO_FIT_IN_INSTALLED_LEXICON":
         out["relative_to"] = "INSTALLED_LEXICON"
+        out["coverage_trace"] = next(r["coverage_trace"] for r in reasons if r.get("coverage_trace"))
     return out
 
 
@@ -878,7 +930,7 @@ def _boundary_record(ctx, items, nxt, faces, checks, clues):
     complement_open = any(c for _, _, c in faces)
     if not faces:
         status, reason = "BOUNDARY_NOT_CERTIFIED", "NO_LIVE_FACE_CLUE_ONLY"
-    elif any(v != "NO_FIT" for v in verdicts):
+    elif any(v not in ("NO_FIT", "NO_FIT_IN_INSTALLED_LEXICON") for v in verdicts):
         status, reason = "BOUNDARY_NOT_CERTIFIED", ("FOLLOWING_ELEMENT_FITS" if "FIT" in verdicts else "FOLLOWING_FIT_PENDING")
     elif complement_open:
         status, reason = "BOUNDARY_NOT_CERTIFIED", "COMPLEMENT_STILL_OPEN"
@@ -886,15 +938,24 @@ def _boundary_record(ctx, items, nxt, faces, checks, clues):
         status, reason = "BOUNDARY_NOT_CERTIFIED", "NEXT_CLAUSE_V_NOT_FILLED"
     elif not clues:
         status, reason = "NO_FIT_WITHOUT_CLUE", "CLOSED_BY_NO_FIT_WITHOUT_A_WRITTEN_CLUE"
+    elif "NO_FIT_IN_INSTALLED_LEXICON" in verdicts:
+        status, reason = "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON", None
     else:
         status, reason = "LOCAL_STOP_AT_BOUNDARY_CLUE", None
     return {"decided_before_cut": True, "clues_kept_from_source": clues,
             "faces_checked": _faces_view(faces), "following_checks": checks, "next_clause_opens": next_v,
             "status": status, "reason": reason,
-            "relative_to_installed_lexicon": any(c.get("relative_to") == "INSTALLED_LEXICON" for c in checks),
             "certificate": ("CLUE + NO_FIT(every following element, every live face) + NO_OPEN_COMPLEMENT + NEXT_V_FILLED"
-                            if status == "LOCAL_STOP_AT_BOUNDARY_CLUE" else None),
-            "domain": BOUNDARY_DOMAIN, "not_a_saturation_claim": True}
+                            if status == "LOCAL_STOP_AT_BOUNDARY_CLUE" else
+                            "CLUE + NO_FIT or NO_FIT_IN_INSTALLED_LEXICON(every following element, every live face) "
+                            "+ NO_OPEN_COMPLEMENT + NEXT_V_FILLED; local to the installed lexicon named here"
+                            if status == "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON" else None),
+            "local_to": ({"lexicon": ctx.lexicon_identity, "candidate_input_sha256": ctx.loaded.get("sha256"),
+                          "frozen_package_status": ctx.package.get("status")}
+                         if status == "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON" else None),
+            "domain": BOUNDARY_DOMAIN, "not_a_saturation_claim": True,
+            "not_tested": ([] if any(c["kind"] == "THUMMA" for c in clues) or next_v != "V_FILLED" else
+                           ["FOLLOWING_CLAUSE_AS_HAL_OR_SIFA_OF_A_PRECEDING_NOUN (Mughni 9969-9984; outside the domain)"])}
 
 
 def _antecedents(clauses):
@@ -940,7 +1001,7 @@ def _antecedents(clauses):
 def read_text(text, source_id, *, candidate_path=None, package_path=None):
     report = {"schema": SCHEMA, "contract_sha256": CONTRACT_SHA256, "contract_v2_sha256": CONTRACT_V2_SHA256,
               "contract_v3_sha256": CONTRACT_V3_SHA256, "contract_v4_sha256": CONTRACT_V4_SHA256,
-              "contract_v4_1_sha256": CONTRACT_V4_1_SHA256,
+              "contract_v4_1_sha256": CONTRACT_V4_1_SHA256, "contract_v4_2_sha256": CONTRACT_V4_2_SHA256,
               "authority": AUTHORITY, "evidence_authority": "SOURCE_RELATIVE_READING",
               "world_truth_established": False, "event_occurrence_established": False,
               "neural_proposal_used": False}
@@ -972,6 +1033,7 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     source = _source(text, internal_id, SCOPE)
     engine = _Reader(source, SCOPE, lexicon.model, None)
     ctx = _Context(engine, loaded, package)
+    ctx.lexicon_identity = {"profile_id": report["lexicon"]["profile_id"], "sha256": report["lexicon"]["sha256"]}
     token_groups, connectives, boundaries, segmentation, followers = _segment(ctx, source)
     clauses = [read_clause(ctx, tokens, following) for tokens, following in zip(token_groups, followers)]
     for clause, boundary, seg in zip(clauses, boundaries, segmentation):
@@ -984,7 +1046,8 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
         right = clauses[i + 1] if i + 1 < len(clauses) else None
         relation = {"connective": connective["surface"], "span": connective["span"],
                     "between_clauses": [i, i + 1], "rule": _rule(engine, "clause_conjunction")}
-        certified = bool(left) and left.get("boundary", {}).get("status") == "LOCAL_STOP_AT_BOUNDARY_CLUE"
+        basis = left.get("boundary", {}).get("status") if left else None
+        certified = basis in ("LOCAL_STOP_AT_BOUNDARY_CLUE", "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
         if left and right and left["status"] == "READ" and right["status"] == "READ" and not certified:
             relation.update(status="NOT_APPLIED", reason="BOUNDARY_NOT_CERTIFIED",
                             boundary_status=left["boundary"]["status"], boundary_reason=left["boundary"].get("reason"))
@@ -995,8 +1058,11 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
                             rule_content="the policy passage clause_conjunction (Qatr 403-408) states order and "
                                          "delay for thumma, not sharing; sharing is cited from the Mughni",
                             ordered=["clause:%d" % i, "clause:%d" % (i + 1)],
+                            boundary_basis=basis,
                             obligations=["ORDER_MAY_BE_OF_REPORTING_NOT_OF_EVENTS",
-                                         "EACH_COMPONENT_IS_DISPUTED", "EVENT_OCCURRENCE_NOT_ESTABLISHED"],
+                                         "EACH_COMPONENT_IS_DISPUTED", "EVENT_OCCURRENCE_NOT_ESTABLISHED"]
+                                        + (["CLAUSE_LINK_RESTS_ON_INSTALLED_LEXICON_COVERAGE"]
+                                           if basis == "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON" else []),
                             report_order_witness=_witness("thumma_orders_report"))
         else:
             relation.update(status="NOT_APPLIED", reason="CONNECTED_CLAUSE_NOT_READ",
@@ -1013,8 +1079,11 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
                            "reason": "no paragraph rules or certificates are installed; nothing is claimed beyond the clause link"}
     report["injected_candidate_readings"] = ctx.injected
     report.update(clauses=clauses, relations=relations,
-                  status="SIDE_READING_COMPLETE" if read and all(read) and all(
-                      r["status"] == "APPLIED_IN_SIDE_READING" for r in relations) else "SIDE_READING_DEFER")
+                  status=("SIDE_READING_DEFER" if not read or not all(read) or not all(
+                      r["status"] == "APPLIED_IN_SIDE_READING" for r in relations)
+                      else "SIDE_READING_CLAUSES_READ_BOUNDARY_NOT_CERTIFIED" if any(
+                          c["boundary"]["status"] == "BOUNDARY_NOT_CERTIFIED" for c in clauses)
+                      else "SIDE_READING_COMPLETE"))
     return report
 
 
