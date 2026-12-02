@@ -265,8 +265,13 @@ def check_noun(surface, analysis):
     stem = bare("".join(c[0] for c in stem_clusters))
     found = entry(root)
     conds.append(_condition("ROOT_ENTRY", found, entry=found and _cite(found)))
-    occurrence = found and _occurs(found, [lambda w, s=stem: w in (s, "ال" + s)])
-    conds.append(_condition("STEM_IN_ENTRY", occurrence, stem=stem, occurrence=occurrence or None))
+    # The dictionary cites a common noun with ال and a name as «X اسم امرأة/رجل»; a bare
+    # occurrence of the same letters may be the verb, so it does not count for a noun.
+    named = found and _occurs(found, [lambda w, s=stem: w == s, lambda w: w == "اسم",
+                                      lambda w: w in ("امرأة", "رجل")])
+    occurrence = found and (_occurs(found, [lambda w, s=stem: w == "ال" + s]) or named)
+    conds.append(_condition("STEM_IN_ENTRY", occurrence, stem=stem, occurrence=occurrence or None,
+                            rule="cited with ال, or as a name (X اسم امرأة/رجل)"))
     final = stem[-1:]
     inflected = final in SOUND_FINAL
     conds.append(_condition("CONSTRUCTION_INFLECTED", inflected, final_letter=final,
@@ -275,8 +280,10 @@ def check_noun(surface, analysis):
     gender, basis = None, None
     if final == "ة":
         gender, basis = "feminine", "FINAL_TA_MARBUTA"
-    elif found and _occurs(found, [lambda w, s=stem: w == s, lambda w: w == "اسم", lambda w: w == "امرأة"]):
+    elif named and named["words"][2] == "امرأة":
         gender, basis = "feminine", "DICTIONARY_SAYS_NAME_OF_A_WOMAN"
+    elif named:
+        gender, basis = "masculine", "DICTIONARY_SAYS_NAME_OF_A_MAN"
     conds.append(_condition("GENDER", gender, gender=gender, basis=basis))
     needed = ("ROOT_ENTRY", "STEM_IN_ENTRY", "CONSTRUCTION_INFLECTED")
     ok = all(c["met"] for c in conds if c["condition"] in needed)
@@ -290,7 +297,7 @@ def check_noun(surface, analysis):
     template[-1][1] -= VOWELS
     order = "ًٌٍَُِّْٰ"
     template_text = "".join(c + "".join(m for m in order if m in marks) for c, marks in template)
-    pos = "PN" if basis == "DICTIONARY_SAYS_NAME_OF_A_WOMAN" else "N"
+    pos = "PN" if named else "N"
     supports = [{"kind": "dictionary_entry", "record_id": found["sha256"], **_cite(found)}]
     body = {"aspect": None, "class_candidates": [0], "construction": "inflected",
             "construction_basis": "CANDIDATE_STEM_SOUND_FINAL_SABBAN_2351",
