@@ -481,6 +481,7 @@ def read_text(text, source_id, *, candidate_path=None):
         relations.append(relation)
     read = [c["status"] == "READ" for c in clauses]
     report["words"] = [_word_outcome(w) for w in sorted(ctx.words.values(), key=lambda w: w["span"]["start"])]
+    report["word_survey"] = [_survey(ctx, tokens, k) for tokens in token_groups for k in range(len(tokens))]
     report.update(clauses=clauses, relations=relations,
                   status="READ" if read and all(read) and all(r["status"] == "APPLIED" for r in relations)
                   else "DEFER")
@@ -496,4 +497,37 @@ def _word_outcome(row):
     offered = any(s["source"] == "ARABIC_NET_CANDIDATE" and s.get("checks") for s in sources)
     row["outcome"] = ("READ_FROM_QAC" if qac else "READ_FROM_CHECKED_CANDIDATE" if cand
                       else "CANDIDATE_ONLY_CONDITIONS_UNMET" if offered else "NO_ANALYSIS_DECLARED_GAP")
+    return row
+
+
+def _survey(ctx, tokens, k):
+    """Every word, whether or not the clause reader reached it: what each source offers, and
+    whether that is a reading, a candidate with unmet conditions, or a declared gap. No role."""
+    engine, token = ctx.engine, tokens[k]
+    rows = engine.readings(token)
+    row = {"surface": token["surface"], "span": token["span"], "clause_position": k,
+           "qac": {"verb_readings": len(engine.verbs(token)),
+                   "noun_readings": sum(r["kind"] == "noun" and not r.get("annotation_only") for r in rows),
+                   "particle_readings": sum(r["kind"] == "particle" for r in rows)}}
+    if _preposition(token) is not None:
+        row["operator"] = _preposition(token)
+    found = _iltiqa_variant(token, tokens[k + 1] if k + 1 < len(tokens) else None)
+    if found:
+        row["orthography"] = {"rule": found[1]["rule"], "matched_form": found[1]["matched_form"],
+                              "verb_readings": len(engine.verbs(found[0]))}
+    entry = ctx.candidate_entry(token)
+    checks = []
+    if entry is not None:
+        for analysis in entry.get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
+            if str(analysis.get("pos", "")).startswith("فعل"):
+                result, _ = candidates.check_verb(token["surface"], analysis, variant=found[1] if found else None)
+            else:
+                result, _ = candidates.check_noun(token["surface"], analysis)
+            checks.append({"status": result["status"], "class": result["class"], "candidate": result["candidate"],
+                           "unmet": result.get("unmet") or [c["condition"] for c in result["conditions"] if not c["met"]]})
+    row["candidates"] = {"input_status": ctx.loaded.get("status"), "entry": entry is not None, "checks": checks}
+    qac = row["qac"]["verb_readings"] or row["qac"]["noun_readings"] or row.get("orthography", {}).get("verb_readings")
+    row["summary"] = ("QAC_READING" if qac else "OPERATOR" if row.get("operator") else
+                      "CHECKED_CANDIDATE" if any(c["status"] == "CHECKED_BY_NABT" for c in checks) else
+                      "CANDIDATE_ONLY_CONDITIONS_UNMET" if checks else "NO_ANALYSIS_DECLARED_GAP")
     return row

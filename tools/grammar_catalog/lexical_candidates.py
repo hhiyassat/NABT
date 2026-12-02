@@ -174,8 +174,11 @@ def check_verb(surface, analysis, *, variant=None):
                       and analysis.get("voice") == "معلوم")
     conds.append(_condition("CANDIDATE_IS_PAST_ACTIVE_VERB", is_past_active,
                             pos=analysis.get("pos"), aspect=analysis.get("aspect"), voice=analysis.get("voice")))
+    if type(root) is not str:
+        conds.append(_condition("CANDIDATE_HAS_ROOT", False, root=root))
     if not is_past_active or type(root) is not str:
         result["status"] = "CANDIDATE_ONLY"
+        result["unmet"] = [c["condition"] for c in conds if not c["met"]]
         return result, None
     from nabt.derivation import generate_derivation
     targets = [surface] + ([variant["matched_form"]] if variant else [])
@@ -250,6 +253,8 @@ def check_noun(surface, analysis):
     is_noun = type(analysis.get("pos")) is str and not analysis["pos"].startswith("فعل")
     conds.append(_condition("CANDIDATE_IS_NOUN", is_noun, pos=analysis.get("pos")))
     clusters = lookup_clusters(surface)
+    if type(root) is not str:
+        conds.append(_condition("CANDIDATE_HAS_ROOT", False, root=root))
     if not is_noun or type(root) is not str or not clusters:
         result["status"] = "CANDIDATE_ONLY"
         result["unmet"] = [c["condition"] for c in conds if not c["met"]]
