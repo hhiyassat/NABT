@@ -308,6 +308,19 @@ def check_noun(surface, analysis):
     occurrence = found and (_occurs(found, [lambda w, s=stem: w == "ال" + s]) or named)
     conds.append(_condition("STEM_IN_ENTRY", occurrence, stem=stem, occurrence=occurrence or None,
                             rule="cited with ال, or as a name (X اسم امرأة/رجل)"))
+    # v4: a candidate classed only as a masdar is not taken as a noun without a condition: the entry
+    # must state the stem as the masdar after an imperfect of the same root («يفعله فعلا»).
+    # A class list that also offers a noun class (اسم / جمع) keeps the masdar class unclaimed.
+    classes = [c.strip() for c in str(analysis.get("pos")).split("أو")]
+    if all(c.startswith("مصدر") for c in classes):
+        letters_of_root = [c for c in root if c != " "]
+        stated = found and _occurs(found, [lambda w, r=letters_of_root: w.startswith("ي") and all(x in w for x in r),
+                                           lambda w, s=stem: w in (s, s + "ا")])
+        conds.append(_condition("MASDAR_STATED_IN_ENTRY", stated, occurrence=stated or None,
+                                rule="a masdar-only class needs «يفعل + stem» in the entry; it is never assumed"))
+    elif any(c.startswith("مصدر") for c in classes):
+        result["class_note"] = {"classes_offered": classes, "masdar_class": "NOT_CLAIMED",
+                                "basis": "a noun class is also offered; only the noun reading is checked"}
     shape = _pattern_matches(pattern, root, stem_clusters, article)
     conds.append(_condition("PATTERN_MATCHES_HARAKAT", shape["met"], pattern=pattern, **shape))
     final_marks = clusters[-1][1]
@@ -333,7 +346,7 @@ def check_noun(surface, analysis):
         gender, basis = "masculine", "DICTIONARY_SAYS_NAME_OF_A_MAN"
     conds.append(_condition("GENDER", gender, gender=gender, basis=basis))
     needed = ("ROOT_ENTRY", "STEM_IN_ENTRY", "PATTERN_MATCHES_HARAKAT", "INDEFINITE_FORM_HAS_TANWIN",
-              "CONSTRUCTION_INFLECTED")
+              "CONSTRUCTION_INFLECTED", "MASDAR_STATED_IN_ENTRY")
     ok = all(c["met"] for c in conds if c["condition"] in needed)
     result["status"] = "CHECKED_BY_NABT" if ok else "CANDIDATE_ONLY"
     result["unmet"] = [c["condition"] for c in conds if not c["met"]]

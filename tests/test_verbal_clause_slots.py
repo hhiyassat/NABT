@@ -1,4 +1,4 @@
-"""Targeted checks for the verbal-clause slot reader (contract v3), with counter-cases.
+"""Targeted checks for the verbal-clause slot reader (contracts v3 and v4), with counter-cases.
 
 Synthetic candidate inputs are written to a temporary folder; nothing in the owner's demo or
 in the frozen package is changed. Each counter-case must be refused for the stated reason.
@@ -72,7 +72,10 @@ class SlotReading(unittest.TestCase):
 
     def test_boundary_is_clue_plus_no_fit_never_saturation(self):
         boundary = self.report["clauses"][0]["boundary"]
-        self.assertEqual(boundary["status"], "LOCAL_STOP_CERTIFIED")
+        self.assertEqual(boundary["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        self.assertTrue(boundary["decided_before_cut"])
+        self.assertTrue(boundary["faces_checked"])
+        self.assertEqual(boundary["domain"], vc.BOUNDARY_DOMAIN)
         self.assertEqual([c["verdict"] for c in boundary["following_checks"]], ["NO_FIT", "NO_FIT"])
         self.assertEqual(boundary["next_clause_opens"], "V_FILLED")
         self.assertTrue(boundary["not_a_saturation_claim"])
@@ -90,7 +93,14 @@ class SlotReading(unittest.TestCase):
 
     def test_thumma_applied_only_with_obligations(self):
         relation, = self.report["relations"]
-        self.assertEqual(relation["status"], "APPLIED")
+        self.assertEqual(relation["status"], "APPLIED_IN_SIDE_READING")
+        self.assertEqual(relation["authority"], vc.AUTHORITY)
+        self.assertEqual([(c["component"], c["status"]) for c in relation["components"]],
+                         [("TASHRIK", "DISPUTED"), ("TARTIB", "DISPUTED"), ("MUHLA", "DISPUTED")])
+        self.assertEqual(relation["components_witness"]["lines"], [2613, 2614])
+        self.assertIn("EACH_COMPONENT_IS_DISPUTED", relation["obligations"])
+        self.assertEqual(self.report["status"], "SIDE_READING_COMPLETE")
+        self.assertEqual(self.report["contract_v4_sha256"], vc.CONTRACT_V4_SHA256)
         self.assertIn("ORDER_MAY_BE_OF_REPORTING_NOT_OF_EVENTS", relation["obligations"])
         self.assertIn("EVENT_OCCURRENCE_NOT_ESTABLISHED", relation["obligations"])
 
@@ -212,6 +222,126 @@ class ReviewFixes(unittest.TestCase):
         self.assertEqual(first["status"], "DEFER")
         self.assertIn("EXISTING_CORE_OWNER_DOES_NOT_LICENSE_SYNTAX", {f["reason"] for f in first["reasons"]})
         self.assertEqual(report["relations"][0]["status"], "NOT_APPLIED")
+
+
+OWNER_SENTENCE = "حَمَلَ الرَّجُلُ الْكِتَابَ مِنَ الْبَيْتِ، ثُمَّ خَرَجَ."
+NO_INPUT = {"candidate_path": Path("/nonexistent/c.json"), "package_path": Path("/nonexistent/p.tsv")}
+
+
+class BoundaryBeforeCut(unittest.TestCase):
+    """Contract v4 A2: the boundary comes from every live face's capacity, never from the clue."""
+
+    def clauses(self, text):
+        return vc.read_text(text, "boundary-test", **NO_INPUT)["clauses"]
+
+    def test_comma_does_not_cut_when_the_next_element_fits(self):
+        clause, = self.clauses("حَمَلَ الرَّجُلُ، الْكِتَابَ.")
+        self.assertEqual(clause["status"], "READ")
+        self.assertEqual(clause["reading"]["object"]["surface"], "الْكِتَابَ")
+        decision = clause["segmentation"]["element_decisions"][-1]
+        self.assertEqual((decision["verdict"], decision["clue_status"]), ("FIT", "CLUE_NOT_A_BOUNDARY"))
+
+    def test_no_fit_without_a_clue_closes_but_is_not_certified(self):
+        first, second = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ خَرَجَ.")
+        self.assertEqual(first["boundary"]["status"], "NO_FIT_WITHOUT_CLUE")
+        self.assertIsNone(first["boundary"]["certificate"])
+        self.assertEqual(second["text"], "خَرَجَ")
+
+    def test_vowelled_thumma_is_no_fit_but_unvowelled_is_pending(self):
+        first = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ، ثُمَّ خَرَجَ.")[0]
+        self.assertEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        self.assertEqual({r["verdict"] for r in first["boundary"]["following_checks"][0]["reasons"]}, {"NO_FIT"})
+        # With OBJECT still open, what follows thumma may be a coordinated object; a word with no
+        # attested noun reading is not proved unfit, so the stop is not certified.
+        open_object = self.clauses("حَمَلَ الرَّجُلُ، ثُمَّ خَرَجَ.")[0]
+        self.assertEqual([c["verdict"] for c in open_object["boundary"]["following_checks"]], ["NO_FIT", "PENDING"])
+        self.assertEqual(open_object["boundary"]["reason"], "FOLLOWING_FIT_PENDING")
+        reasons = {r["reason"] for r in open_object["boundary"]["following_checks"][0]["reasons"]}
+        self.assertIn("CONJUNCTION_PARTICLE_FILLS_NO_SLOT", reasons)   # tried in the open OBJECT slot
+        bare = self.clauses("حَمَلَ الرَّجُلُ ثم خَرَجَ.")[0]
+        self.assertEqual(bare["boundary"]["following_checks"][0]["verdict"], "PENDING")
+        self.assertEqual((bare["boundary"]["status"], bare["boundary"]["reason"]),
+                         ("BOUNDARY_NOT_CERTIFIED", "FOLLOWING_FIT_PENDING"))
+
+    def test_every_live_face_is_checked_and_recorded(self):
+        first = self.clauses(OWNER_SENTENCE)[0]
+        decisions = first["segmentation"]["element_decisions"]
+        subject_step = decisions[0]
+        self.assertEqual(subject_step["element"]["surface"], "الرَّجُلُ")
+        self.assertGreaterEqual(len(subject_step["faces"]), 2)       # bare V and hidden-subject faces
+        self.assertEqual(decisions[-1]["decision"], "CLAUSE_CLOSES_BEFORE_IT")
+        self.assertEqual(decisions[-1]["element"]["surface"], "ثُمَّ")
+
+    def test_no_live_face_leaves_the_boundary_uncertified(self):
+        first = self.clauses("وَضَعَتِ الْمَرْأَةُ الْكِتَابَ، ثُمَّ أَخْرَجَ الْمَاءَ.")[0]
+        self.assertEqual(first["status"], "DEFER")
+        self.assertEqual((first["boundary"]["status"], first["boundary"]["reason"]),
+                         ("BOUNDARY_NOT_CERTIFIED", "NO_LIVE_FACE_CLUE_ONLY"))
+
+
+class AuditFixes(unittest.TestCase):
+    """Auditor findings on the owner's run of 2026-12-02, each turned into a check."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = vc.read_text(OWNER_SENTENCE, "audit-fixes", **NO_INPUT)
+
+    def test_failed_attempts_carry_the_face_state(self):
+        failed = self.report["clauses"][0]["failed_attempts"]
+        self.assertTrue(failed)
+        for a in failed:
+            self.assertIsNotNone(a["state_before"])
+            self.assertEqual(a["state_before"], a["state_after"])
+            self.assertEqual(a["open_slots_at_attempt"],
+                             a["state_before"]["open_slots"] + a["state_before"]["extension_points"])
+        to_pp = [a for a in failed if a["element"] and a["element"]["surface"] == "الْكِتَابَ" and a["slot"]["id"] == "EXT_PP"]
+        for a in to_pp:   # the face skipped the object: OBJECT was still open there
+            self.assertIn("OBJECT", a["open_slots_at_attempt"])
+
+    def test_object_slot_cites_its_transitivity_witness(self):
+        reading = self.report["clauses"][0]["reading"]
+        witnesses = reading["object"]["slot_opened_by"]["transitivity_witnesses"]
+        self.assertTrue(witnesses)
+        self.assertEqual(witnesses[0]["kind"], "source_attached_object")
+        self.assertTrue(witnesses[0]["support_ids"])
+
+    def test_prepositional_attachment_stays_open_with_its_alternatives(self):
+        pp, = self.report["clauses"][0]["reading"]["prepositional_phrases"]
+        attachment = pp["attachment"]
+        self.assertEqual((attachment["status"], attachment["selected"]), ("OPEN", None))
+        kinds = [(a["attached_to"], (a.get("hal_of") or a.get("sifa_of") or {}).get("surface")) for a in attachment["alternatives"]]
+        self.assertIn(("VERB", None), kinds)
+        self.assertIn(("OMITTED_GOVERNOR_OF_A_HAL", "الْكِتَابَ"), kinds)
+        self.assertIn(("OMITTED_GOVERNOR_OF_A_SIFA", "الْكِتَابَ"), kinds)
+
+    def test_existing_owner_obligations_are_lifted(self):
+        reading = self.report["clauses"][0]["reading"]
+        self.assertIn("REFERENCE_NOT_UNIQUELY_LICENSED", reading["obligations"])
+        self.assertEqual(reading["obligation_sources"]["REFERENCE_NOT_UNIQUELY_LICENSED"],
+                         "nabt.discourse_reader._Reader.verbal")
+
+    def test_complement_is_recorded_as_a_filled_instance(self):
+        attempts = self.report["clauses"][0]["slot_traces"][0]["attempts"]
+        self.assertIn("COMPLEMENT#1", attempts[-1]["state_after"]["filled"])
+
+    def test_masdar_only_candidate_is_not_taken_as_a_noun(self):
+        result, body = cand.check_noun("الْبَيْتِ", {"root": "بيت", "pos": "مصدر", "pattern": "فَعْل"})
+        self.assertIsNone(body)
+        self.assertIn("MASDAR_STATED_IN_ENTRY", result["unmet"])
+        mixed, _ = cand.check_noun("الْكِتَابَ", {"root": "كتب", "pos": "مصدر أو اسم أو جمع تكسير", "pattern": "فِعَال"})
+        self.assertEqual(mixed["class_note"]["masdar_class"], "NOT_CLAIMED")
+
+    def test_side_reading_carries_the_binding_owner_verdict(self):
+        from tools.lexical_training import ifadah_programs as owner
+        result = owner.run({"schema": owner.SCHEMA, "mode": "understand", "source_id": "verdict", "text": OWNER_SENTENCE})
+        reading = result["owner"]["clause_reading"]
+        self.assertEqual(result["status"], "DEFER")
+        self.assertEqual(reading["authority"], vc.AUTHORITY)
+        verdict = reading["owner_verdict"]
+        self.assertEqual((verdict["authority"], verdict["result_status"], verdict["defer_reason"]),
+                         ("BINDING_NABT_VERDICT", "DEFER", "NO_OWNER_READING"))
+        self.assertFalse(verdict["side_reading_changes_it"])
+        self.assertEqual(reading["relations"][0]["status"], "APPLIED_IN_SIDE_READING")
 
 
 if __name__ == "__main__":

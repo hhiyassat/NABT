@@ -38,6 +38,54 @@
     666124
    ]
   },
+  "pp_after_definite_is_hal": {
+   "lines": [
+    10297,
+    10301
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "83b4e10fe17665422817c5bc675089197f1fdd5b3c4caf26c1645becae418752",
+   "utf8_span": [
+    928073,
+    928649
+   ]
+  },
+  "pp_as_hal_omitted_governor": {
+   "lines": [
+    1551,
+    1552
+   ],
+   "path": "src/nabt/data/source_evidence/ibn_aqil.txt",
+   "sha256": "599e10b434f3f4ebea2a5eb9b3f78cfcc2213a89e3731db72f13c58ea61cc2ff",
+   "utf8_span": [
+    155292,
+    155544
+   ]
+  },
+  "pp_attaches_to_verb": {
+   "lines": [
+    10078,
+    10079
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "de410d81f13ce66e3e904959d0a6672327735c99132141579a9810d3cf2ae15a",
+   "utf8_span": [
+    906966,
+    907196
+   ]
+  },
+  "thumma_muhla_dispute": {
+   "lines": [
+    2650,
+    2651
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "2f3e769ec0eb695d319c95464f49d3475fbefe989dd018248e8e20fac1f0401c",
+   "utf8_span": [
+    244822,
+    245083
+   ]
+  },
   "thumma_orders_report": {
    "lines": [
     2639,
@@ -48,6 +96,42 @@
    "utf8_span": [
     243707,
     243948
+   ]
+  },
+  "thumma_tartib_dispute": {
+   "lines": [
+    2623,
+    2624
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "b7214b839d1f8bc4c3646329b4374c1f68961cc3392c0248aedf7c2aca08565c",
+   "utf8_span": [
+    242424,
+    242671
+   ]
+  },
+  "thumma_tashrik_dispute": {
+   "lines": [
+    2615,
+    2616
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "2c95e864067fd8300b3ad74bb3d79836288016286ad0305e8fab097ed95f2a26",
+   "utf8_span": [
+    241779,
+    242042
+   ]
+  },
+  "thumma_three_components_disputed": {
+   "lines": [
+    2613,
+    2614
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "89d3c2398d8774ba27cfd0f188020a4c5f501585e693a870ebb16c5b2d615dd2",
+   "utf8_span": [
+    241575,
+    241778
    ]
   }
  }

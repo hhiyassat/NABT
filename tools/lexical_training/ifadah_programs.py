@@ -141,12 +141,14 @@ def understand(text, source_id):
         try:
             owner['clause_reading'] = verbal_clause.read_text(text, source_id)
         except NabtError as error:
-            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'DEFER',
+            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'SIDE_READING_DEFER',
+                                       'authority': verbal_clause.AUTHORITY,
                                        'reasons': [{'reason': 'READER_ERROR', 'code': error.code}]}
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
             # A pinned witness or input that does not replay defers the side reading; it never
             # takes down the owner's own result.
-            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'DEFER',
+            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'SIDE_READING_DEFER',
+                                       'authority': verbal_clause.AUTHORITY,
                                        'reasons': [{'reason': 'READER_ERROR', 'error': type(error).__name__}]}
     return owner
 
@@ -339,6 +341,14 @@ def run(request):
         else:
             result['defer_reason'] = 'NO_OWNER_READING'
         result['proposal_agrees_with_owner'] = bool(matching)
+        if 'clause_reading' in owner:
+            # The side reading carries the owner's verdict beside it; the verdict is NABT's, not the side reading's.
+            owner['clause_reading']['owner_verdict'] = {
+                'authority': 'BINDING_NABT_VERDICT', 'result_status': result.get('status'),
+                'defer_reason': result.get('defer_reason'), 'owner_status': owner['status'],
+                'owner_connectives': [{k: c.get(k) for k in ('surface', 'applied', 'reason')}
+                                      for c in owner.get('stop_analysis', {}).get('connectives', [])],
+                'side_reading_changes_it': False}
     elif proposal.get('name') is not None:
         tree = program(proposal['name'], r['subject'], r['predicate'])
         try:
