@@ -250,7 +250,9 @@ class BoundaryBeforeCut(unittest.TestCase):
 
     def test_no_fit_without_a_clue_closes_but_is_not_certified(self):
         first, second = self.clauses("حَمَلَ الرَّجُلُ الْكِتَابَ خَرَجَ.")
-        self.assertEqual(first["boundary"]["status"], "NO_FIT_WITHOUT_CLUE")
+        # v4.3 D1: خَرَجَ is NO_FIT_IN_INSTALLED_LEXICON, so the close is named local to the lexicon.
+        self.assertEqual(first["boundary"]["status"], "NO_FIT_WITHOUT_CLUE_IN_INSTALLED_LEXICON")
+        self.assertIsNotNone(first["boundary"]["local_to"])
         self.assertIsNone(first["boundary"]["certificate"])
         self.assertEqual(second["text"], "خَرَجَ")
 
@@ -283,10 +285,20 @@ class BoundaryBeforeCut(unittest.TestCase):
         self.assertEqual(decisions[-1]["element"]["surface"], "ثُمَّ")
 
     def test_no_live_face_leaves_the_boundary_uncertified(self):
+        # v4.3 D2: an element set aside as PENDING (الْمَرْأَةُ) no longer empties the faces; the
+        # following elements are tried on the core faces, and the boundary stays uncertified.
         first = self.clauses("وَضَعَتِ الْمَرْأَةُ الْكِتَابَ، ثُمَّ أَخْرَجَ الْمَاءَ.")[0]
         self.assertEqual(first["status"], "DEFER")
         self.assertEqual((first["boundary"]["status"], first["boundary"]["reason"]),
+                         ("BOUNDARY_NOT_CERTIFIED", "ELEMENTS_SET_ASIDE_AS_PENDING"))
+        self.assertTrue(first["boundary"]["decided_before_cut"])
+        self.assertTrue(all(c["faces"] for c in first["boundary"]["following_checks"]))
+        self.assertEqual(first["boundary"]["faces_basis"]["set_aside"], ["الْمَرْأَةُ"])
+        # No live face at all (V not filled: no installed reading of نَقَلَتْ without the input).
+        unread = self.clauses("نَقَلَتْ سَلْمَى الْمِصْبَاحَ، ثُمَّ أَغْلَقَتِ النَّافِذَةَ.")[0]
+        self.assertEqual((unread["boundary"]["status"], unread["boundary"]["reason"]),
                          ("BOUNDARY_NOT_CERTIFIED", "NO_LIVE_FACE_CLUE_ONLY"))
+        self.assertFalse(unread["boundary"]["decided_before_cut"])
 
 
 class RerunAuditFixes(unittest.TestCase):
@@ -318,7 +330,7 @@ class RerunAuditFixes(unittest.TestCase):
         decision = [d for d in first["segmentation"]["element_decisions"] if d["element"]["surface"] == "الْكَبِيرَ"][0]
         self.assertEqual(decision["verdict"], "PENDING")
         self.assertIn("NO_OPEN_NOUN_SLOT_IN_DOMAIN_CONSTRUCTION_OUTSIDE_DOMAIN", {r["reason"] for r in decision["reasons"]})
-        self.assertNotEqual(first["boundary"]["status"], "LOCAL_STOP_AT_BOUNDARY_CLUE")
+        self.assertNotIn(first["boundary"]["status"], vc.CERTIFIED)          # v4.3 D5: neither certificate
 
     def test_thumma_is_not_applied_across_an_uncertified_boundary(self):
         report = self.clauses("خَرَجَ الرَّجُلُ، ثم دَخَلَ.")
@@ -455,6 +467,45 @@ class AuditFixes(unittest.TestCase):
                          ("BINDING_NABT_VERDICT", "DEFER", "NO_OWNER_READING"))
         self.assertFalse(verdict["side_reading_changes_it"])
         self.assertEqual(reading["relations"][0]["status"], "APPLIED_IN_SIDE_READING")
+
+
+class ThirdRerunAuditFixes(unittest.TestCase):
+    """Findings of the auditor's third independent rerun of 0e5bbe0 (contract v4.3)."""
+
+    def read(self, text):
+        return vc.read_text(text, "third-rerun-audit", **NO_INPUT)
+
+    def test_no_fit_without_clue_is_not_complete(self):
+        for text in ("خَرَجَ الرَّجُلُ دَخَلَ.", "خَرَجَ الرَّجُلُ دَخَلَ الْوَلَدُ."):
+            report = self.read(text)
+            self.assertEqual([c["status"] for c in report["clauses"]], ["READ", "READ"], text)
+            boundary = report["clauses"][0]["boundary"]
+            self.assertEqual(boundary["status"], "NO_FIT_WITHOUT_CLUE_IN_INSTALLED_LEXICON", text)
+            self.assertIsNotNone(boundary["local_to"], text)
+            self.assertIsNone(boundary["certificate"], text)
+            self.assertEqual(report["status"], "SIDE_READING_CLAUSES_READ_BOUNDARY_NOT_CERTIFIED", text)
+
+    def test_a_comma_after_a_set_aside_element_does_not_cut(self):
+        for with_comma, without in (("حَمَلَ الْكِتَابَ الْكَبِيرَ، الرَّجُلُ.", "حَمَلَ الْكِتَابَ الْكَبِيرَ الرَّجُلُ."),
+                                     ("خَرَجَ الرَّجُلُ الْكَبِيرُ، مِنَ الْبَيْتِ.", "خَرَجَ الرَّجُلُ الْكَبِيرُ مِنَ الْبَيْتِ.")):
+            a, b = self.read(with_comma)["clauses"], self.read(without)["clauses"]
+            self.assertEqual(len(a), 1, with_comma)
+            self.assertEqual([c["text"] for c in a], [c["text"] for c in b], with_comma)
+            decision = a[0]["segmentation"]["element_decisions"][-1]
+            self.assertEqual(decision["decision"], "JOINS_THE_CLAUSE", with_comma)
+            self.assertEqual(decision["faces_basis"]["basis"], "CORE_ONLY_ELEMENTS_SET_ASIDE", with_comma)
+            self.assertTrue(decision["faces"], with_comma)
+
+    def test_end_of_input_makes_no_cut_claim(self):
+        report = self.read(OWNER_SENTENCE)
+        self.assertIsNone(report["clauses"][-1]["boundary"]["decided_before_cut"])
+        self.assertTrue(report["clauses"][0]["boundary"]["decided_before_cut"])
+
+    def test_coverage_trace_lists_verb_candidates_too(self):
+        first = self.read(OWNER_SENTENCE)["clauses"][0]
+        trace = first["boundary"]["following_checks"][1]["coverage_trace"]
+        self.assertIn("verb_candidates", trace)
+        self.assertIn("noun_candidates", trace)
 
 
 if __name__ == "__main__":

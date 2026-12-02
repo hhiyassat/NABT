@@ -54,6 +54,8 @@ CONTRACT_V3_SHA256 = "9f3c56a2c59cd0ca38ea8ebff718762d7f62e8e485e98a6639f4ec5188
 CONTRACT_V4_SHA256 = "6ab5a58eaaf9c863331a8ae534a868b8907c18a1d5b27d3ea603c937afddb4e7"
 CONTRACT_V4_1_SHA256 = "d0452b17b915e464be10307d405b2ae9bf7462f389d672ba1de7a295b0610e99"
 CONTRACT_V4_2_SHA256 = "fc0428a6bd07d881558c3c9808d781c653d08eeeb2f9b9249761513b9f5b03ed"
+CONTRACT_V4_3_SHA256 = "b448918ce2a27fe250142a3485e5d71c1ff9a72434df29e2acc47d1a17c3fca0"
+CERTIFIED = ("LOCAL_STOP_AT_BOUNDARY_CLUE", "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
 AUTHORITY = "SIDE_READING_DOES_NOT_CHANGE_THE_OWNER_VERDICT"
 BOUNDARY_DOMAIN = {"slots": sorted(["V", "SUBJECT", "OBJECT", "EXT_PP", "COMPLEMENT"]),
                    "clause_shape": "V [S] [O] (P N)*",
@@ -318,9 +320,23 @@ def _coverage_trace(ctx, token):
                                 "producer": ctx.loaded.get("producer")},
             "noun_candidates": [{"candidate": c["candidate"], "status": c["status"], "unmet": c.get("unmet")}
                                 for c in _noun_candidate_checks(ctx, token)],
+            "verb_candidates": _verb_candidates(ctx, token),
             "frozen_package": (entry or {}).get("frozen_package") or {
                 k: v for k, v in frozen.lookup(ctx.package, token["surface"]).items() if k != "analyses"},
             "reading": "no installed source licenses a noun reading; this is coverage, not a grammatical verdict"}
+
+
+def _verb_candidates(ctx, token):
+    """v4.3 D4: every external verb analysis offered for the word, and whether it was injected as a
+    checked reading."""
+    entry = ctx.candidate_entry(token)
+    injected = ctx.injected.get(token["token_id"], [])
+    out = []
+    for analysis in (entry or {}).get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
+        pos = str(analysis.get("pos", "")) if type(analysis) is dict else ""
+        if pos.startswith("فعل"):
+            out.append({"candidate": candidates._brief(analysis), "injected_readings": list(injected)})
+    return out
 
 
 def _fail(token, reason, verb, bound, complement_open=False, **detail):
@@ -878,29 +894,33 @@ def _segment(ctx, source):
         following = items[i + 1]["token"] if i + 1 < len(items) else None
         verbs = _past(_verbs(ctx, cur, following))
         decisions, j, last = [], i + 1, None
+        core, set_aside = list(cur), []        # v4.3 D2: faces are enumerated on the FIT elements only
         while j < len(items):
             element = items[j]
-            faces = _live_faces(ctx, verbs, cur)
-            last = (faces, _try(ctx, verbs, cur, faces, element))
+            faces = _live_faces(ctx, verbs, core)
+            last = (faces, _try(ctx, verbs, core, faces, element), list(set_aside))
             tried = last[1]
             clue = element["clues_before"]
             joins = tried["verdict"] == "FIT" or (tried["verdict"] in ("PENDING", "NO_LIVE_FACE")
                                                    and not clue and not element["connective"])
             decisions.append(dict(tried, decision="JOINS_THE_CLAUSE" if joins else "CLAUSE_CLOSES_BEFORE_IT",
-                                  clue_status=("CLUE_NOT_A_BOUNDARY" if joins and clue else None)))
+                                  clue_status=("CLUE_NOT_A_BOUNDARY" if joins and clue else None),
+                                  faces_basis=_faces_basis(set_aside)))
             if not joins:
                 break
             cur.append(element["token"])
+            (core if tried["verdict"] == "FIT" else set_aside).append(element["token"])
             j += 1
         groups.append(cur)
         followers.append(following if len(cur) == 1 else None)
         segmentation.append({"element_decisions": decisions, "verb_readings_tried": len(verbs)})
         if j >= len(items):
-            boundaries.append({"decided_before_cut": True, "clues_kept_from_source": trailing,
-                               "following_checks": [], "faces_checked": _faces_view(_live_faces(ctx, verbs, cur)),
+            boundaries.append({"decided_before_cut": None, "clues_kept_from_source": trailing,
+                               "following_checks": [], "faces_checked": _faces_view(_live_faces(ctx, verbs, core)),
+                               "faces_basis": _faces_basis(set_aside),
                                "status": "END_OF_INPUT", "domain": BOUNDARY_DOMAIN, "not_a_saturation_claim": True})
             break
-        faces, tried = last
+        faces, tried, aside = last
         checks, clues, nxt = [tried], list(items[j]["clues_before"]), j
         if items[j]["connective"]:
             clues.append({"kind": "THUMMA", "surface": items[j]["token"]["surface"], "span": items[j]["token"]["span"]})
@@ -908,19 +928,26 @@ def _segment(ctx, source):
                                 "after_clause": len(groups) - 1})
             nxt = j + 1
             if nxt < len(items):
-                after = _try(ctx, verbs, cur, faces, items[nxt])
+                after = _try(ctx, verbs, core, faces, items[nxt])
                 checks.append(after)
                 clues += items[nxt]["clues_before"]
-        boundaries.append(_boundary_record(ctx, items, nxt, faces, checks, clues))
+        boundaries.append(_boundary_record(ctx, items, nxt, faces, checks, clues, aside))
         i = nxt
     return groups, connectives, boundaries, segmentation, followers
+
+
+def _faces_basis(set_aside):
+    if not set_aside:
+        return {"basis": "CORE"}
+    return {"basis": "CORE_ONLY_ELEMENTS_SET_ASIDE", "set_aside": [t["surface"] for t in set_aside],
+            "reason": "an element that joined as PENDING fills no proved slot; the faces keep the slots it did not prove it fills"}
 
 
 def _faces_view(faces):
     return [{"verb_reading": v.get("reading_id"), "state": _face_state(v, b, c)} for v, b, c in faces]
 
 
-def _boundary_record(ctx, items, nxt, faces, checks, clues):
+def _boundary_record(ctx, items, nxt, faces, checks, clues, set_aside=()):
     """The certificate is computed from the checks made before the cut, never from the clue."""
     next_v = None
     if nxt < len(items):
@@ -937,12 +964,18 @@ def _boundary_record(ctx, items, nxt, faces, checks, clues):
     elif next_v != "V_FILLED":
         status, reason = "BOUNDARY_NOT_CERTIFIED", "NEXT_CLAUSE_V_NOT_FILLED"
     elif not clues:
-        status, reason = "NO_FIT_WITHOUT_CLUE", "CLOSED_BY_NO_FIT_WITHOUT_A_WRITTEN_CLUE"
+        status = ("NO_FIT_WITHOUT_CLUE_IN_INSTALLED_LEXICON" if "NO_FIT_IN_INSTALLED_LEXICON" in verdicts
+                  else "NO_FIT_WITHOUT_CLUE")
+        reason = "CLOSED_BY_NO_FIT_WITHOUT_A_WRITTEN_CLUE"
+    elif set_aside:
+        status, reason = "BOUNDARY_NOT_CERTIFIED", "ELEMENTS_SET_ASIDE_AS_PENDING"
     elif "NO_FIT_IN_INSTALLED_LEXICON" in verdicts:
         status, reason = "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON", None
     else:
         status, reason = "LOCAL_STOP_AT_BOUNDARY_CLUE", None
-    return {"decided_before_cut": True, "clues_kept_from_source": clues,
+    local = status in ("LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON", "NO_FIT_WITHOUT_CLUE_IN_INSTALLED_LEXICON")
+    return {"decided_before_cut": bool(faces) and any(c.get("faces") for c in checks),
+            "clues_kept_from_source": clues, "faces_basis": _faces_basis(list(set_aside)),
             "faces_checked": _faces_view(faces), "following_checks": checks, "next_clause_opens": next_v,
             "status": status, "reason": reason,
             "certificate": ("CLUE + NO_FIT(every following element, every live face) + NO_OPEN_COMPLEMENT + NEXT_V_FILLED"
@@ -952,7 +985,7 @@ def _boundary_record(ctx, items, nxt, faces, checks, clues):
                             if status == "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON" else None),
             "local_to": ({"lexicon": ctx.lexicon_identity, "candidate_input_sha256": ctx.loaded.get("sha256"),
                           "frozen_package_status": ctx.package.get("status")}
-                         if status == "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON" else None),
+                         if local else None),
             "domain": BOUNDARY_DOMAIN, "not_a_saturation_claim": True,
             "not_tested": ([] if any(c["kind"] == "THUMMA" for c in clues) or next_v != "V_FILLED" else
                            ["FOLLOWING_CLAUSE_AS_HAL_OR_SIFA_OF_A_PRECEDING_NOUN (Mughni 9969-9984; outside the domain)"])}
@@ -1002,6 +1035,7 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     report = {"schema": SCHEMA, "contract_sha256": CONTRACT_SHA256, "contract_v2_sha256": CONTRACT_V2_SHA256,
               "contract_v3_sha256": CONTRACT_V3_SHA256, "contract_v4_sha256": CONTRACT_V4_SHA256,
               "contract_v4_1_sha256": CONTRACT_V4_1_SHA256, "contract_v4_2_sha256": CONTRACT_V4_2_SHA256,
+              "contract_v4_3_sha256": CONTRACT_V4_3_SHA256,
               "authority": AUTHORITY, "evidence_authority": "SOURCE_RELATIVE_READING",
               "world_truth_established": False, "event_occurrence_established": False,
               "neural_proposal_used": False}
@@ -1047,7 +1081,7 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
         relation = {"connective": connective["surface"], "span": connective["span"],
                     "between_clauses": [i, i + 1], "rule": _rule(engine, "clause_conjunction")}
         basis = left.get("boundary", {}).get("status") if left else None
-        certified = basis in ("LOCAL_STOP_AT_BOUNDARY_CLUE", "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
+        certified = basis in CERTIFIED
         if left and right and left["status"] == "READ" and right["status"] == "READ" and not certified:
             relation.update(status="NOT_APPLIED", reason="BOUNDARY_NOT_CERTIFIED",
                             boundary_status=left["boundary"]["status"], boundary_reason=left["boundary"].get("reason"))
@@ -1081,8 +1115,8 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     report.update(clauses=clauses, relations=relations,
                   status=("SIDE_READING_DEFER" if not read or not all(read) or not all(
                       r["status"] == "APPLIED_IN_SIDE_READING" for r in relations)
-                      else "SIDE_READING_CLAUSES_READ_BOUNDARY_NOT_CERTIFIED" if any(
-                          c["boundary"]["status"] == "BOUNDARY_NOT_CERTIFIED" for c in clauses)
+                      else "SIDE_READING_CLAUSES_READ_BOUNDARY_NOT_CERTIFIED" if any(   # v4.3 D1 = C8
+                          c["boundary"]["status"] not in CERTIFIED + ("END_OF_INPUT",) for c in clauses)
                       else "SIDE_READING_COMPLETE"))
     return report
 
