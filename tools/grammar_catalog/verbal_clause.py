@@ -8,23 +8,36 @@ person_evidence. Nothing here is a word list. A missing attestation defers the c
 names the word. Clause shape: V [S] [O] (P N)*. Thumma is applied only when both adjacent
 clauses are read, and its ordering may be of the report, not of the events (Mughni).
 No event occurrence, world truth or speaker intention is established.
+
+v2 (contract plan/stage_verbal_clause_2026-12-02/01_contract/CONTRACT_v2.json, sha256 d0807064...):
+- the lexicon is read through the opt-in QAC lookup profile that projects the recitation maddah;
+- a final kasra before a word opening with hamzat al-wasl is matched as the sukun form (two sukuns);
+- when the pinned lexicon has no licensed reading, external candidates (arabic-net export) are
+  checked by tools.grammar_catalog.lexical_candidates; only checked candidates are read, the rest
+  are reported as candidates with their unmet conditions;
+- each word reports which source analysed it and whether that is a reading or a candidate.
 """
 from functools import lru_cache
 from hashlib import sha256
 import json
 
-from nabt.corpus_evidence import template_matches
+from nabt.corpus_evidence import LOOKUP_MADDA_ID, lookup_clusters, lookup_key, template_matches
 from nabt.discourse_reader import _Reader, _profile, _token
 from nabt.errors import NabtError
-from nabt.inflection_reader import _OPERATORS as PREPOSITION_OPERATORS
+from nabt.inflection_reader import _OPERATORS as PREPOSITION_OPERATORS, _read_run
 from nabt.word_reader import _scan, _source
 
+from . import lexical_candidates as candidates
 from .awamil_occurrence import canonical_marks
 from .operations import ROOT
 from .source_evidence_view import pinned_excerpts
 
-SCHEMA = "nabt.verbal-clause-reading.v1"
+SCHEMA = "nabt.verbal-clause-reading.v2"
 CONTRACT_SHA256 = "2e7dffde8e5f8e2d138965ce3208aea7e369349ad4a5661c0c72b347a2b4a666"
+CONTRACT_V2_SHA256 = "d0807064d0279323c14243582948c6a20afd3ca3b609989e61feff6379a548b4"
+QAC = "QAC_ATTESTED_PROFILE"
+CANDIDATE = "ARABIC_NET_CANDIDATE_CHECKED_BY_NABT"
+MAX_CANDIDATE_ANALYSES = 8
 INVENTORY = "tools/grammar_catalog/data/verbal_clause_v1.json"
 INVENTORY_SHA256 = "d9fa64607091c6f66fd371a37af4865b33630c4e83a419aa7b69e5c7cd3e86c8"
 SCOPE = "verbal-clause-reading"
@@ -64,9 +77,50 @@ def _supports(reading):
 
 def _word(token, reading):
     features = reading.get("lexical_features", {})
-    return {"surface": token["surface"], "span": token["span"],
+    word = {"surface": token["surface"], "span": token["span"],
             "lemma": features.get("lemma"), "root": features.get("root"), "pos": features.get("pos"),
-            "profile": _profile(reading), "qac_supports": _supports(reading)}
+            "profile": _profile(reading), "lexical_source": reading.get("lexical_source", QAC),
+            "supports": _supports(reading)}
+    if reading.get("orthography"):
+        word["orthography"] = reading["orthography"]
+    if reading.get("candidate_check"):
+        word["candidate_check"] = reading["candidate_check"]
+    return word
+
+
+class _Context:
+    """The engine, the candidate input, and a per-word log of every source consulted."""
+
+    def __init__(self, engine, loaded):
+        self.engine, self.loaded, self.words = engine, loaded, {}
+
+    def log(self, token, source, **detail):
+        row = self.words.setdefault(token["token_id"], {"surface": token["surface"], "span": token["span"],
+                                                         "sources": []})
+        item = {"source": source, **detail}
+        if item not in row["sources"]:
+            row["sources"].append(item)
+
+    def candidate_entry(self, token):
+        return candidates.for_surface(self.loaded, token["surface"])
+
+
+def _iltiqa_variant(token, following):
+    """A final kasra before a word opening with hamzat al-wasl, matched as the same word with sukun."""
+    surface = token["surface"]
+    if not surface.endswith(candidates.KASRA) or following is None:
+        return None
+    nxt = lookup_clusters(following["surface"])
+    if not nxt or len(nxt) < 2 or nxt[0][0] != "ا" or nxt[0][1]:
+        return None
+    variant = dict(token)
+    variant["surface"] = surface[:-1] + candidates.SUKUN
+    variant["token_id"] = token["token_id"] + ":iltiqa"
+    return variant, {"rule": "ILTIQA_SAKINAYN_KASRA", "observed": surface, "matched_form": variant["surface"],
+                     "following": {"surface": following["surface"], "span": following["span"]},
+                     "witnesses": [candidates.witness(w) for w in ("built_rests_on_sukun_moves_for_two_sukuns",
+                                                                   "kasra_before_wasl_ma_ibnik",
+                                                                   "kasra_is_the_base_for_two_sukuns")]}
 
 
 def _preposition(token):
@@ -83,17 +137,56 @@ def _preposition(token):
     return None
 
 
-def _nouns(engine, token, role):
-    """Noun readings that the existing assignment law licenses in this role."""
-    licensed, seen = [], []
-    for reading in engine.readings(token):
+def _licensed(engine, token, rows, role, licensed, seen):
+    for reading in rows:
         if reading["kind"] != "noun" or reading.get("annotation_only"):
+            continue
+        if reading.get("lexical_features", {}).get("pos") in ("PRON", "DEM", "REL"):
             continue
         assignment = engine.assignment(token, reading, role)
         seen.append(assignment["status"] if assignment["compatible"] else "CASE_SIGN_INCOMPATIBLE")
         if (assignment["compatible"] and assignment["status"] == "LICENSED_IN_DECLARED_FRAME"
                 and not assignment["obligations"]):
             licensed.append((reading, assignment))
+
+
+def _nouns(ctx, token, role):
+    """Noun readings that the existing assignment law licenses in this role: first the pinned
+    lexicon; only if it licenses none, candidates that NABT's checks accept."""
+    engine = ctx.engine
+    licensed, seen = [], []
+    rows = engine.readings(token)
+    _licensed(engine, token, rows, role, licensed, seen)
+    ctx.log(token, QAC, role=role, noun_readings=sum(r["kind"] == "noun" for r in rows),
+            licensed_in_role=len(licensed), assignment_statuses=sorted(set(seen)))
+    if licensed:
+        return licensed, seen
+    entry = ctx.candidate_entry(token)
+    if entry is None:
+        ctx.log(token, "ARABIC_NET_CANDIDATE", status=ctx.loaded.get("status") if ctx.loaded.get("status") != "CANDIDATE_INPUT_LOADED"
+                else "NO_ENTRY_FOR_SURFACE")
+        return licensed, seen
+    checks = []
+    for analysis in entry.get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
+        if str(analysis.get("pos", "")).startswith("فعل"):
+            continue
+        result, body = candidates.check_noun(token["surface"], analysis)
+        checks.append(result)
+        if body is None:
+            continue
+        index = {lookup_key(body["template"]): (json.dumps(body, ensure_ascii=False, sort_keys=True),)}
+        run = _read_run(engine.source, engine.scope, token, index, {"inventory_sha256": body["lexical_id"]},
+                        engine.inflection_policy)
+        rows = []
+        for row in run["readings"]:
+            if row["kind"] == "noun":
+                row = dict(row, lexical_source=CANDIDATE, candidate_check=result)
+                row.setdefault("lexical_features", {}).update(
+                    {k: body[k] for k in ("lemma", "root", "pos", "gender", "number")})
+                rows.append(row)
+        _licensed(engine, token, rows, role, licensed, seen)
+    ctx.log(token, "ARABIC_NET_CANDIDATE", role=role, checks=checks,
+            licensed_in_role=len(licensed))
     return licensed, seen
 
 
@@ -102,8 +195,9 @@ def _agrees(verb_profile, noun_profile):
     return None if a is None or b is None else a == b
 
 
-def _clause_options(engine, tokens, verb):
+def _clause_options(ctx, tokens, verb):
     """All complete bindings of tokens[1:] under V [S] [O] (P N)*, and the failures met."""
+    engine = ctx.engine
     failures, results = [], []
     vprofile = _profile(verb)
 
@@ -122,7 +216,7 @@ def _clause_options(engine, tokens, verb):
         if prep not in PREPOSITION_SENSES:
             failures.append({"token": tokens[i]["surface"], "reason": "PREPOSITION_SENSE_WITNESS_NOT_INSTALLED"})
             return
-        nouns, seen = _nouns(engine, tokens[i + 1], "preposition_object")
+        nouns, seen = _nouns(ctx, tokens[i + 1], "preposition_object")
         if not nouns:
             failures.append({"token": tokens[i + 1]["surface"], "span": tokens[i + 1]["span"],
                              "reason": "NO_ATTESTED_NOUN_READING" if not seen else "GENITIVE_NOT_LICENSED",
@@ -134,7 +228,7 @@ def _clause_options(engine, tokens, verb):
     def after_subject(i, bound):
         # Optional object, then the prepositional tail.
         if i < len(tokens) and _preposition(tokens[i]) is None:
-            nouns, seen = _nouns(engine, tokens[i], "direct_object")
+            nouns, seen = _nouns(ctx, tokens[i], "direct_object")
             if not nouns:
                 failures.append({"token": tokens[i]["surface"], "span": tokens[i]["span"],
                                  "reason": "NO_ATTESTED_NOUN_READING" if not seen else "ACCUSATIVE_NOT_LICENSED",
@@ -153,7 +247,14 @@ def _clause_options(engine, tokens, verb):
         failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
                          "reason": "OVERT_SUBJECT_NEEDS_THIRD_PERSON_VERB", "verb_person": vprofile.get("person")})
     elif len(tokens) > 1 and _preposition(tokens[1]) is None:
-        nouns, seen = _nouns(engine, tokens[1], "active_subject")
+        pronouns = [r for r in engine.readings(tokens[1]) if r.get("lexical_features", {}).get("pos") == "PRON"]
+        if pronouns:
+            # A separate pronoun after the verb is not read as its overt subject here; reading it as
+            # emphasis of the verb's own pronoun needs its own rule. The alternative is kept as a reason.
+            failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
+                             "reason": "SEPARATE_PRONOUN_AFTER_VERB_NOT_READ_AS_SUBJECT",
+                             "alternative": "EMPHASIS_OF_THE_VERB_PRONOUN_RULE_NOT_INSTALLED"})
+        nouns, seen = _nouns(ctx, tokens[1], "active_subject")
         if not nouns:
             failures.append({"token": tokens[1]["surface"], "span": tokens[1]["span"],
                              "reason": "NO_ATTESTED_NOUN_READING" if not seen else "NOMINATIVE_NOT_LICENSED",
@@ -206,23 +307,66 @@ def _render(engine, tokens, verb, bound):
 
 
 def _key(reading):
-    roles = [("verb", reading["verb"]["lemma"], reading["verb"]["root"], reading["verb"]["span"]["start"])]
+    v = reading["verb"]
+    roles = [("verb", v["lemma"], v["root"], v["span"]["start"], v["profile"], v["voice"], v["aspect"])]
     s = reading["subject"]
-    roles.append(("subject", s["kind"], s.get("lemma"), (s.get("span") or {}).get("start")))
+    roles.append(("subject", s["kind"], s.get("lemma"), (s.get("span") or {}).get("start"), s.get("required_case")))
     if reading["object"]:
-        roles.append(("object", reading["object"]["lemma"], reading["object"]["span"]["start"]))
+        roles.append(("object", reading["object"]["lemma"], reading["object"]["span"]["start"],
+                      reading["object"]["required_case"]))
     for pp in reading["prepositional_phrases"]:
         roles.append(("pp", pp["preposition"]["surface"], pp["object"]["lemma"], pp["object"]["span"]["start"]))
     return json.dumps(roles, ensure_ascii=False, sort_keys=True)
 
 
-def read_clause(engine, tokens):
+def _verbs(ctx, tokens):
+    """Verb readings of the clause's first word: the pinned lexicon, then the two-sukun form,
+    then checked candidates. Each attempt is logged for the word."""
+    engine, token = ctx.engine, tokens[0]
+    verbs = engine.verbs(token)
+    ctx.log(token, QAC, role="verb", verb_readings=len(verbs))
+    if verbs:
+        return verbs
+    following = tokens[1] if len(tokens) > 1 else None
+    found = _iltiqa_variant(token, following)
+    variant = None
+    if found:
+        variant, rule = found
+        verbs = [dict(v, orthography=rule) for v in engine.verbs(variant)]
+        ctx.log(token, QAC, role="verb", orthography=rule["rule"], matched_form=rule["matched_form"],
+                verb_readings=len(verbs))
+        if verbs:
+            return verbs
+    entry = ctx.candidate_entry(token)
+    if entry is None:
+        ctx.log(token, "ARABIC_NET_CANDIDATE", status=ctx.loaded.get("status") if ctx.loaded.get("status") != "CANDIDATE_INPUT_LOADED"
+                else "NO_ENTRY_FOR_SURFACE")
+        return []
+    checks, readings = [], []
+    for analysis in entry.get("analyses", [])[:MAX_CANDIDATE_ANALYSES]:
+        if not str(analysis.get("pos", "")).startswith("فعل"):
+            continue
+        result, reading = candidates.check_verb(token["surface"], analysis,
+                                                variant=found[1] if found else None)
+        checks.append(result)
+        if reading is not None:
+            reading = dict(reading, lexical_source=CANDIDATE, reading_id=sha256(json.dumps(
+                result["candidate"], ensure_ascii=False, sort_keys=True).encode()).hexdigest())
+            if found and canonical_marks(result["conditions"][1]["generated"]["matched"]) != canonical_marks(token["surface"]):
+                reading["orthography"] = found[1]
+            readings.append(reading)
+    ctx.log(token, "ARABIC_NET_CANDIDATE", role="verb", checks=checks, checked_readings=len(readings))
+    return readings
+
+
+def read_clause(ctx, tokens):
     span = {"start": tokens[0]["span"]["start"], "end": tokens[-1]["span"]["end"]}
     text = " ".join(t["surface"] for t in tokens)
-    verbs = [v for v in engine.verbs(tokens[0])]
+    verbs = _verbs(ctx, tokens)
     if not verbs:
         return {"text": text, "utf8_span": span, "status": "DEFER",
-                "reasons": [{"token": tokens[0]["surface"], "span": tokens[0]["span"], "reason": "VERB_NOT_ATTESTED"}]}
+                "reasons": [{"token": tokens[0]["surface"], "span": tokens[0]["span"],
+                             "reason": "NO_VERB_READING_FROM_ANY_SOURCE"}]}
     past = [v for v in verbs if v["lexical_features"].get("aspect") == "PERF"
             and v["lexical_features"].get("voice") in (None, "ACT", "ACTIVE", "active")]
     if not past:
@@ -231,10 +375,10 @@ def read_clause(engine, tokens):
                              "aspects": sorted({str(v["lexical_features"].get("aspect")) for v in verbs})}]}
     readings, failures = {}, []
     for verb in past:
-        options, fails = _clause_options(engine, tokens, verb)
+        options, fails = _clause_options(ctx, tokens, verb)
         failures += fails
         for bound in options:
-            reading = _render(engine, tokens, verb, bound)
+            reading = _render(ctx.engine, tokens, verb, bound)
             readings.setdefault(_key(reading), reading)
             if len(readings) > MAX_READINGS:
                 return {"text": text, "utf8_span": span, "status": "DEFER",
@@ -292,25 +436,31 @@ def _antecedents(clauses):
                                                 "surface": subject["surface"], "span": subject["span"]}
 
 
-def read_text(text, source_id):
-    report = {"schema": SCHEMA, "contract_sha256": CONTRACT_SHA256, "authority": "SOURCE_RELATIVE_READING",
+def read_text(text, source_id, *, candidate_path=None):
+    report = {"schema": SCHEMA, "contract_sha256": CONTRACT_SHA256, "contract_v2_sha256": CONTRACT_V2_SHA256,
+              "authority": "SOURCE_RELATIVE_READING",
               "world_truth_established": False, "event_occurrence_established": False,
               "neural_proposal_used": False}
     try:
         from tools.attested_lexical_loader import load_attested_lexicon
-        lexicon = load_attested_lexicon()
+        lexicon = load_attested_lexicon(lookup_id=LOOKUP_MADDA_ID)
     except (OSError, NabtError) as error:
         return {**report, "status": "DEFER", "reasons": [{"reason": "ATTESTED_LEXICON_UNAVAILABLE",
                 "error": getattr(error, "code", type(error).__name__)}]}
     report["lexicon"] = {"profile_id": lexicon.report["profile_id"], "sha256": lexicon.report["source"]["sha256"],
+                         "lookup_id": lexicon.report["model_summary"]["lookup_id"],
+                         "inventory_sha256": lexicon.report["model_summary"]["inventory_sha256"],
                          "authority": lexicon.report["source"]["authority"]}
+    loaded = candidates.load_input(candidate_path)
+    report["candidate_input"] = {k: v for k, v in loaded.items() if k != "entries"}
     # The word owner accepts only [a-z][a-z0-9_]* identities; derive one and keep the original.
     internal_id = "clause_" + sha256(source_id.encode("utf-8")).hexdigest()[:24]
     report["source_id"], report["internal_source_id"] = source_id, internal_id
     source = _source(text, internal_id, SCOPE)
     engine = _Reader(source, SCOPE, lexicon.model, None)
+    ctx = _Context(engine, loaded)
     token_groups, connectives = _split(source)
-    clauses = [read_clause(engine, tokens) for tokens in token_groups]
+    clauses = [read_clause(ctx, tokens) for tokens in token_groups]
     _antecedents(clauses)
     relations = []
     for connective in connectives:
@@ -330,7 +480,20 @@ def read_text(text, source_id):
                             unread_clauses=[k for k, c in ((i, left), (i + 1, right)) if not c or c["status"] != "READ"])
         relations.append(relation)
     read = [c["status"] == "READ" for c in clauses]
+    report["words"] = [_word_outcome(w) for w in sorted(ctx.words.values(), key=lambda w: w["span"]["start"])]
     report.update(clauses=clauses, relations=relations,
                   status="READ" if read and all(read) and all(r["status"] == "APPLIED" for r in relations)
                   else "DEFER")
     return report
+
+
+def _word_outcome(row):
+    """READ_FROM_QAC / READ_FROM_CHECKED_CANDIDATE / CANDIDATE_ONLY / NO_ANALYSIS, per word and source."""
+    sources = row["sources"]
+    qac = any(s["source"] == QAC and (s.get("verb_readings") or s.get("licensed_in_role")) for s in sources)
+    cand = any(s["source"] == "ARABIC_NET_CANDIDATE" and (s.get("checked_readings") or s.get("licensed_in_role"))
+               for s in sources)
+    offered = any(s["source"] == "ARABIC_NET_CANDIDATE" and s.get("checks") for s in sources)
+    row["outcome"] = ("READ_FROM_QAC" if qac else "READ_FROM_CHECKED_CANDIDATE" if cand
+                      else "CANDIDATE_ONLY_CONDITIONS_UNMET" if offered else "NO_ANALYSIS_DECLARED_GAP")
+    return row

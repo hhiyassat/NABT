@@ -306,9 +306,9 @@ def _add(index, candidate):
 
 
 @lru_cache(maxsize=2)
-def _compile(raw, excluded_verses, source_id, table_sha):
-    from .corpus_evidence import QacLexicon
-    model = QacLexicon(raw, excluded_verses, source_id)
+def _compile(raw, excluded_verses, source_id, table_sha, lookup_id=None):
+    from .corpus_evidence import LOOKUP_ID, QacLexicon
+    model = QacLexicon(raw, excluded_verses, source_id, lookup_id or LOOKUP_ID)
     lexical, _ = lexical_index(model)
     table = installed_registry()
     nodes = _source_words(raw, excluded_verses, source_id)
@@ -441,7 +441,7 @@ def person_candidates(surface, *, lexical_model=None):
     if lexical_model is not None:
         lexical_index(lexical_model)  # validates type, full bytes and exclusions
         index = _compile(lexical_model.raw, lexical_model.excluded_verses,
-                         lexical_model.source_id, EXPECTED_TABLE_SHA256)
+                         lexical_model.source_id, EXPECTED_TABLE_SHA256, lexical_model.lookup_id)
         for encoded in index.get(lookup_key(surface), ()):
             candidate = json.loads(encoded)
             if candidate.get("productive_derivation") and [x[:2] for x in clusters] != [

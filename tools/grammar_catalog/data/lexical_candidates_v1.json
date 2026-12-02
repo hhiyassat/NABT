@@ -1,0 +1,83 @@
+{
+ "dictionary": {
+  "path": "src/nabt/data/source_evidence/mukhtar_sihah.txt",
+  "sha256": "e93f4054f3cddb826a7b3fafd01eac8c4b39b25ed2d92ece7ea093b755776691",
+  "title": "مختار الصحاح (OpenITI 0721IbnAbiBakrRazi.MukhtarSihah)"
+ },
+ "schema": "nabt.lexical-candidates.v1",
+ "scope": "Witnesses for checking external candidate analyses and for the two-sukun kasra; source lines only.",
+ "witnesses": {
+  "built_rests_on_sukun_moves_for_two_sukuns": {
+   "lines": [
+    397,
+    399
+   ],
+   "path": "src/nabt/data/source_evidence/ibn_aqil.txt",
+   "sha256": "b3015c67ec8a991ed998b4a79b949a321bb8ef938c9f8d5a65288ebf53e61612",
+   "utf8_span": [
+    38367,
+    38763
+   ]
+  },
+  "initial_hamza_of_form_iv_written_alif": {
+   "lines": [
+    10558,
+    10558
+   ],
+   "path": "src/nabt/data/source_evidence/ibn_aqil.txt",
+   "sha256": "8f0d28dd738ff0a825d61ad40b6be706c9c1628d56486e8532222d7dee57164c",
+   "utf8_span": [
+    988051,
+    988182
+   ]
+  },
+  "kasra_before_wasl_ma_ibnik": {
+   "lines": [
+    5161,
+    5162
+   ],
+   "path": "src/nabt/data/source_evidence/ibn_aqil.txt",
+   "sha256": "2abae5f18126e5d3c63847970699b34e98c3e4caad76fc13ca962560470de961",
+   "utf8_span": [
+    498482,
+    498726
+   ]
+  },
+  "kasra_is_the_base_for_two_sukuns": {
+   "lines": [
+    2683,
+    2683
+   ],
+   "path": "src/nabt/data/source_evidence/mughni.txt",
+   "sha256": "432b87d8152dbd1ff25e25e1c20261d4564aa4121a240216258b278c699a45e2",
+   "utf8_span": [
+    247964,
+    248094
+   ]
+  },
+  "noun_is_inflected_by_default": {
+   "lines": [
+    2351,
+    2351
+   ],
+   "path": "src/nabt/data/source_evidence/sabban.txt",
+   "sha256": "dac92a98a1185f8c4a393762176e64f0c768dde02b4e79267e7192037c57e0a9",
+   "utf8_span": [
+    267659,
+    267792
+   ]
+  },
+  "past_known_by_quiescent_feminine_ta": {
+   "lines": [
+    55,
+    55
+   ],
+   "path": "src/nabt/data/source_evidence/qatr.txt",
+   "sha256": "7d09884e244c5b57e5957d0f901657a390fbeec6dd784e0340bbf9fc5f300518",
+   "utf8_span": [
+    2251,
+    2373
+   ]
+  }
+ }
+}

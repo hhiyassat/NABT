@@ -22,6 +22,13 @@ from .errors import NabtError, resource_limit
 LEARNER_VERSION = "nabt.qac-lexical-evidence.v3"
 PROJECTION_ID = "qac.extended-buckwalter.unicode.v1"
 LOOKUP_ID = "qac.lookup.wasl-equivalence.v1"
+# Opt-in profile. The QAC maddah sign (U+0653, Buckwalter ^) marks the recited
+# prolongation of a long vowel before hamza (e.g. maA^'u); ordinary script omits
+# it. Under v2 the sign is projected out of the lexical FORM used for lookup and
+# templates only; source bytes, locators and supports are unchanged and the
+# projection is counted. v1 stays the default so frozen replays keep their index.
+LOOKUP_MADDA_ID = "qac.lookup.wasl-equivalence.recitation-maddah.v2"
+LOOKUP_PROJECTIONS = {LOOKUP_ID: "", LOOKUP_MADDA_ID: "\u0653"}
 MASKED_FEATURES = ("NOM", "ACC", "GEN", "MOOD:IND", "MOOD:SUBJ", "MOOD:JUS")
 MAX_CORPUS_BYTES = 64 * 1024 * 1024
 MAX_VARIANTS = 300000
@@ -124,9 +131,10 @@ class QacLexicon:
     raw: bytes
     excluded_verses: tuple[str, ...]
     source_id: str
+    lookup_id: str = LOOKUP_ID
 
     def summary(self):
-        return json.loads(_compile(self.raw, self.excluded_verses, self.source_id)[1])
+        return json.loads(_compile(self.raw, self.excluded_verses, self.source_id, self.lookup_id)[1])
 
 
 def _validate(raw, excluded_verses, source_id):
@@ -143,9 +151,11 @@ def _validate(raw, excluded_verses, source_id):
         raise NabtError("INVALID_CORPUS_EXCLUSIONS", "Exclusions must be canonical and distinct")
 
 
-def learn_qac_lexicon(raw, *, excluded_verses=(), source_id="qac"):
+def learn_qac_lexicon(raw, *, excluded_verses=(), source_id="qac", lookup_id=LOOKUP_ID):
     _validate(raw, excluded_verses, source_id)
-    model = QacLexicon(raw, tuple(sorted(excluded_verses)), source_id)
+    if lookup_id not in LOOKUP_PROJECTIONS:
+        raise NabtError("INVALID_LOOKUP_PROFILE", "Use a declared lookup profile", details={"lookup_id": lookup_id})
+    model = QacLexicon(raw, tuple(sorted(excluded_verses)), source_id, lookup_id)
     model.summary()  # Reject malformed corpus input before returning a model.
     return model
 
@@ -154,9 +164,11 @@ def lexical_index(model):
     if type(model) is not QacLexicon:
         raise NabtError("INVALID_LEXICAL_MODEL", "Build lexical evidence from original QAC bytes")
     _validate(model.raw, model.excluded_verses, model.source_id)
+    if model.lookup_id not in LOOKUP_PROJECTIONS:
+        raise NabtError("INVALID_LOOKUP_PROFILE", "Use a declared lookup profile")
     # Recompile from immutable raw input (memoized by the full bytes). The caller
     # cannot inject an entry, a successful status, or an authoritative digest.
-    index, summary = _compile(model.raw, model.excluded_verses, model.source_id)
+    index, summary = _compile(model.raw, model.excluded_verses, model.source_id, model.lookup_id)
     return index, json.loads(summary)
 
 
@@ -339,7 +351,7 @@ def _nun_positions(entry):
 
 
 @lru_cache(maxsize=2)
-def _compile(raw, excluded_verses, source_id):
+def _compile(raw, excluded_verses, source_id, lookup_id=LOOKUP_ID):
     from .corpus_sources import read_corpus
     corpus = read_corpus(raw, format="qac", source_id=source_id)
     excluded = set(excluded_verses)
@@ -377,6 +389,10 @@ def _compile(raw, excluded_verses, source_id):
             continue
         try:
             form = buckwalter_to_arabic(fields["FORM"])
+            projected = "".join(c for c in form if c not in LOOKUP_PROJECTIONS[lookup_id])
+            if projected != form:
+                counts["recitation_sign_projected"] += 1
+                form = projected
             lemma_bw = _feature(tokens, "LEM:")
             lemma = None if lemma_bw is None else buckwalter_to_arabic(lemma_bw)
         except NabtError:
@@ -640,7 +656,7 @@ def _compile(raw, excluded_verses, source_id):
                 existing["supports"] += entry["supports"][:4 - len(existing["supports"])]
     index = {k: tuple(_wire(v) for _, v in sorted(values.items())) for k, values in by_key.items()}
     inventory_digest = sha256(_wire({k: [json.loads(v) for v in values] for k, values in sorted(index.items())})).hexdigest()
-    summary = {"learner_version": LEARNER_VERSION, "projection_id": PROJECTION_ID, "lookup_id": LOOKUP_ID,
+    summary = {"learner_version": LEARNER_VERSION, "projection_id": PROJECTION_ID, "lookup_id": lookup_id,
                "source": corpus["source"], "excluded_verses": list(excluded_verses),
                "masked_features": list(MASKED_FEATURES), "target_role_labels_available": False,
                "inventory_sha256": inventory_digest, "lookup_keys": len(index),
