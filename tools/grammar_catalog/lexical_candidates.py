@@ -282,7 +282,8 @@ def check_noun(surface, analysis):
     root = analysis.get("root")
     result = {"schema": SCHEMA, "class": "noun", "candidate": _brief(analysis), "conditions": []}
     conds = result["conditions"]
-    is_noun = type(analysis.get("pos")) is str and not analysis["pos"].startswith("فعل")
+    is_noun = (type(analysis.get("pos")) is str and not analysis["pos"].startswith("فعل")
+               and not analysis["pos"].startswith("حرف"))
     pattern = analysis.get("pattern")
     conds.append(_condition("CANDIDATE_IS_NOUN", is_noun, pos=analysis.get("pos")))
     clusters = lookup_clusters(surface)
@@ -388,5 +389,6 @@ def _pattern_matches(pattern, root, stem_clusters, article):
 
 
 def _brief(analysis):
-    keep = ("location", "root", "pattern", "pos", "verb_form", "aspect", "voice", "lemma", "form", "score", "method")
+    keep = ("source", "location", "root", "pattern", "pos", "verb_form", "aspect", "voice", "lemma", "form", "score",
+            "method", "export_sha256", "package_sha256", "fields_as_given")
     return {k: analysis.get(k) for k in keep}
