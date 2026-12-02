@@ -742,10 +742,16 @@ def _survey(ctx, tokens, k):
     """Every word, whether or not the clause reader reached it: what each source offers, and
     whether that is a reading, a candidate with unmet conditions, or a declared gap. No role."""
     engine, token = ctx.engine, tokens[k]
-    rows = engine.readings(token)
+    # Rows injected from checked candidates or from the two-sukun form are not QAC readings of
+    # this written word; they are counted apart so no reading is attributed to the wrong source.
+    injected = set(ctx.injected.get(token["token_id"], []))
+    rows = [r for r in engine.readings(token) if r["reading_id"] not in injected]
     nouns = [r for r in rows if r["kind"] == "noun" and not r.get("annotation_only")]
     row = {"surface": token["surface"], "span": token["span"], "clause_position": k,
-           "qac": {"verb_readings": len(engine.verbs(token)),
+           "injected_readings": {"count": len(injected),
+                                 "sources": sorted({r.get("lexical_source", QAC) + (":" + r["orthography"]["rule"] if r.get("orthography") else "")
+                                                    for r in engine.readings(token) if r["reading_id"] in injected})},
+           "qac": {"verb_readings": len([v for v in engine.verbs(token) if v["reading_id"] not in injected]),
                    "noun_readings": len(nouns),
                    "noun_readings_with_settled_construction": sum(r.get("construction") is not None for r in nouns),
                    "particle_readings": sum(r["kind"] == "particle" for r in rows)}}
