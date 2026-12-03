@@ -1,0 +1,14 @@
+{
+  "schema": "nabt.io.request.v1",
+  "route": "ntp",
+  "payload": {
+    "operation": "cognitive.lesson",
+    "input": {
+      "lesson": {
+        "schema": "ntl.outcome-acquisition.v2",
+        "action": "cycle",
+        "outcome_id": "jordan.science.g8.water_human_impact"
+      }
+    }
+  }
+}

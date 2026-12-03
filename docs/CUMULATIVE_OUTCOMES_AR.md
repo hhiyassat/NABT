@@ -63,3 +63,13 @@ python -m tools.lexical_training.cumulative_train --resume evidence/cumulative_o
 ```
 
 يحفظ التوقف الوسيط الأوزان والمرحلة وسجل التقييم وهويات المدخلات. اختُبرت المتابعة من المرحلة 120 إلى 143 وطابقت معاملات التدريب المتصل وتنبؤاته وتاريخه. لإعادة توليد أمثلة المعجم تُستخدم الشيفرة `cumulative_deposit.py` مع نسخة نظيفة من رأس #143 المثبت. تحتفظ هذه النسخة البحثية بأثر الطلب المفتوح بمعزل عن حالة دمجه في الفرع الرئيسي.
+
+### إعادة قياس مقدمات الاختبارات التاريخية
+
+يحفظ استخراج التجربة المصححة تهيئة الكائن والفهرس عند تعديل حقل أو عنصر قبل السؤال. أعطت إعادة الاستخراج ٩٠٧٥ مثالًا. يحتفظ فحص وراثة V14 بالأوزان والعينة التاريخيتين المثبتتين. يمكن إعادة تدريب المتغيّر المصحح ومقارنة مقاييسه في [سجل التجربتين](../evidence/cumulative_outcomes_v1/dependency_refit.json).
+
+```bash
+export PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m tools.lexical_training.cumulative_sources --output /tmp/corrected-examples.json.gz
+python -m tools.lexical_training.cumulative_train --examples /tmp/corrected-examples.json.gz --output /tmp/corrected-fit
+```

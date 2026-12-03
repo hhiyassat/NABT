@@ -19,6 +19,18 @@ from tools.lexical_training import cumulative_lesson as previous
 from tools.lexical_training import cumulative_v14_model as model
 
 
+class RefitIdentity(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "training-only numerical dependency")
+    def test_no_unpinned_alternative_weights_or_gates(self):
+        from tools.lexical_training.cumulative_v14_reproduce import compare_weights
+        original = {"gates": {"x": 1}, "residual_heads": {"x": [[0.0]]},
+                    "adapter_columns": [[0.0]], "adapter_bias": [0.0]}
+        self.assertEqual(compare_weights(original, original)["parameter_reference"], "RETAINED_PARAMETERS")
+        for field, value in (("adapter_bias", [1e-6]), ("gates", {"x": 0})):
+            with self.assertRaises(ValueError):
+                compare_weights(original, {**original, field: value})
+
+
 class CumulativeV14Model(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

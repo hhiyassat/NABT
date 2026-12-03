@@ -31,7 +31,17 @@ def main():
         ).strip()
     ):
         raise ValueError("Expected the clean pinned historical dictionary checkout")
-    sys.path[:0] = [str(root), str(root / "src")]
+    # A fresh isolated interpreter must resolve even already-imported package names at the pin.
+    worker = (
+        "import runpy,sys; from pathlib import Path; "
+        "root=Path.cwd(); sys.path[:0]=[str(root),str(root/'src')]; "
+        "worker=runpy.run_path(sys.argv[1]); worker['generate'](root,Path(sys.argv[2]),sys.argv[3])"
+    )
+    subprocess.run([sys.executable, "-I", "-c", worker, str(Path(__file__).resolve()),
+                    str(args.output.resolve()), pin], cwd=root, check=True)
+
+
+def generate(root, output, pin):
     from tools.lexical_training import dictionary_deposit
     from tools.grammar_catalog import gateway
 
@@ -65,7 +75,7 @@ def main():
                     "lane": "verified_branch_teacher",
                 }
             )
-    args.output.write_text(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
+    output.write_text(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
 
 
 if __name__ == "__main__":
