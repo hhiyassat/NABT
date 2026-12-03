@@ -34,6 +34,11 @@ v4.5 (plan/program_2026-12-02/plan_batch2_reading/CONTRACT_v4_5_HAL_AR.md): a se
   segmented by the owner's own rule licensed_speech.under_question, is a frame around the clause, not
   an element: it is offered to no slot, its scope is the body, and the reading is a questioned
   proposition (force ASK, nothing asserted, no occurrence reported).
+v4.5.2 (plan/program_2026-12-02/plan_batch2_reading/CONTRACT_v4_5_2_HAL_START_AR.md): the start of the
+  question is found by the reader's own rule _question_start, not the owner's regex: whitespace is
+  skipped up to the first word, which is checked for هل; whitespace after هل is skipped up to the
+  body's first word; spans are UTF-8 bytes of the original text, nothing is stripped; DEFER only when
+  the input has no word or the question body has none. The owner's under_question is untouched.
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -61,6 +66,9 @@ CONTRACT_V4_2_SHA256 = "fc0428a6bd07d881558c3c9808d781c653d08eeeb2f9b9249761513b
 CONTRACT_V4_3_SHA256 = "b448918ce2a27fe250142a3485e5d71c1ff9a72434df29e2acc47d1a17c3fca0"
 CONTRACT_V4_4_SHA256 = "bff154cfabe8464964bd69eb6b6dd65d7405657c50ac9b270f808b330d7f1823"
 CONTRACT_V4_5_SHA256 = "61557f7ce51b5d3c495ac9fe0eb8abeda1206148e9ffca51afe3d526c31dc228"
+CONTRACT_V4_5_2_SHA256 = "169830779be3e2aa9e5539143910f657740c3b5745305d461c8954dea8ed3050"
+HAL_FORMS = ("هَلْ", "هَلِ", "هل")
+QUESTION_END = ("؟", "?")
 QUESTION_OBLIGATIONS = ["QUESTION_DOES_NOT_REPORT_OCCURRENCE", "QUESTIONED_PROPOSITION_ONLY"]
 CERTIFIED = ("LOCAL_STOP_AT_BOUNDARY_CLUE", "LOCAL_STOP_AT_BOUNDARY_CLUE_IN_INSTALLED_LEXICON")
 AUTHORITY = "SIDE_READING_DOES_NOT_CHANGE_THE_OWNER_VERDICT"
@@ -1064,9 +1072,15 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
               "contract_v4_1_sha256": CONTRACT_V4_1_SHA256, "contract_v4_2_sha256": CONTRACT_V4_2_SHA256,
               "contract_v4_3_sha256": CONTRACT_V4_3_SHA256,
               "contract_v4_4_sha256": CONTRACT_V4_4_SHA256, "contract_v4_5_sha256": CONTRACT_V4_5_SHA256,
+              "contract_v4_5_2_sha256": CONTRACT_V4_5_2_SHA256,
               "authority": AUTHORITY, "evidence_authority": "SOURCE_RELATIVE_READING",
               "world_truth_established": False, "event_occurrence_established": False,
               "neural_proposal_used": False}
+    start = _question_start(text)   # v4.5.2 S1-S3: before any reading, so an input without a word never reaches it
+    report["question_start"] = start
+    if start["status"] == "DEFER":
+        return {**report, "status": "SIDE_READING_DEFER", "question_frame": None, "clauses": [],
+                "reasons": [{"reason": start["reason"], **({"cue_span": start["cue_span"]} if "cue_span" in start else {})}]}
     try:
         from .qac_maddah_projection import load as load_projected_lexicon
         lexicon = load_projected_lexicon()
@@ -1096,7 +1110,7 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     engine = _Reader(source, SCOPE, lexicon.model, None)
     ctx = _Context(engine, loaded, package)
     ctx.lexicon_identity = {"profile_id": report["lexicon"]["profile_id"], "sha256": report["lexicon"]["sha256"]}
-    frame = _question_frame(text)
+    frame = start.pop("frame", None)
     report["question_frame"] = frame
     token_groups, connectives, boundaries, segmentation, followers = _segment(
         ctx, source, frame["scope"][0] if frame else 0)
@@ -1157,20 +1171,56 @@ def read_text(text, source_id, *, candidate_path=None, package_path=None):
     return report
 
 
-def _question_frame(text):
-    """v4.5 H1/H4: the owner's own segmentation of a sentence-initial هل, or None."""
+def _word_char(c):
+    """v4.5.2: a word character is neither whitespace (str.isspace) nor Unicode punctuation (P*)."""
+    import unicodedata
+    return not c.isspace() and not unicodedata.category(c).startswith("P")
+
+
+def _question_start(text):
+    """v4.5.2 S1-S7: FRAME / NO_FRAME / DEFER for a sentence-initial هل, spans in UTF-8 bytes of the
+    original text (nothing stripped). The owner's under_question is only consulted to record agreement."""
+    import re
     from .licensed_speech import under_question
-    found = under_question(text)
-    if not found:
-        return None
-    body, start, cue = found
-    return {"particle": "hal", "cue_span": {"start": cue[0], "end": cue[1]},
-            "scope": [start, start + len(body.encode())], "scope_covers": "WHOLE_BODY",
-            "scope_alternative_not_applied": "FIRST_CLAUSE_ONLY",
-            "rule": "tools.grammar_catalog.licensed_speech.under_question",
-            "force": "ASK", "proposition_asserted": False, "occurrence_reported": False,
-            "offered_to_slots": False,
-            "negation_exclusion": "OWNER_ONLY (hal_affirmative_only is applied by the owner fragment, not here)"}
+    at = lambda i: len(text[:i].encode())
+    out = {"rule": "tools.grammar_catalog.verbal_clause._question_start",
+           "text_sha256": sha256(text.encode()).hexdigest(), "span_unit": "UTF8_BYTES_OF_THE_ORIGINAL_TEXT",
+           "owner_rule_gives_frame": under_question(text) is not None}
+    i = 0
+    while i < len(text) and text[i].isspace():          # S1
+        i += 1
+    if not any(_word_char(c) for c in text):
+        return dict(out, status="DEFER", reason="INPUT_HAS_NO_WORD")
+    if not _word_char(text[i]):
+        return dict(out, status="NO_FRAME", reason="INPUT_DOES_NOT_START_WITH_A_WORD")
+    j = i
+    while j < len(text) and _word_char(text[j]):
+        j += 1
+    if text[i:j] not in HAL_FORMS:                       # S2: the whole word, not a prefix
+        return dict(out, status="NO_FRAME", reason="FIRST_WORD_IS_NOT_HAL")
+    cue = {"start": at(i), "end": at(j)}
+    k = j
+    while k < len(text) and text[k].isspace():           # S3
+        k += 1
+    if k == len(text) or text[k] in QUESTION_END:
+        return dict(out, status="DEFER", reason="QUESTION_BODY_HAS_NO_WORD", cue_span=cue)
+    if not _word_char(text[k]):
+        return dict(out, status="NO_FRAME", reason="BODY_DOES_NOT_START_WITH_A_WORD", cue_span=cue)
+    m = re.fullmatch(r"([^؟?\n.]+?)[ \t]*[؟?]?", text[k:])  # S4: the end of the body as in v4.5
+    if not m:
+        return dict(out, status="NO_FRAME", reason="BODY_NOT_ONE_UNPUNCTUATED_QUESTION", cue_span=cue)
+    body = m[1]
+    if text[i:j] == "هَلِ" and not body.startswith("ال"):  # S5
+        return dict(out, status="NO_FRAME", reason="HAL_I_NOT_BEFORE_AL", cue_span=cue)
+    scope = [at(k), at(k) + len(body.encode())]          # S6
+    frame = {"particle": "hal", "cue_span": cue, "scope": scope, "scope_covers": "WHOLE_BODY",
+             "scope_alternative_not_applied": "FIRST_CLAUSE_ONLY", "rule": out["rule"],
+             "force": "ASK", "proposition_asserted": False, "occurrence_reported": False,
+             "offered_to_slots": False,
+             "negation_exclusion": "OWNER_ONLY (hal_affirmative_only is applied by the owner fragment, not here)"}
+    raw = text.encode()
+    assert raw[cue["start"]:cue["end"]].decode() == text[i:j] and raw[scope[0]:scope[1]].decode() == body
+    return dict(out, status="FRAME", cue_span=cue, scope=scope, frame=frame)
 
 
 def _thumma_components():

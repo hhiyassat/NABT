@@ -670,7 +670,9 @@ class HalFrameV45(unittest.TestCase):
         self.assertEqual(report["obligations"], ["QUESTION_DOES_NOT_REPORT_OCCURRENCE", "QUESTIONED_PROPOSITION_ONLY"])
         frame = report["question_frame"]
         self.assertEqual(frame["particle"], "hal")
-        self.assertEqual(frame["rule"], "tools.grammar_catalog.licensed_speech.under_question")
+        # v4.5.2 S7: the frame now comes from the reader's own start rule; the owner's rule is recorded beside it
+        self.assertEqual(frame["rule"], "tools.grammar_catalog.verbal_clause._question_start")
+        self.assertIs(report["question_start"]["owner_rule_gives_frame"], True)
         self.assertEqual(frame["force"], "ASK")
         self.assertIs(frame["proposition_asserted"], False)
         self.assertIs(frame["occurrence_reported"], False)
@@ -691,3 +693,94 @@ class HalFrameV45(unittest.TestCase):
         self.assertTrue(all(d["verdict"] != "FIT" for d in decisions))
         self.assertFalse(any((a["element"] or {}).get("surface") == "هَلْ" and a["verdict"] == "FIT"
                              for c in report["clauses"] for tr in c.get("slot_traces", []) for a in tr["attempts"]))
+
+
+class HalStartV452(unittest.TestCase):
+    """Contract v4.5.2 (CONTRACT_v4_5_2_HAL_START_AR.md, expectations sha e8a00975...): whitespace before
+    هل and between هل and the body is skipped; spans are UTF-8 bytes of the original text; DEFER only when
+    the input has no word or the question body has none. W and N cases count only once Q1 reads."""
+    BODY = "حَمَلَ الرَّجُلُ الْكِتَابَ"
+    Q1 = "هَلْ " + BODY + "؟"
+
+    def read(self, text):
+        return vc.read_text(text, "hal-v452", **NO_INPUT)
+
+    def q1(self):
+        report = self.read(self.Q1)
+        self.assertEqual(report["question_start"]["status"], "FRAME")
+        self.assertEqual(report["clauses"][0]["status"], "READ")
+
+    def roles(self, clause):
+        rd = clause["reading"]
+        return (rd["verb"]["surface"], rd["subject"]["surface"], rd["object"]["surface"])
+
+    def test_w_whitespace_before_hal_and_before_the_body(self):
+        self.q1()
+        for name, text, cue, scope in (("W1", "  " + self.Q1, [2, 10], [11, 63]),
+                                       ("W2", "\t\n" + self.Q1, [2, 10], [11, 63]),
+                                       ("W3", "هَلْ   " + self.BODY + "؟", [0, 8], [11, 63]),
+                                       ("W4", "هَلْ\n" + self.BODY + "؟", [0, 8], [9, 61]),
+                                       ("W5", " هَلْ \t " + self.BODY + "؟", [1, 9], [12, 64])):
+            with self.subTest(case=name):
+                report = self.read(text)
+                start, frame = report["question_start"], report["question_frame"]
+                self.assertEqual(start["status"], "FRAME")
+                self.assertEqual(frame["cue_span"], {"start": cue[0], "end": cue[1]})
+                self.assertEqual(frame["scope"], scope)
+                raw = text.encode()
+                self.assertEqual(raw[cue[0]:cue[1]].decode(), "هَلْ")
+                self.assertEqual(raw[scope[0]:scope[1]].decode(), self.BODY)
+                self.assertEqual(start["text_sha256"], sha256(raw).hexdigest())
+                self.assertEqual(start["span_unit"], "UTF8_BYTES_OF_THE_ORIGINAL_TEXT")
+                self.assertEqual(report["status"], "SIDE_READING_COMPLETE")
+                self.assertEqual(len(report["clauses"]), 1)
+                clause = report["clauses"][0]
+                self.assertEqual(clause["status"], "READ")
+                self.assertEqual(self.roles(clause), ("حَمَلَ", "الرَّجُلُ", "الْكِتَابَ"))
+                self.assertIs(clause["under_question"]["occurrence_reported"], False)
+                self.assertNotIn("هَلْ", [d["element"]["surface"] for d in clause["segmentation"]["element_decisions"]])
+
+    def test_e_input_without_a_word_defers_without_an_exception(self):
+        for name, text in (("E1", ""), ("E2", "   "), ("E3", " ؟ ")):
+            with self.subTest(case=name):
+                report = self.read(text)
+                self.assertEqual(report["status"], "SIDE_READING_DEFER")
+                self.assertEqual(report["question_start"]["status"], "DEFER")
+                self.assertEqual(report["question_start"]["reason"], "INPUT_HAS_NO_WORD")
+                self.assertEqual(report["reasons"][0]["reason"], "INPUT_HAS_NO_WORD")
+                self.assertIsNone(report["question_frame"])
+                self.assertEqual(report["clauses"], [])
+
+    def test_b_question_body_without_a_word_defers(self):
+        for name, text, cue in (("B1", "هَلْ", [0, 8]), ("B2", "هَلْ ؟", [0, 8]), ("B3", "  هَلْ   ", [2, 10])):
+            with self.subTest(case=name):
+                report = self.read(text)
+                self.assertEqual(report["status"], "SIDE_READING_DEFER")
+                start = report["question_start"]
+                self.assertEqual((start["status"], start["reason"]), ("DEFER", "QUESTION_BODY_HAS_NO_WORD"))
+                self.assertEqual(start["cue_span"], {"start": cue[0], "end": cue[1]})
+                self.assertEqual(text.encode()[cue[0]:cue[1]].decode(), "هَلْ")
+                self.assertIsNone(report["question_frame"])
+                self.assertEqual(report["clauses"], [])
+
+    def test_n_counter_cases_give_no_frame(self):
+        self.q1()
+        for name, text, reason in (("N1", "  " + self.BODY, "FIRST_WORD_IS_NOT_HAL"),
+                                   ("N2", " هَلْحَمَلَ الرَّجُلُ", "FIRST_WORD_IS_NOT_HAL"),
+                                   ("N3", "هَلْ ." + self.BODY, "BODY_DOES_NOT_START_WITH_A_WORD")):
+            with self.subTest(case=name):
+                report = self.read(text)
+                start = report["question_start"]
+                self.assertEqual((start["status"], start["reason"]), ("NO_FRAME", reason))
+                self.assertIsNone(report["question_frame"])
+                self.assertNotIn("obligations", report)
+                self.assertTrue(all("under_question" not in c for c in report["clauses"]))
+        plain = self.read("  " + self.BODY)
+        self.assertEqual(plain["clauses"][0]["status"], "READ")
+        self.assertEqual(self.roles(plain["clauses"][0]), ("حَمَلَ", "الرَّجُلُ", "الْكِتَابَ"))
+
+    def test_owner_rule_is_untouched_and_recorded(self):
+        from tools.grammar_catalog.licensed_speech import under_question
+        self.assertIsNone(under_question("  " + self.Q1))
+        self.assertIsNotNone(under_question(self.Q1))
+        self.assertIs(self.read("  " + self.Q1)["question_start"]["owner_rule_gives_frame"], False)
