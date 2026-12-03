@@ -616,3 +616,78 @@ class HalFrameV45(unittest.TestCase):
         self.assertIsNotNone(report["question_frame"])
         self.assertEqual(report["status"], "SIDE_READING_DEFER")
         self.assertTrue(all(c["status"] != "READ" for c in report["clauses"]))
+
+    # v4.5.1: cases the independent audit of transition point 2 found unguarded (mutations M1, M2).
+    Q4 = "هَلْ حَمَلَ الرَّجُلُ الْكِتَابَ ثُمَّ خَرَجَ؟"
+
+    @staticmethod
+    def _strings(value):
+        if isinstance(value, dict):
+            for v in value.values():
+                yield from HalFrameV45._strings(v)
+        elif isinstance(value, list):
+            for v in value:
+                yield from HalFrameV45._strings(v)
+        elif isinstance(value, str):
+            yield value
+
+    @staticmethod
+    def _shape(report, shift=0):
+        out = []
+        for c in report["clauses"]:
+            reading = c.get("reading") or {}
+            out.append({"status": c["status"], "boundary": c["boundary"]["status"],
+                        "span": [c["utf8_span"]["start"] - shift, c["utf8_span"]["end"] - shift],
+                        "slots": {k: (reading.get(k) or {}).get("surface") for k in ("verb", "subject", "object")}})
+        return out
+
+    def test_t1_q4_first_clause_reads_inside_the_scope(self):
+        report = self.read(self.Q4)
+        start = report["question_frame"]["scope"][0]
+        self.assertEqual(report["status"], "SIDE_READING_COMPLETE")
+        self.assertEqual(report["clauses"][0]["status"], "READ")
+        self.assertEqual(report["clauses"][0]["reading"]["verb"]["surface"], "حَمَلَ")
+        self.assertTrue(all(c["utf8_span"]["start"] >= start for c in report["clauses"]))
+        self.assertNotIn("هَلْ", set(self._strings(report["clauses"])))
+
+    def test_t2_reading_under_hal_equals_reading_without_it(self):
+        self.q1()
+        for body in ("حَمَلَ الرَّجُلُ الْكِتَابَ", "حَمَلَ الرَّجُلُ الْكِتَابَ ثُمَّ خَرَجَ", "خَرَجَ"):
+            with self.subTest(body=body):
+                framed, plain = self.read("هَلْ " + body + "؟"), self.read(body + "؟")
+                self.assertEqual(framed["question_frame"]["scope"][0], len("هَلْ ".encode()))
+                self.assertEqual(self._shape(framed, shift=len("هَلْ ".encode())), self._shape(plain))
+                self.assertEqual(framed["status"], plain["status"])
+
+    def test_t3_a_period_inside_the_body_gives_no_frame(self):
+        self.q1()
+        report = self.read("هَلْ حَمَلَ الرَّجُلُ. خَرَجَ؟")
+        self.assertIsNone(report["question_frame"])
+        self.assertNotIn("obligations", report)
+
+    def test_t4_h2_frame_fields_and_both_obligations(self):
+        report, _ = self.q1()
+        self.assertEqual(report["obligations"], ["QUESTION_DOES_NOT_REPORT_OCCURRENCE", "QUESTIONED_PROPOSITION_ONLY"])
+        frame = report["question_frame"]
+        self.assertEqual(frame["particle"], "hal")
+        self.assertEqual(frame["rule"], "tools.grammar_catalog.licensed_speech.under_question")
+        self.assertEqual(frame["force"], "ASK")
+        self.assertIs(frame["proposition_asserted"], False)
+        self.assertIs(frame["occurrence_reported"], False)
+
+    def test_t5_h7_boundaries_unchanged_by_the_frame(self):
+        _, clause = self.q1()
+        self.assertEqual(clause["boundary"]["status"], "END_OF_INPUT")
+        framed, plain = self.read(self.Q4), self.read(self.Q4[len("هَلْ "):])
+        self.assertEqual([c["boundary"]["status"] for c in framed["clauses"]],
+                         [c["boundary"]["status"] for c in plain["clauses"]])
+
+    def test_t6_q2c_hal_is_an_element_that_fills_no_slot(self):
+        self.q1()
+        report = self.read("حَمَلَ الرَّجُلُ هَلْ الْكِتَابَ؟")
+        decisions = [d for c in report["clauses"] for d in c["segmentation"]["element_decisions"]
+                     if d["element"]["surface"] == "هَلْ"]
+        self.assertTrue(decisions)
+        self.assertTrue(all(d["verdict"] != "FIT" for d in decisions))
+        self.assertFalse(any((a["element"] or {}).get("surface") == "هَلْ" and a["verdict"] == "FIT"
+                             for c in report["clauses"] for tr in c.get("slot_traces", []) for a in tr["attempts"]))
