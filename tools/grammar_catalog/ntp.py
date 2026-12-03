@@ -126,13 +126,13 @@ def _lesson_sources(lesson, owner):
     texts. Multiple sources retain separate request locations even when their
     content, source IDs or local occurrence offsets happen to coincide.
     """
-    from tools.lexical_training import (pattern_lesson, report_draft, mashru_lesson, context_transfer, corpus_concepts,
+    from tools.lexical_training import (pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts,
         ifadah_programs, ntl_core, ntl_course, ntl_curriculum,
-        ntl_witness_pilot, ntl_update_memory, opencyc_inquiry, school_apprentice, teaching)
+        ntl_witness_pilot, ntl_update_memory, ntl_classical_books, opencyc_inquiry, school_apprentice, teaching)
 
-    runners = (pattern_lesson, report_draft, mashru_lesson, context_transfer, corpus_concepts, ifadah_programs, ntl_core,
+    runners = (pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts, ifadah_programs, ntl_core,
                ntl_course, ntl_curriculum, ntl_witness_pilot, ntl_update_memory,
-               opencyc_inquiry, school_apprentice)
+               ntl_classical_books, opencyc_inquiry, school_apprentice)
     schemas = {runner.SCHEMA: runner.RESULT for runner in runners}
     schemas.update({teaching.SCHEMA: teaching.RESULT_SCHEMA,
                     teaching.SCHEMA_V2: 'nabt.cognitive-lesson-result.v2',
@@ -155,18 +155,42 @@ def _lesson_sources(lesson, owner):
             sources.append({'text': text, 'request_path': prefix + suffix,
                             'role': role, 'source_id': source_id})
 
+    if schema == sim_aql_lesson.SCHEMA:
+        source = lesson["source"]
+        if source["kind"] == "inspection":
+            episode = source["lesson"]
+            add(episode["text"], "/source/lesson/text", "INSTRUCTION", episode["scene_id"])
+            add(episode.get("question"), "/source/lesson/question", "QUESTION")
+        elif source["kind"] == "authored_context":
+            reception = source["context"]["reception"]
+            if reception["channel"] == "TEXT":
+                add(reception["payload"], "/source/context/reception/payload", "SOURCE", reception["id"])
+        return sources, 'NO_REQUEST_TEXT_SOURCE'
+    if schema == knowledge_lesson.SCHEMA:
+        # Scope labels and source IDs in this structured lesson are not Arabic utterances.
+        return [], 'NO_REQUEST_TEXT_SOURCE'
     if schema == mashru_lesson.SCHEMA:
         if lesson['operation'] == 'read':
             add(lesson['text'], '/text', source_id=lesson['source_id'])
     elif schema == ifadah_programs.SCHEMA:
         field = 'text' if lesson['mode'] == 'understand' else 'instruction'
         add(lesson[field], '/' + field, 'SOURCE' if field == 'text' else 'INSTRUCTION', lesson['source_id'])
+    elif schema == ntl_classical_books.SCHEMA:
+        text, field = ntl_classical_books.source(lesson)
+        add(text, "/" + field, source_id=lesson["source_id"])
+        if field != "text":
+            sources[-1]["source_encoding"] = {"bits": "UTF8_BITS", "utf8_hex": "UTF8_HEX"}[field]
+        for i, text in enumerate(lesson.get("examples", [])):
+            add(text, f"/examples/{i}", "DEMONSTRATION")
     elif schema in (ntl_witness_pilot.SCHEMA, corpus_concepts.SCHEMA, opencyc_inquiry.SCHEMA):
         add(lesson['text'], '/text', source_id=lesson.get('source_id'))
     elif schema == pattern_lesson.SCHEMA:
         add(lesson["probe"], "/probe", "PROBE")
         for i, (_, stem) in enumerate(lesson["pairs"]):
             add(stem, f"/pairs/{i}/1", "DEMONSTRATION")
+    elif schema == inspection_discourse.SCHEMA:
+        add(lesson["text"], "/text", "INSTRUCTION", lesson["scene_id"])
+        add(lesson.get("question"), "/question", "QUESTION")
     elif schema == report_draft.SCHEMA:
         add(lesson["instruction"], "/instruction", "INSTRUCTION", lesson["task_id"])
     elif schema == ntl_curriculum.SCHEMA:
