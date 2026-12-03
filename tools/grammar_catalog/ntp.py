@@ -126,11 +126,11 @@ def _lesson_sources(lesson, owner):
     texts. Multiple sources retain separate request locations even when their
     content, source IDs or local occurrence offsets happen to coincide.
     """
-    from tools.lexical_training import (v13_occurrence, dictionary_deposit, pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts,
+    from tools.lexical_training import (cumulative_lesson, v13_occurrence, dictionary_deposit, pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts,
         ifadah_programs, ntl_core, ntl_course, ntl_curriculum,
         ntl_witness_pilot, ntl_update_memory, ntl_classical_books, ntl_outcome_v2, opencyc_inquiry, school_apprentice, teaching)
 
-    runners = (v13_occurrence, dictionary_deposit, pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts, ifadah_programs, ntl_core,
+    runners = (cumulative_lesson, v13_occurrence, dictionary_deposit, pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts, ifadah_programs, ntl_core,
                ntl_course, ntl_curriculum, ntl_witness_pilot, ntl_update_memory,
                ntl_classical_books, ntl_outcome_v2, opencyc_inquiry, school_apprentice)
     schemas = {runner.SCHEMA: runner.RESULT for runner in runners}
@@ -171,6 +171,10 @@ def _lesson_sources(lesson, owner):
             if reception["channel"] == "TEXT":
                 add(reception["payload"], "/source/context/reception/payload", "SOURCE", reception["id"])
         return sources, 'NO_REQUEST_TEXT_SOURCE'
+    if schema==cumulative_lesson.SCHEMA:
+        if owner.get("status")=="PROPOSED":
+            add(lesson["text"],"/text","PROBE")
+        return sources,"NO_REQUEST_TEXT_SOURCE"
     if schema in (knowledge_lesson.SCHEMA, dictionary_deposit.SCHEMA, v13_occurrence.SCHEMA):
         # Scope labels and source IDs in this structured lesson are not Arabic utterances.
         return [], 'NO_REQUEST_TEXT_SOURCE'

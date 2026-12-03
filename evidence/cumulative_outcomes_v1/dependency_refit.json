@@ -1,0 +1,40 @@
+{
+  "scope": "CORRECTED_INPUT_EXPERIMENT_ONLY; deployed historical checkpoint preserved",
+  "original_rows": 9077,
+  "corrected_rows": 9075,
+  "different_new_rows": 343,
+  "different_old_rows": 345,
+  "episode_pack_sha256": "a6c5a35793f1421310d63c2a0861cc7dfe65a1de1a87167d60a45e0b76f77583",
+  "refit_manifest_sha256": "d0f46b03dacd101843c5a8e5eccd0e05b512ccabed7dd6e0a64ae989b7838603",
+  "refit_weights_sha256": "866fb5c5ed368e48e55b1fc0cdaecb64d4bf7e3d540b890858f203abf50710c5",
+  "retained_summary": {
+    "range": 143,
+    "prs_with_examples": 135,
+    "prs_with_measurement": 97,
+    "prs_with_passing_slice": 36,
+    "prs_meeting_necessary_coverage": 0,
+    "total_examples": 9077,
+    "measured_tasks": 90,
+    "passing_tasks": 34,
+    "excluded": {
+      "conflicting": 122,
+      "duplicate": 66,
+      "overlapping_train": 61
+    }
+  },
+  "corrected_summary": {
+    "range": 143,
+    "prs_with_examples": 135,
+    "prs_with_measurement": 97,
+    "prs_with_passing_slice": 37,
+    "prs_meeting_necessary_coverage": 0,
+    "total_examples": 9075,
+    "measured_tasks": 90,
+    "passing_tasks": 34,
+    "excluded": {
+      "conflicting": 122,
+      "duplicate": 66,
+      "overlapping_train": 61
+    }
+  }
+}
