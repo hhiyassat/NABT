@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -7,6 +8,13 @@ from tools.grammar_catalog import ntp
 from tools.lexical_training import ntl_outcome_v2 as lessons, outcome_evidence, outcome_model, teaching
 from tools.lexical_training.outcome_catalog import compile_inventory, DATA, ROOT, SKILLS
 from tools.lexical_training.train_outcome_v2 import run_cycle
+
+
+NATIVE = all((ROOT / "formal/.lake/build/bin" / exe).is_file()
+             for exe in ("temporalContextProbe", "scopedCompositionProbe"))
+if os.environ.get("NABT_REQUIRE_IO_GATEWAY_NATIVE") == "1" and not NATIVE:
+    raise RuntimeError("Outcome acquisition requires temporal and arithmetic owners")
+requires_comparison = unittest.skipUnless(NATIVE, "build the temporal and arithmetic owners")
 
 
 def example(name):
@@ -28,6 +36,7 @@ class OutcomeTest(unittest.TestCase):
         report = lessons.run({**example("cycle"), "outcome_id": goal["id"]})
         self.assertEqual((report["status"], report["whole_outcome_mastery"]), ("DEFER", "UNMEASURED"))
 
+    @requires_comparison
     def test_conflicting_and_withdrawn_support(self):
         req = example("withdraw")
         result = teaching.run_lesson(req)
@@ -39,6 +48,7 @@ class OutcomeTest(unittest.TestCase):
         req["problem"]["text"] = src["stream_dispute"]
         self.assertEqual(teaching.run_lesson(req)["packet"]["reference"]["decision"], "CONFLICT")
 
+    @requires_comparison
     def test_teaching_pairs_are_reparsed(self):
         r = lessons.run(example("teach"))
         self.assertEqual([p["answer"]["decision"] for p in r["exercises"]], ["MISSING", "DELTA"])
@@ -63,6 +73,7 @@ class OutcomeTest(unittest.TestCase):
             self.assertIsNone(r["packet"]["reference"])
             self.assertIsNone(r["packet"]["grade"])
 
+    @requires_comparison
     def test_missing_model_keeps_owner_and_no_grade(self):
         with patch.object(outcome_model, "load", side_effect=FileNotFoundError):
             p = lessons.run(example("compare"))["packet"]
@@ -96,6 +107,7 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual(r["status"], "DEFER")
         self.assertEqual(r["next_step"]["reason"], "OUTSIDE_GRAMMAR")
 
+    @requires_comparison
     def test_staged_practice_and_frozen_manual_annotations(self):
         model, run = run_cycle(SKILLS)
         self.assertEqual(outcome_model.serialize(model), (DATA / "model.json").read_bytes())
