@@ -63,19 +63,24 @@ def acquire(practice, targets):
                        "retained": retained, "replay_total": len(seen), "passes": history,
                        "action": "CORRECT_AND_REPLAY" if history else "TRANSFER_WITHOUT_UPDATE"})
         if retained != len(seen):
+            stages[-1]["action"] = "RETENTION_FAILED"
             break
     return weights, stages
 
 
 def annotated_answer(case, problem, rows):
     """Map frozen line annotations to witness IDs by UTF-8 span, independently of role tags."""
-    lines = problem["text"].split("\n")
-    offsets = [0]
-    for line in lines:
-        offsets.append(offsets[-1] + len(line.encode()) + 1)
+    source = problem["text"].encode("utf-8")
+    spans = []
+    start = 0
+    for end, byte in enumerate(source):
+        if byte == 0x0A:
+            spans.append((start, end))
+            start = end + 1
+    spans.append((start, len(source)))
     index = {tuple(row["witness"]["utf8_span"]): row["id"] for row in rows}
     expected = case["expected"]
-    ids = [index[(offsets[n], offsets[n+1]-1)] for n in expected["lines"]]
+    ids = [index[spans[n]] for n in expected["lines"]]
     return evidence.answer(expected["decision"], expected["value"], ids)
 
 
@@ -117,10 +122,20 @@ def benchmark(weights, transfer, skills):
 
 
 def run_cycle(targets):
+    targets = tuple(targets)
+    if not targets:
+        raise ValueError("Expected at least one acquisition target")
     practice_bytes = (DATA / "practice.json").read_bytes()
     weights, stages = acquire(json.loads(practice_bytes), targets)
     transfer_bytes = (DATA / "transfer.json").read_bytes()
     evaluation = benchmark(weights, json.loads(transfer_bytes), [s["skill"] for s in stages])
+    if stages[-1]["action"] == "RETENTION_FAILED":
+        failed = stages[-1]["skill"]
+        skills = evaluation["skills"]
+        skills[failed]["state"] = "RETENTION_FAILED"
+        for skill in stage_order(targets):
+            if skill not in skills:
+                skills[skill] = {"state": "NOT_REACHED", "blocked_by": failed}
     artifact = {"schema": "ntl.outcome-weights.v2", "authority": "NONE",
                 "practice_sha256": model.digest_bytes(practice_bytes), "weights": weights}
     return artifact, {"stages": stages, "assessment": evaluation,
