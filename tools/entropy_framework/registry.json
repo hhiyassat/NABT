@@ -2138,7 +2138,9 @@
           "tools/lexical_training/train_comparison_simulation.py",
           "tools/lexical_training/cumulative_v14_train.py",
           "tools/lexical_training/cumulative_v14_reproduce.py",
-          "tools/lexical_training/cumulative_v14_audit.py"
+          "tools/lexical_training/cumulative_v14_audit.py",
+          "tools/lexical_training/completion_criteria.py",
+          "tools/lexical_training/completion_statistics.py"
         ],
         "test_paths": [
           "tests/test_mashru_transfer.py",
@@ -2178,7 +2180,9 @@
           "tests/test_comparison_simulation.py",
           "tests/test_cumulative_v14_model.py",
           "tests/test_cumulative_v14_audit.py",
-          "tests/test_cumulative_v14_gateway.py"
+          "tests/test_cumulative_v14_gateway.py",
+          "tests/test_completion_criteria.py",
+          "tests/test_completion_statistics.py"
         ],
         "doc_paths": [
           "docs/MASHRU_PROOF_TRANSFER_AR.md",
@@ -2201,7 +2205,8 @@
           "docs/NTP_RECURSIVE_V1_AR.md",
           "docs/NABT_COMPARISON_SIMULATION_V1_AR.md",
           "docs/CUMULATIVE_V14_ACCEPTANCE_AR.md",
-          "docs/CUMULATIVE_V14_AR.md"
+          "docs/CUMULATIVE_V14_AR.md",
+          "docs/A116_JUDGMENT_TRAINING_CRITERIA_AR.md"
         ],
         "scope": "The learner retains the complete declared signed-conjunction hypothesis language, updates only from replayed observations and recomputes after withdrawal.",
         "open_debts": [
@@ -2210,7 +2215,8 @@
           "Ifadah v1 learns operator heads over exact existing lexical bindings; general relation/context/ifadah acquisition, independent human gold, and Python-to-Lean refinement remain open.",
           "School apprentice readouts are advisory frozen-encoder heads over authored cases; curriculum coverage, interpretive understanding, human learning, school authorization and official assessment alignment remain separate obligations.",
           "NTP program-choice gradients are conditional on owner-attested operator spans in four declared programs; unchanged grammar owners retain admission, and general A116 orthographic coverage, subject/predicate learning and neural-to-Lean refinement remain open.",
-          "V14 retains the PR-143 parent and its 164 learned heads as observations. Residual training, calibration and channel ablation do not establish licensed Arabic coverage, world truth, or superiority over the retrained channel control; all 143 PR outcome obligations remain in the retrospective assessment."
+          "V14 retains the PR-143 parent and its 164 learned heads as observations. Residual training, calibration and channel ablation do not establish licensed Arabic coverage, world truth, or superiority over the retrained channel control; all 143 PR outcome obligations remain in the retrospective assessment.",
+          "The A116-to-judgment training criteria reuse the existing 66-objective curriculum, reading-set scorer, connected-group audit and V14 replay. Reference agreement and statistical bounds do not verify CertifiedBridge/RealizationContracts, independent sampling attestations or external-world truth; licensed completion remains NOT_MEASURED until fixed owner adapters and adjudicated occurrence/question targets are available."
         ]
       },
       {
@@ -3828,19 +3834,25 @@
           "proof-catalog"
         ],
         "checker_paths": [
-          "tools/check_completeness_review.py"
+          "tools/check_completeness_review.py",
+          "tools/lexical_training/completion_criteria.py",
+          "tools/lexical_training/completion_statistics.py"
         ],
         "test_paths": [
           "tests/test_book_rule_coverage.py",
-          "tests/test_arabic_coverage_gate.py"
+          "tests/test_arabic_coverage_gate.py",
+          "tests/test_completion_criteria.py",
+          "tests/test_completion_statistics.py"
         ],
         "doc_paths": [
           "docs/BOOK_RULE_COVERAGE.md",
-          "docs/ARABIC_COMPLETENESS.md"
+          "docs/ARABIC_COMPLETENESS.md",
+          "docs/A116_JUDGMENT_TRAINING_CRITERIA_AR.md"
         ],
         "scope": "Formal coverage obligations distinguish soundness, completeness, domain restriction and reference adequacy; book inventories retain unencoded passages and unresolved coverage.",
         "open_debts": [
-          "Finite evaluations, file counts, compiled theorem counts and routing completeness do not establish complete Arabic or interpretation of every human text."
+          "Finite evaluations, file counts, compiled theorem counts and routing completeness do not establish complete Arabic or interpretation of every human text.",
+          "The A116-to-judgment training criteria reuse the existing 66-objective curriculum, reading-set scorer, connected-group audit and V14 replay. Reference agreement and statistical bounds do not verify CertifiedBridge/RealizationContracts, independent sampling attestations or external-world truth; licensed completion remains NOT_MEASURED until fixed owner adapters and adjudicated occurrence/question targets are available."
         ]
       }
     ]
