@@ -2952,6 +2952,7 @@
           "tools/evaluate_ntl_classical_books.py",
           "tools/lexical_testimony.py",
           "tools/grammar_catalog/dictionary_reading.py",
+          "tools/lexical_training/dictionary_deposit.py",
           "tools/grammar_catalog/definition_network.py",
           "tools/lexical_training/definition_messages.py",
           "tools/lexical_training/train_definition_messages.py",
@@ -3017,6 +3018,7 @@
         ],
         "test_paths": [
           "tests/test_lexical_denotation.py",
+          "tests/test_dictionary_deposit.py",
           "tests/test_lexical_testimony.py",
           "tests/test_dictionary_indication.py",
           "tests/test_definition_network.py",
@@ -3057,6 +3059,7 @@
         "doc_paths": [
           "docs/LEXICAL_DENOTATION.md",
           "docs/LEXICAL_TESTIMONY_AR.md",
+          "docs/DICTIONARY_DEPOSIT_AR.md",
           "docs/DICTIONARY_INDICATION_LEARNING_AR.md",
           "docs/DEFINITION_INHERITANCE_AR.md",
           "docs/ATTESTED_LEXICAL_LOADING_AR.md",
