@@ -117,6 +117,15 @@ def snapshot():
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
             raise ValueError("I/O optional source escapes repository")
         value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
+    # The unified source-seal route consumes these exact source files and its
+    # current manifest. Bind them into the same replay snapshot as every other
+    # NTP input; the absent manifest is represented explicitly during bootstrap.
+    from tools.lexical_training.source_seal import SNAPSHOT_INPUTS as seal_inputs
+    for relative in seal_inputs:
+        path = ROOT / relative
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("I/O source-seal input escapes repository")
+        value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
     value["schema"] = "nabt.io.snapshot.v1"
     return value
 

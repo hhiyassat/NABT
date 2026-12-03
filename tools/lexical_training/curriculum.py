@@ -12,7 +12,9 @@ from tools.arabic_training import madlul_matrix, sign_curriculum
 from tools.entropy_framework.reuse import current_catalog
 from tools.meaning_preservation_inventory import research_inventory
 from .reasoning_curriculum import matrix as reasoning_matrix, MATRICES, DOMAINS
-from .learning_framework import framework as learning_framework
+from .learning_framework import (framework as learning_framework, compile_v2_program,
+    retrieve_textbook_material, new_progress, plan_next_episode, run_learning_episode,
+    review_learning_episode, export_reviewed_training_examples)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -98,10 +100,57 @@ def main():
     p.add_argument("--output", type=Path)
     p.add_argument("--framework-only", action="store_true",
                    help="Export the validated learning framework without the other matrix views")
+    p.add_argument("--v2-program", action="store_true",
+                   help="Compile validated outcomes into shared/domain learning episodes")
+    p.add_argument("--material-for", help="Retrieve source-located study excerpts for an objective")
+    p.add_argument("--terms", nargs="*", help="Optional lexical retrieval terms for --material-for")
+    p.add_argument("--runtime", choices=("init", "next", "run", "review", "export-training"),
+                   help="Initialize progress, plan, run one episode, or append its human review")
+    p.add_argument("--progress", type=Path, help="V2 progress JSON read by --runtime")
+    p.add_argument("--lesson", type=Path, help="Installed lesson request for --runtime run")
+    p.add_argument("--materials", type=Path, help="Source material set to attach to --runtime run")
+    p.add_argument("--candidate-output", type=Path, help="Agent candidate output JSON for --runtime run")
+    p.add_argument("--attempt-id", help="Attempt identity for --runtime review")
+    p.add_argument("--review-file", type=Path, help="Manual transfer review JSON for --runtime review")
     args = p.parse_args()
-    result = curriculum()
-    if args.framework_only:
-        result = result["learning_framework"]
+    curriculum_result = curriculum()
+    program = compile_v2_program(curriculum_result["learning_framework"])
+    if args.material_for:
+        result = retrieve_textbook_material(program, args.material_for, args.terms)
+    elif args.runtime == "init":
+        result = new_progress(program)
+    elif args.runtime == "next":
+        if not args.progress:
+            p.error("--runtime next requires --progress")
+        result = plan_next_episode(program, json.loads(args.progress.read_text(encoding="utf-8")))
+    elif args.runtime == "run":
+        if not args.progress or not args.lesson:
+            p.error("--runtime run requires --progress and --lesson")
+        lesson = json.loads(args.lesson.read_text(encoding="utf-8"))
+        if lesson.get("schema") == "nabt.io.request.v1" and lesson.get("route") == "cognitive.lesson":
+            lesson = lesson["payload"]["lesson"]
+        materials = json.loads(args.materials.read_text(encoding="utf-8")) if args.materials else None
+        candidate = json.loads(args.candidate_output.read_text(encoding="utf-8")) if args.candidate_output else None
+        result = run_learning_episode(program,
+            json.loads(args.progress.read_text(encoding="utf-8")), lesson,
+            materials=materials, candidate_output=candidate)
+    elif args.runtime == "review":
+        if not args.progress or not args.attempt_id or not args.review_file:
+            p.error("--runtime review requires --progress, --attempt-id, and --review-file")
+        result = review_learning_episode(program,
+            json.loads(args.progress.read_text(encoding="utf-8")), args.attempt_id,
+            json.loads(args.review_file.read_text(encoding="utf-8")))
+    elif args.runtime == "export-training":
+        if not args.progress:
+            p.error("--runtime export-training requires --progress")
+        result = export_reviewed_training_examples(program,
+            json.loads(args.progress.read_text(encoding="utf-8")))
+    elif args.v2_program:
+        result = program
+    elif args.framework_only:
+        result = curriculum_result["learning_framework"]
+    else:
+        result = curriculum_result
     text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
