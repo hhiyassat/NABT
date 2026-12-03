@@ -128,11 +128,11 @@ def _lesson_sources(lesson, owner):
     """
     from tools.lexical_training import (pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts,
         ifadah_programs, ntl_core, ntl_course, ntl_curriculum,
-        ntl_witness_pilot, ntl_update_memory, opencyc_inquiry, school_apprentice, teaching)
+        ntl_witness_pilot, ntl_update_memory, ntl_outcome_v2, opencyc_inquiry, school_apprentice, teaching)
 
     runners = (pattern_lesson, report_draft, inspection_discourse, knowledge_lesson, sim_aql_lesson, mashru_lesson, context_transfer, corpus_concepts, ifadah_programs, ntl_core,
                ntl_course, ntl_curriculum, ntl_witness_pilot, ntl_update_memory,
-               opencyc_inquiry, school_apprentice)
+               opencyc_inquiry, school_apprentice, ntl_outcome_v2)
     schemas = {runner.SCHEMA: runner.RESULT for runner in runners}
     schemas.update({teaching.SCHEMA: teaching.RESULT_SCHEMA,
                     teaching.SCHEMA_V2: 'nabt.cognitive-lesson-result.v2',
@@ -155,6 +155,11 @@ def _lesson_sources(lesson, owner):
             sources.append({'text': text, 'request_path': prefix + suffix,
                             'role': role, 'source_id': source_id})
 
+    if schema == ntl_outcome_v2.SCHEMA:
+        for field in ('problem', 'previous'):
+            if field in lesson:
+                add(lesson[field]['text'], '/' + field + '/text', 'INQUIRY')
+        return sources, 'NO_REQUEST_TEXT_SOURCE'
     if schema == sim_aql_lesson.SCHEMA:
         source = lesson["source"]
         if source["kind"] == "inspection":
