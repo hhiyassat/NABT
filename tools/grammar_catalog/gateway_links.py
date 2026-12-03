@@ -49,10 +49,10 @@ def build(route=None):
         from tools.lexical_training.reasoning_curriculum import matrix
         curriculum = matrix(compiled=compiled)
         rows = curriculum["matrices"] + curriculum["shared_foundation"]["rows"]
-        from tools.lexical_training import v13_occurrence, context_transfer, corpus_concepts, ifadah_programs, knowledge_lesson, sim_aql_lesson, ntl_core, ntl_course, ntl_curriculum, ntl_update_memory, school_apprentice, school_curriculum
+        from tools.lexical_training import v13_occurrence, context_transfer, corpus_concepts, dictionary_deposit, ifadah_programs, knowledge_lesson, sim_aql_lesson, ntl_classical_books, ntl_core, ntl_course, ntl_curriculum, ntl_update_memory, school_apprentice, school_curriculum
         owner_modules = {m for row in rows for m in row["owner_modules"]}
         owner_paths = {"tools/lexical_training/corpus_concepts.py", "tools/lexical_training/context_transfer.py", "tools/lexical_training/teaching.py", "tools/lexical_training/grounded_passage.py",
-                       "tools/source_learning_connection.py", "tools/epistemic_measurement.py",
+                       "tools/lexical_training/ntl_classical_books.py", "tools/source_learning_connection.py", "tools/epistemic_measurement.py",
                        "tools/mantuq_inference/source_bound.py", "tools/grammar_catalog/temporal.py"}
         for f, family in families.items():
             if owner_modules.intersection(family["formal_modules"]) or owner_paths.intersection(family["runtime_paths"]):
@@ -65,10 +65,14 @@ def build(route=None):
                               "framework_sha256": digest(ntl_curriculum.framework()),
                               "v13_occurrence_schema": v13_occurrence.SCHEMA,
                               "context_transfer_schema": context_transfer.SCHEMA,
+                              "classical_books_schema": ntl_classical_books.SCHEMA,
+                              "classical_books_sources": list(ntl_classical_books.BOOKS),
+                              "classical_books_domains": list(ntl_classical_books.domains()),
                               "corpus_concepts_schema": corpus_concepts.SCHEMA,
                               "ifadah_programs_schema": ifadah_programs.SCHEMA,
                               "update_memory_schema": ntl_update_memory.SCHEMA,
                               "knowledge_assessment_schema": knowledge_lesson.SCHEMA,
+                              "dictionary_deposit_schema": dictionary_deposit.SCHEMA,
                               "sim_aql_schema": sim_aql_lesson.SCHEMA,
                               "update_memory_families": list(ntl_update_memory.FAMILIES),
                               "update_memory_scope": "BOUNDED_SOURCE_UPDATE_THEORY_NEURAL_PROPOSALS_ONLY",

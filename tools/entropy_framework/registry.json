@@ -2277,10 +2277,15 @@
           "tools/lexical_training/curriculum.py",
           "tools/lexical_training/explanation.py",
           "tools/lexical_training/learning_framework.py",
+          "tools/lexical_training/source_seal.py",
           "evidence/cognitive_curriculum_v1/learning_framework.json",
           "tools/arabic_training/unit_composition.py",
           "tools/grammar_catalog/unit_catalog.py",
-          "tools/grammar_catalog/unit_cli.py"
+          "tools/grammar_catalog/unit_cli.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/genus_chains.py"
         ],
         "native_targets": [],
         "entrypoint_ids": [
@@ -2309,6 +2314,7 @@
           "docs/LEXICAL_ACQUISITION_CURRICULUM_AR.md",
           "docs/LEXICAL_EXPLANATION_AR.md",
           "docs/UNIFIED_LEARNING_FRAMEWORK_AR.md",
+          "docs/SOURCE_SEAL_V1_AR.md",
           "docs/UNIT_COMPOSITION_AGENT_AR.md",
           "docs/UNIT_COMPOSITION_AGENT_SPEC_AR.md"
         ],
@@ -2944,8 +2950,12 @@
           "Nabt.ConceptContinuity"
         ],
         "runtime_paths": [
+          "tools/lexical_training/ntl_classical_books.py",
+          "tools/lexical_training/data/classical_books_domains_v1.json",
+          "tools/evaluate_ntl_classical_books.py",
           "tools/lexical_testimony.py",
           "tools/grammar_catalog/dictionary_reading.py",
+          "tools/lexical_training/dictionary_deposit.py",
           "tools/grammar_catalog/definition_network.py",
           "tools/lexical_training/definition_messages.py",
           "tools/lexical_training/train_definition_messages.py",
@@ -2961,6 +2971,7 @@
           "tools/lexical_training/curriculum.py",
           "tools/lexical_training/explanation.py",
           "tools/lexical_training/learning_framework.py",
+          "tools/lexical_training/source_seal.py",
           "evidence/cognitive_curriculum_v1/learning_framework.json",
           "tools/grammar_catalog/lexical_ontolex.py",
           "tools/grammar_catalog/gateway_routes.py",
@@ -2990,7 +3001,10 @@
           "integrations/usul_ledger/WeightedReading.lean",
           "tools/grammar_catalog/morphology_matrix.py",
           "integrations/usul_ledger/Lineage.lean",
-          "formal/RootSenseProfile.lean"
+          "formal/RootSenseProfile.lean",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py"
         ],
         "native_targets": [
           "lexicalDenotation"
@@ -3007,6 +3021,7 @@
         ],
         "test_paths": [
           "tests/test_lexical_denotation.py",
+          "tests/test_dictionary_deposit.py",
           "tests/test_lexical_testimony.py",
           "tests/test_dictionary_indication.py",
           "tests/test_definition_network.py",
@@ -3025,6 +3040,7 @@
           "tests/test_cognitive_graph.py",
           "tests/test_passive_transfer.py",
           "tests/test_classical_role_attention.py",
+          "tests/test_ntl_classical_books.py",
           "tests/test_valency.py",
           "tests/test_licensed_speech.py",
           "tests/test_partial_speech.py",
@@ -3046,6 +3062,7 @@
         "doc_paths": [
           "docs/LEXICAL_DENOTATION.md",
           "docs/LEXICAL_TESTIMONY_AR.md",
+          "docs/DICTIONARY_DEPOSIT_AR.md",
           "docs/DICTIONARY_INDICATION_LEARNING_AR.md",
           "docs/DEFINITION_INHERITANCE_AR.md",
           "docs/ATTESTED_LEXICAL_LOADING_AR.md",
@@ -3062,6 +3079,7 @@
           "docs/COGNITIVE_GRAPH_V1_AR.md",
           "docs/PASSIVE_RELATION_TRANSFER_V1_AR.md",
           "docs/CLASSICAL_ROLE_ATTENTION_AR.md",
+          "docs/NTL_CLASSICAL_BOOKS_AR.md",
           "docs/RELATIONAL_RAG_V1_AR.md"
         ],
         "scope": "Compiled lexical senses and exact retained source passages support conditional matching, proper inclusion and explicitly licensed entailment.",
@@ -3213,7 +3231,11 @@
           "tools/lexical_training/explanation.py",
           "tools/lexical_training/learning_framework.py",
           "evidence/cognitive_curriculum_v1/learning_framework.json",
-          "tools/grammar_catalog/usage_witness.py"
+          "tools/grammar_catalog/usage_witness.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/genus_chains.py"
         ],
         "native_targets": [
           "linguisticTruth"
@@ -3625,7 +3647,11 @@
           "evidence/cognitive_curriculum_v1/learning_framework.json",
           "tools/lexical_training/ntl_update_memory.py",
           "tools/lexical_training/update_memory_model.py",
-          "tools/lexical_training/train_update_memory.py"
+          "tools/lexical_training/train_update_memory.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/genus_chains.py"
         ],
         "native_targets": [
           "meaningPreservationV1",

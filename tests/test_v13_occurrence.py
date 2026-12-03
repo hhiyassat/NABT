@@ -33,6 +33,15 @@ class V13Occurrence(unittest.TestCase):
         other["before"]["boundary"] = "FASL"
         self.assertFalse(teaching.verify_lesson(result, expected_lesson=other)["valid"])
 
+    def test_identical_observation_still_binds_the_original_lesson(self):
+        before = dict(self.lesson["before"], source116_id=9, shadda=False, tanwin=False, boundary="WAQF")
+        lesson = {"schema": owner.SCHEMA, "before": before}
+        other = dict(lesson, before=dict(before, tanwin=True))
+        result = teaching.run_lesson(lesson)
+        self.assertEqual(result["before"], teaching.run_lesson(other)["before"])
+        self.assertTrue(teaching.verify_lesson(result, expected_lesson=lesson)["valid"])
+        self.assertFalse(teaching.verify_lesson(result, expected_lesson=other)["valid"])
+
     def test_ineffective_withdrawal_and_reverse(self):
         for first in (False, True):
             one = dict(self.lesson["after"], source116_id=9, tanwin=first)
