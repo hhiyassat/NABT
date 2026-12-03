@@ -83,7 +83,14 @@ def records(blob):
                     }
                     if names & used:
                         setup.append(assignment)
-                        used -= names
+                        used.difference_update(
+                            n.id for t in assignment.targets for n in ast.walk(t)
+                            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+                        )
+                        used.update(
+                            n.id for t in assignment.targets for n in ast.walk(t)
+                            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)
+                        )
                         used.update(
                             n.id for n in ast.walk(assignment.value) if isinstance(n, ast.Name)
                         )

@@ -49,6 +49,12 @@ jobs:
         if: matrix.suite == 'replay'
         run: |
           make io-gateway-build LAKE="${{ runner.temp }}/nabt-tools/lean-4.34.1-linux/bin/lake"
+      - name: Verify outcome learning, withdrawal and frozen transfer with both owners
+        if: matrix.suite == 'replay'
+        env:
+          NABT_REQUIRE_IO_GATEWAY_NATIVE: '1'
+          PYTHONPATH: src:.
+        run: python -m unittest -v tests.test_ntl_outcome_v2
       - name: Relational continuity and alignment
         if: matrix.suite == 'replay'
         run: |

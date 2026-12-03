@@ -97,6 +97,8 @@ def run(lesson):
         if lesson["task"] == "root_recipe"
         else label
     )
+    if lesson["task"].startswith(("call:", "case:", "contract_query:")):
+        value = json.loads(label)
     return dict(
         base,
         status="PROPOSED",

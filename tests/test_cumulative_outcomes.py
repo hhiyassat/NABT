@@ -15,6 +15,49 @@ from tools.lexical_training import (
 
 
 class CumulativeOutcomes(unittest.TestCase):
+    def test_mutation_keeps_constructor_and_index_dependencies(self):
+        from unittest.mock import patch
+        blob = "fixture_v2_target_binding"
+        snippet = """class Demo:
+    def test_updated(self):
+        row = build(seed)
+        index = pick(other)
+        row[index] = quantity
+        self.assertFalse(check(row))
+"""
+        with patch.object(masked, "git", return_value=snippet.encode()):
+            rows = masked.records(blob)
+        text = next(iter(rows))[2]
+        self.assertIn("row = build(seed)", text)
+        self.assertIn("index = pick(other)", text)
+        self.assertIn("row[index] = quantity", text)
+
+    def test_replay_checks_heldout_class_counts(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from shutil import copyfile
+        from tools.lexical_training.cumulative_audit import replay
+        with TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for p in history.DATA.iterdir():
+                if p.is_file():
+                    copyfile(p, work / p.name)
+            f = work / "evaluation.json"
+            evaluation = json.loads(f.read_bytes())
+            part = next(v for row in evaluation["pulls"] for v in row["measured"].values())
+            part["final"]["classes"] += 1
+            f.write_text(json.dumps(evaluation))
+            with self.assertRaisesRegex(ValueError, "Changed score"):
+                replay(work)
+
+    def test_classification_keeps_wire_label_and_decodes_scalar(self):
+        from unittest.mock import patch
+        task = "contract_query:boolean"
+        with patch.object(owner, "observe", return_value="false"):
+            out = owner.run({"schema": owner.SCHEMA, "text": "مقارنة", "task": task})
+        self.assertEqual(out["label"], "false")
+        self.assertIs(out["value"], False)
+
     def test_all_historical_numbers_and_source_partitions(self):
         manifest = json.loads((history.DATA / "manifest.json").read_bytes())
         for name, pin in manifest["inputs"].items():

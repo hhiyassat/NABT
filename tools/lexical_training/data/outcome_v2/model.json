@@ -1,0 +1,36 @@
+{
+  "authority": "NONE",
+  "practice_sha256": "1a279e057e1abff7873bfaa7de5f42dfe5888a50ba2ac9b590f15060ee4d65e4",
+  "schema": "ntl.outcome-weights.v2",
+  "weights": {
+    "select": [
+      -6,
+      -4,
+      1,
+      -3,
+      1,
+      -1,
+      0,
+      3,
+      2,
+      1
+    ],
+    "state": [
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        0,
+        1,
+        -1
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ]
+  }
+}

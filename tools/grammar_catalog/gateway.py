@@ -91,6 +91,7 @@ def snapshot():
                        "evidence/ontological_continuity_v1/training/model.json",
                        "evidence/ontological_continuity_v1/training/train.json",
                        "evidence/cognitive_orchestration_v1/dispatch.json",
+        "tools/lexical_training/data/classical_books_domains_v1.json",
         "tools/lexical_training/data/ifadah_programs_v1.json",
         *MASHRU_MODELS,
         "tools/lexical_training/data/ntl_apprentice_model_v1.json",
@@ -115,7 +116,8 @@ def snapshot():
             # Availability itself is bound, so restoration invalidates replay.
             value["files"][relative] = "UNAVAILABLE"
     # Bind optional style and usage source bytes, including their absence.
-    optional_sources = (STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
+    optional_sources = ("evidence/cognitive_curriculum_v1/learning_framework.json",
+                        STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
         "evidence/linguistic_truth_v1/sources/"+name for name in (
             "shakhsiyya3_linguistic_truth_selected.txt", "shakhsiyya3_command_supplement.txt",
             "shakhsiyya1_cognition.txt", "thinking_cognition.txt"))
@@ -123,6 +125,15 @@ def snapshot():
         path = ROOT / relative
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
             raise ValueError("I/O optional source escapes repository")
+        value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
+    # The unified source-seal route consumes these exact source files and its
+    # current manifest. Bind them into the same replay snapshot as every other
+    # NTP input; the absent manifest is represented explicitly during bootstrap.
+    from tools.lexical_training.source_seal import SNAPSHOT_INPUTS as seal_inputs
+    for relative in seal_inputs:
+        path = ROOT / relative
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("I/O source-seal input escapes repository")
         value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
     value["schema"] = "nabt.io.snapshot.v1"
     return value
