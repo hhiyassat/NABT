@@ -19,13 +19,15 @@ def prompt(skill, packet):
     if gold is None:
         return {"action": "CHECK_READER_OR_OWNER", "reason": packet.get("owner_trace", {}).get("status",
                 packet["parse_status"])}
+    if packet["prediction"] is None:
+        return {"action": "RESTORE_LEARNER_MODEL"}
     if gold["decision"] == "MISSING":
         return {"action": "REQUEST_MATCHING_SOURCE", "question_ar": SKILLS[skill]["missing_ar"],
                 "days": packet["owner_trace"]["missing_days"]}
     if gold["decision"] in ("CONFLICT", "MULTIPLE_REPORTS"):
         return {"action": "RESOLVE_EVIDENCE", "question_ar": "ما الشاهد المستقل الذي يرجّح إحدى القيم في هذا الموضع؟",
                 "witness_ids": gold["witness_ids"]}
-    if packet["grade"] is None or not all(packet["grade"].values()):
+    if not all(packet["grade"].values()):
         return {"action": "REVIEW_LEARNER", "grades": packet["grade"]}
     return {"action": "TEST_TRANSFER_ON_NEW_SOURCE"}
 

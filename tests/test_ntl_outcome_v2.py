@@ -1,11 +1,15 @@
 import copy
 import json
 import os
+from pathlib import Path
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from tools.grammar_catalog import ntp
 from tools.lexical_training import ntl_outcome_v2 as lessons, outcome_evidence, outcome_model, teaching
+from tools.lexical_training import train_outcome_v2 as training
 from tools.lexical_training.outcome_catalog import compile_inventory, DATA, ROOT, SKILLS
 from tools.lexical_training.train_outcome_v2 import run_cycle
 
@@ -76,10 +80,64 @@ class OutcomeTest(unittest.TestCase):
     @requires_comparison
     def test_missing_model_keeps_owner_and_no_grade(self):
         with patch.object(outcome_model, "load", side_effect=FileNotFoundError):
-            p = lessons.run(example("compare"))["packet"]
+            result = lessons.run(example("compare"))
+            p = result["packet"]
             self.assertEqual(p["reference"]["value"], -4)
             self.assertIsNone(p["grade"])
             self.assertIsNone(p["prediction"])
+            self.assertEqual(result["next_step"], {"action": "RESTORE_LEARNER_MODEL"})
+
+    def test_unloadable_model_keeps_reference_in_teaching(self):
+        req = {**example("teach"), "outcome_id": "mind.mantuq", "skill": "attribute"}
+        req["problem"]["days"] = [11]
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "model.json").write_text("[]")
+            with patch.object(outcome_model, "DATA", Path(directory)):
+                result = lessons.run(req)
+        self.assertEqual(result["demonstration"]["value"], 17)
+        self.assertTrue(result["exercises"])
+        for item in [result, *result["exercises"]]:
+            self.assertEqual(item["next_step"], {"action": "RESTORE_LEARNER_MODEL"})
+
+    def test_annotated_spans_identify_utf8_witnesses_at_end_of_text(self):
+        header, first, last = "عنوان", "أوّل", "أخير"
+        body = "\n".join((header, first, last))
+        source = body.encode("utf-8")
+        # Locate the two literal witnesses directly in the bytes, in reverse row order.
+        rows = []
+        for word in (last, first):
+            raw = word.encode("utf-8")
+            start = source.index(raw)
+            rows.append({"id": word, "witness": {"utf8_span": [start, start + len(raw)]}})
+        for suffix in ("", "\n"):
+            with self.subTest(suffix=suffix):
+                for line, word in ((1, first), (2, last)):
+                    case = {"expected": {"decision": "OBSERVED", "value": 1, "lines": [line]}}
+                    answer = training.annotated_answer(case, {"text": body + suffix}, rows)
+                    self.assertEqual(answer["witness_ids"], [word])
+
+    def test_failed_retention_blocks_cli_and_single_target_owner(self):
+        # Strong transfer predictions cannot certify retention or an unattempted stage.
+        trained = outcome_model.load()
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(training, "practice_score", return_value=0), \
+                patch.object(outcome_model, "fit", return_value=(trained, [1])), \
+                patch.object(sys, "argv", ["train_outcome_v2", "--output-dir", directory]):
+            self.assertEqual(training.main(), 1)
+            report = json.loads((Path(directory) / "evaluation.json").read_bytes())
+            single = lessons.run({**example("cycle"), "outcome_id": "mind.mantuq"})
+        skills = report["assessment"]["skills"]
+        self.assertEqual(report["stages"][-1]["action"], "RETENTION_FAILED")
+        self.assertEqual(skills["attribute"]["trained"], skills["attribute"]["total"])
+        self.assertEqual(skills["attribute"]["state"], "RETENTION_FAILED")
+        for skill in ("observe", "change"):
+            self.assertEqual(skills[skill]["state"], "NOT_REACHED")
+            self.assertEqual(skills[skill]["blocked_by"], "attribute")
+        self.assertEqual(single["status"], "REVIEW")
+
+    def test_empty_cycle_cannot_certify_acquisition(self):
+        with self.assertRaises(ValueError):
+            run_cycle([])
 
     def test_reject_changed_scope_or_forged_grade(self):
         r = example("withdraw")

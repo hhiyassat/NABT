@@ -115,7 +115,8 @@ def serialize(x):
 
 def load():
     model = json.loads((DATA / "model.json").read_bytes())
-    if model.get("schema") != "ntl.outcome-weights.v2" or model.get("authority") != "NONE":
+    if (not isinstance(model, dict) or model.get("schema") != "ntl.outcome-weights.v2"
+            or model.get("authority") != "NONE"):
         raise ValueError("Unexpected model contract")
     if model["practice_sha256"] != digest_bytes((DATA / "practice.json").read_bytes()):
         raise ValueError("Model trained on a different practice snapshot")
