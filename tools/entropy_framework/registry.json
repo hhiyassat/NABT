@@ -3351,6 +3351,7 @@
           "tools/grammar_catalog/graded_questions.py",
           "tools/grammar_catalog/question_frames.py",
           "tools/lexical_training/teaching.py",
+          "tools/lexical_training/ntl_outcome_v2.py",
           "tools/lexical_training/reasoning_curriculum.py",
           "tools/grammar_catalog/relational.py",
           "tools/lexical_training/ntl_curriculum.py",
@@ -3376,6 +3377,7 @@
         ],
         "test_paths": [
           "tests/test_epistemic_measurement.py",
+          "tests/test_ntl_outcome_v2.py",
           "tests/test_interpretation_chains.py",
           "tests/test_question_cognition.py",
           "tests/test_witness_recall.py",
@@ -3393,6 +3395,7 @@
           "tests/test_sim_aql_lesson.py"
         ],
         "doc_paths": [
+          "docs/NTL_OUTCOME_ACQUISITION_V2_AR.md",
           "docs/EPISTEMIC_MEASUREMENT_AR.md",
           "docs/INTERPRETATION_CHAINS_AR.md",
           "docs/QUESTION_COGNITION_AR.md",

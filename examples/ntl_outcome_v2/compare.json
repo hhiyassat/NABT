@@ -1,0 +1,24 @@
+{
+  "schema": "nabt.io.request.v1",
+  "route": "ntp",
+  "payload": {
+    "operation": "cognitive.lesson",
+    "input": {
+      "lesson": {
+        "schema": "ntl.outcome-acquisition.v2",
+        "action": "apply",
+        "outcome_id": "jordan.science.g8.water_human_impact",
+        "skill": "change",
+        "problem": {
+          "axis": "العدد",
+          "unit": "فرد",
+          "days": [
+            8,
+            11
+          ],
+          "text": "سلسلة «أسماك الوادي» من نوع «مجموعة» في «المجرى».\nأخبر «هند» «نادر» عن اليوم ١١: العدد = ١٧ [فرد].\nرصد «عائشة» اليوم ٨: العدد = ١٤ [فرد].\nتلقى «نادر» من «هند» عن اليوم ١١: العدد = ١٧ [فرد].\nرصد «عائشة» اليوم ١١: العدد = ١٠ [فرد].\nرصد «سمير» اليوم ١١: العدد = ٢٢ [جزء]."
+        }
+      }
+    }
+  }
+}
