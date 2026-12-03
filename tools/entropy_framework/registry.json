@@ -2947,6 +2947,9 @@
           "Nabt.ConceptContinuity"
         ],
         "runtime_paths": [
+          "tools/lexical_training/ntl_classical_books.py",
+          "tools/lexical_training/data/classical_books_domains_v1.json",
+          "tools/evaluate_ntl_classical_books.py",
           "tools/lexical_testimony.py",
           "tools/grammar_catalog/dictionary_reading.py",
           "tools/grammar_catalog/definition_network.py",
@@ -3032,6 +3035,7 @@
           "tests/test_cognitive_graph.py",
           "tests/test_passive_transfer.py",
           "tests/test_classical_role_attention.py",
+          "tests/test_ntl_classical_books.py",
           "tests/test_valency.py",
           "tests/test_licensed_speech.py",
           "tests/test_partial_speech.py",
@@ -3069,6 +3073,7 @@
           "docs/COGNITIVE_GRAPH_V1_AR.md",
           "docs/PASSIVE_RELATION_TRANSFER_V1_AR.md",
           "docs/CLASSICAL_ROLE_ATTENTION_AR.md",
+          "docs/NTL_CLASSICAL_BOOKS_AR.md",
           "docs/RELATIONAL_RAG_V1_AR.md"
         ],
         "scope": "Compiled lexical senses and exact retained source passages support conditional matching, proper inclusion and explicitly licensed entailment.",
