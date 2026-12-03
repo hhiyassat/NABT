@@ -1,0 +1,789 @@
+{
+  "schema": "nabt.source-seal.v1",
+  "authority": "SOURCE_IDENTITY_AND_PROJECT_USE_APPROVAL_ONLY",
+  "approval_record": {
+    "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+    "basis": "Explicit project-owner authorization in the active work session",
+    "scope": "Project inclusion and recorded source identity only",
+    "not_equivalent_to": [
+      "independent edition authentication",
+      "proof of whole-book completeness",
+      "semantic or legal review",
+      "official curriculum adoption beyond cited metadata"
+    ]
+  },
+  "source_count": 32,
+  "local_byte_source_count": 15,
+  "metadata_only_source_count": 17,
+  "sources": [
+    {
+      "source_id": "alfiyya",
+      "work": "ألفية ابن مالك",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/alfiyya.txt",
+      "bytes": 97798,
+      "sha256": "13b351a0a02d9060fdedbb5db568544718eb4e89bef323f5572b8a26c0921ca0",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "ibn_aqil",
+      "work": "شرح ابن عقيل على ألفية ابن مالك",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/ibn_aqil.txt",
+      "bytes": 998579,
+      "sha256": "661e43ea265eca8c72b9e4ab7a46cd9182b34e834105b595241bc7787b471f09",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "mughni",
+      "work": "مغني اللبيب عن كتب الأعاريب",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/mughni.txt",
+      "bytes": 1486890,
+      "sha256": "f37ac2bb4b273f59169053dd0ac2abf50a52846a7e87ddf689ee5c0b87f77e7d",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "mukhtar_sihah",
+      "work": "مختار الصحاح",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/mukhtar_sihah.txt",
+      "bytes": 1540847,
+      "sha256": "e93f4054f3cddb826a7b3fafd01eac8c4b39b25ed2d92ece7ea093b755776691",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "qatr",
+      "work": "متن قطر الندى وبل الصدى",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/qatr.txt",
+      "bytes": 40168,
+      "sha256": "2d9241beca1b138187ace8f6782d5eed68f3864f402ec1d5fc90fdeb306ceb9d",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "sabban",
+      "work": "حاشية الصبان على شرح الأشموني لألفية ابن مالك",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/sabban.txt",
+      "bytes": 5332827,
+      "sha256": "8b9e86da786cf65e7b32498b2524ee48a8dcf9f61b59e1bbc32b99ce7db5b396",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "shakhsiyya1_cognition",
+      "work": "shakhsiyya1",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/linguistic_truth_v1/sources/shakhsiyya1_cognition.txt",
+      "bytes": 6325,
+      "sha256": "f037620bf52da373758e98757a373452201baf811f36b379d81b97f5fe238a60",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/linguistic_truth_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "shakhsiyya1_selected",
+      "work": "shakhsiyyaFirst",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/mantuq_mafhum/sources/shakhsiyya1.txt",
+      "bytes": 3203,
+      "sha256": "cf85f5fc23c2ac61023bfc2ab1129cbb1f2601a9e0659071d2995fba18cf01bf",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/mantuq_inference_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "shakhsiyya3_command_supplement",
+      "work": "shakhsiyya3",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/linguistic_truth_v1/sources/shakhsiyya3_command_supplement.txt",
+      "bytes": 9775,
+      "sha256": "e03e2aa2e455bd3a18c0ce478e0ea096d94ad9161f9dd25e82ff044f819919bd",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/linguistic_truth_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "shakhsiyya3_linguistic_truth_selected",
+      "work": "shakhsiyya3",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/linguistic_truth_v1/sources/shakhsiyya3_linguistic_truth_selected.txt",
+      "bytes": 131077,
+      "sha256": "78ed6b6b25c3b6ec2a2b397a29338d8c4598de852ebe1ef1f06005bab990383b",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/linguistic_truth_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "shakhsiyya3_selected",
+      "work": "shakhsiyyaThird",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/mantuq_mafhum/sources/shakhsiyya3.txt",
+      "bytes": 21584,
+      "sha256": "42e8a6a98a73d513bfdb0f984a63846499d380216a1870eb95ce6225e2ca1703",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/mantuq_inference_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "shakhsiyya_j3",
+      "work": "shakhsiyya_j3",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/morphology_j3.txt",
+      "bytes": 872,
+      "sha256": "793c1534373c602240a1a0dc40ce8292994e9acba22d0e4aa5f333399d1995d5",
+      "content_scope": "selected_excerpt_deposit",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "sibawayhi",
+      "work": "كتاب سيبويه",
+      "record_kind": "LOCAL_BYTES",
+      "path": "src/nabt/data/source_evidence/sibawayhi.txt",
+      "bytes": 2639395,
+      "sha256": "a160f940bb194e6fe7e6655d2c7f28e41f1fc648c4c5e340cc4e42306d5cb625",
+      "content_scope": "available_digital_file",
+      "locator": "tools/grammar_catalog/catalog.py:INPUT_SHA256",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "tafkir_selected",
+      "work": "thinking",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/mantuq_mafhum/sources/tafkir.txt",
+      "bytes": 5785,
+      "sha256": "d49538e30fc349d0c0ebf0353d1f3c938f65a1c518256982375b6c2790544cbb",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/mantuq_inference_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "thinking_cognition",
+      "work": "thinking",
+      "record_kind": "LOCAL_BYTES",
+      "path": "evidence/linguistic_truth_v1/sources/thinking_cognition.txt",
+      "bytes": 17928,
+      "sha256": "4c49940d956844cf9465d1c82ea5c7d866ff635ba6eaee0e70d9784460c7d0e4",
+      "content_scope": "RETAINED_EXCERPT_OR_SELECTED_SOURCE_BYTES",
+      "locator": "evidence/linguistic_truth_v1/source_inventory.json",
+      "edition_authenticated": false,
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_INTEGRITY_HASH"
+    },
+    {
+      "source_id": "ib.source.assessment.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "Assessment principles and practices: Quality assessment in a digital age",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Published May 2026",
+      "url": "https://ibo.org/globalassets/new-structure/about-the-ib/pdfs/assessment-principles-and-practices---quality-assessment-in-a-digital-age-e.pdf",
+      "metadata_sha256": "96da2c26a6ac57d5e813c281dadc34df92c62c60ccec94f23a92501893e4ebf0",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Assessment in the PYP; dimensions and learner participation",
+        "printed_pages": [
+          143,
+          144
+        ],
+        "pdf_pages_1_based": [
+          150,
+          151
+        ],
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.cp.core.brief.2027",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "Career-related Programme Core Brief",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Copyright 2024; first assessment 2027",
+      "url": "https://www.ibo.org/globalassets/new-structure/university-admission/pdfs/cp_core-brief_en.pdf",
+      "metadata_sha256": "470d8512b4e10add268b1785aff88b11aa64d5fe745c4cdbaffb89a5929f32a0",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "PPS, LCS, CE and reflective-project learning and assessment",
+        "printed_pages": [
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "pdf_pages_1_based": [
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.cp.passing.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "CP passing criteria",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026; legacy component names",
+      "url": "https://www.ibo.org/about-the-ib/what-it-means-to-be-an-ib-student/recognizing-student-achievement/about-assessment/cp-passing-criteria/",
+      "metadata_sha256": "688b1a080be2dd3aa1a2dc2687815f6666be2d13cb0eda9dd3f8a2e039035dd4",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "CP core and teacher-marked, IB-moderated reflective project",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.cp.regulations.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "Career-related Programme Assessment procedures 2026: General regulations",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Applies to May and November 2026 assessments",
+      "url": "https://www.ibo.org/globalassets/new-structure/become-an-ib-school/pdfs/cp-2026-general-regulations.pdf",
+      "metadata_sha256": "6eef7cfa7b1cb123e4563b43146af58ae78e660472091b6e7a8169b464cdff6b",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Introduction; articles 8.2, 8.5 and 8.6",
+        "printed_pages": [
+          1,
+          8
+        ],
+        "pdf_pages_1_based": [
+          1,
+          8
+        ],
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.cp.updates.2027",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "CP Core components updates",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026; first teaching August 2025; first assessment May 2027",
+      "url": "https://www.ibo.org/university-admission/latest-curriculum-updates/cp-core-components-updates/",
+      "metadata_sha256": "064e3bf0e3460a3010d1a2c4b7ab563ef258d54b33b524be54341e8e50396fbe",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Transition dates; component changes; changes to assessment",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.myp.assessment.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "MYP assessment and exams",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026",
+      "url": "https://www.ibo.org/programmes/middle-years-programme/assessment-and-exams/",
+      "metadata_sha256": "24c193183b03b22effc2c1b7c2921d2771bf07ce783d1e03eabbf9685e131a16",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "School-based assessment; external assessment",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.myp.framework.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "How the MYP works",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026",
+      "url": "https://www.ibo.org/programmes/middle-years-programme/what-is-the-myp/how-the-myp-works/",
+      "metadata_sha256": "1c17f1457fdecbc18c9799144e291d27f9b78c78f91d0e079bb9d227684549c8",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Curriculum framework; interdisciplinary learning",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.myp.sciences.brief.2015",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "MYP sciences subject brief",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "From 2014; copyright 2015; linked by current public sciences page",
+      "url": "https://www.ibo.org/globalassets/new-structure/brochures-and-infographics/pdfs/myp-brief-sciences-en.pdf",
+      "metadata_sha256": "8bcc3be85a1ed96d475f444923c8579ec4eb0024842c265bbd455e2869c50e5c",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Course aims and public assessment overview",
+        "printed_pages": [
+          1,
+          2
+        ],
+        "pdf_pages_1_based": [
+          1,
+          2
+        ],
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.myp.sciences.page.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "Science in the MYP",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026",
+      "url": "https://www.ibo.org/programmes/middle-years-programme/curriculum/science/",
+      "metadata_sha256": "3e7615ed81ece9b577218ce5d802f83a620dbdf4c27cbf12f2ee8a197f7b9855",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Scientific inquiry; link to sciences subject brief",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.pyp.framework.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "PYP curriculum framework",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026",
+      "url": "https://www.ibo.org/programmes/primary-years-programme/curriculum/",
+      "metadata_sha256": "00789c81814d629f855efefb6d4b2e09511339d9e19d51ac62334fc77336412d",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Curriculum framework; Agency, self-efficacy and action",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.pyp.teaching.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "PYP learning and teaching",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026",
+      "url": "https://www.ibo.org/programmes/primary-years-programme/curriculum/learning-and-teaching/",
+      "metadata_sha256": "e7606edfeb4580e1a44971b78eba08bc38e4bb1eaec33eaff4aa08832a5f2a6b",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Concept driven inquiry; Approaches to learning skills",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.tok.guide.2022",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "Theory of knowledge guide",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Published February 2020; first assessment 2022",
+      "url": "https://www.ibo.org/globalassets/new-structure/university-admission/pdfs/subject-guides/theory-of-knowledge-tok-guide.pdf",
+      "metadata_sha256": "4f4429c7a3ce09ef07ef4ff673ae2f1aafcaa2c7529c25533a7ba469890fcc30",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Concepts; knowledge framework; areas of knowledge; assessment",
+        "printed_pages": [
+          6,
+          12,
+          13,
+          27,
+          38,
+          39
+        ],
+        "pdf_pages_1_based": [
+          12,
+          18,
+          19,
+          33,
+          44,
+          45
+        ],
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "ib.source.tok.overview.2026",
+      "work": "ib.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "What is TOK?",
+      "publisher": "International Baccalaureate Organization",
+      "edition": "Updated 19 February 2026",
+      "url": "https://www.ibo.org/programmes/diploma-programme/curriculum/dp-core/theory-of-knowledge/what-is-tok/",
+      "metadata_sha256": "ab4dfc09adb038a004359677406bfb2835d6e54c4fd0a10c6907d793c1e8995e",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "DP core applicability; assessment of TOK",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "jordan.source.assessment.2024",
+      "work": "jordan.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "الإطار الوطني لتقييم الطلبة في الأردن 2024",
+      "publisher": "وزارة التربية والتعليم",
+      "edition": "2024",
+      "url": "https://moe.gov.jo/sites/default/files/ltr_lwtny_ltqyym_ltlb_fy_lrdn_2024.pdf",
+      "metadata_sha256": "f3142c78f4f5df6e78e8937b12d8ccc51329984e212f36429ed41b0833637cd9",
+      "content_status": "NOT_RETRIEVED_HTTP_503",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Part I: review; Part II: proposed national assessment framework",
+        "printed_pages": [
+          8,
+          15,
+          49,
+          60
+        ],
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "jordan.source.general.2024",
+      "work": "jordan.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "الإطار العام للمناهج في المملكة الأردنية الهاشمية",
+      "publisher": "المركز الوطني لتطوير المناهج",
+      "edition": "2024, first edition",
+      "url": "https://www.nccd.gov.jo/EBV4.0/Root_Storage/AR/FW/%D8%A7%D9%84%D8%A5%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D8%B9%D8%A7%D9%85_%D9%84%D9%84%D9%85%D9%86%D8%A7%D9%87%D8%AC__%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A%D8%A9.pdf",
+      "metadata_sha256": "4cf4d364c15a824e6ccf6a88badb601dc06456b5076ddd818ca2467748137857",
+      "content_status": "NOT_RETRIEVED_HTTP_503",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Imprint; glossary; section 1.5; classroom assessment",
+        "printed_pages": [
+          3,
+          4,
+          23,
+          24,
+          57,
+          58,
+          59
+        ],
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "jordan.source.progression_rules.2026_2027.listing",
+      "work": "jordan.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "أسس النجاح والإكمال والرسوب للعام 2026/2027 — official listing",
+      "publisher": "وزارة التربية والتعليم وتنمية الموارد البشرية",
+      "edition": "2026/2027 listing; attachment not read",
+      "url": "https://moehrd.gov.jo/node/48",
+      "metadata_sha256": "b6896471a96562e3d7a09554dd868b95ae56714d7a67785e832204992e18f4f6",
+      "content_status": "BINARY_NOT_RETRIEVED",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Official departmental listing of 2026/2027 rules",
+        "printed_pages": null,
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_SEARCH_LISTING_ONLY"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    },
+    {
+      "source_id": "jordan.source.science.2024",
+      "work": "jordan.public-frameworks",
+      "record_kind": "REFERENCE_METADATA_ONLY",
+      "title": "الإطار الخاص لمبحث العلوم ومعاييرها ونتاجات تعلمها ومؤشرات أدائها",
+      "publisher": "المركز الوطني لتطوير المناهج",
+      "edition": "2024 revision of the 2019 subject framework",
+      "url": "https://www.nccd.gov.jo/EBV4.0/Root_Storage/EN/%D8%A7%D9%84%D8%A5%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D8%B9%D8%A7%D9%85_%D9%88%D8%A7%D9%84%D8%AE%D8%A7%D8%B5_%D9%84%D9%84%D8%B9%D9%84%D9%88%D9%85.pdf",
+      "metadata_sha256": "9c81399417f5d473e61810cc23477c1a30c846d055a549a9db1081ffab38ef36",
+      "content_status": "NOT_RETRIEVED_HTTP_503",
+      "binary_sha256": null,
+      "locator": {
+        "section": "Adoption; domain structure; grade 8 table; science assessment",
+        "printed_pages": [
+          2,
+          7,
+          47,
+          48,
+          49,
+          130,
+          235,
+          236,
+          248,
+          249
+        ],
+        "pdf_pages_1_based": null,
+        "verification": "OFFICIAL_WEB_TEXT_CHECKED"
+      },
+      "project_owner_approval": {
+        "status": "APPROVED_FOR_PROJECT_USE_WITHIN_RECORDED_SCOPE",
+        "basis": "Explicit project-owner authorization in the active work session",
+        "scope": "Project inclusion and recorded source identity only"
+      },
+      "semantic_review": "NOT_GRANTED_BY_METADATA_HASH"
+    }
+  ],
+  "control_inventories": [
+    {
+      "path": "evidence/arabic_completion_v6/books/book_source_index_v1.json",
+      "bytes": 6198137,
+      "sha256": "e7a12c55f5ebaa38297ec63f2236d32e0b20b480c982e23eb59b783e01456054"
+    },
+    {
+      "path": "evidence/linguistic_truth_v1/source_inventory.json",
+      "bytes": 51526,
+      "sha256": "2186d8f4c52d148f13592feef50f617675a8576ff1dfc33f0c9fc6a4bdb56e05"
+    },
+    {
+      "path": "evidence/mantuq_inference_v1/source_inventory.json",
+      "bytes": 25074,
+      "sha256": "f439cbf69138f8bf1a93f6947641dee2c290f803aad66d8110b37877b55ac08f"
+    },
+    {
+      "path": "src/nabt/data/source_evidence/source_manifest.json",
+      "bytes": 60101,
+      "sha256": "4eb5f589f8a016adcf070cf1995905c78b65c18c1963c0d158f04a5beb349998"
+    },
+    {
+      "path": "tools/lexical_training/data/ntl_jordan_framework_v1.json",
+      "bytes": 19958,
+      "sha256": "fcb706c55a77fa4e398d119e75587b302bbe2bcf07953c51b151d222a2b5ea0a"
+    },
+    {
+      "path": "tools/lexical_training/data/ntl_ib_framework_v1.json",
+      "bytes": 45202,
+      "sha256": "ac15eb43a7baf46f27babaa7ee32e79a1c9bee4d0f632255936ab126bfebd6e5"
+    }
+  ],
+  "limits": [
+    "A SHA-256 value establishes byte identity only.",
+    "Framework binary_sha256 remains null where the binary was not retrieved.",
+    "A local excerpt or deposited text is not represented as a whole book."
+  ],
+  "manifest_sha256": "559c804d6d3e760063490c4c5184c26d313650810c7adb0dba81d2926de0afd7"
+}

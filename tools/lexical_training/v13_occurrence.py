@@ -1,6 +1,7 @@
 """Read the original V13 modular weights as a bounded NTL observation."""
 from hashlib import sha256
 import json
+from copy import deepcopy
 import math
 from pathlib import Path
 
@@ -73,7 +74,7 @@ def run(lesson):
         raise ValueError("Expected one V13 occurrence and an optional single-field contrast")
     items = [lesson["before"]] + ([lesson["after"]] if "after" in lesson else [])
     cells = [_validate(item) for item in items]
-    result = {"schema": RESULT, "alphabet_id": ALPHABET_ID, "authority": "NONE",
+    result = {"schema": RESULT, "request": deepcopy(lesson), "alphabet_id": ALPHABET_ID, "authority": "NONE",
               "scope": "SYNTHETIC_V13_OCCURRENCE", "execution_measured": False}
     if any(carrier == "ا" or vowel == 3 for carrier, vowel in cells):
         return dict(result, status="DEFER_OUTSIDE_PROBE")

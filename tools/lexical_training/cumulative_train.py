@@ -12,9 +12,9 @@ from . import cumulative_features as feat
 from . import corpus_verbs
 
 
-def metadata():
+def metadata(examples=None):
     protocol = json.loads((DATA / "protocol.json").read_bytes())
-    pack = json.loads(gzip.decompress((DATA / "examples.json.gz").read_bytes()))
+    pack = json.loads(gzip.decompress((examples or DATA / "examples.json.gz").read_bytes()))
     return protocol, pack
 
 
@@ -40,7 +40,7 @@ def projected(task, text, label):
     return label
 
 
-def experiment(protocol, pack, dest, *, resume=None, save_stage=None, stage_dir=None):
+def experiment(protocol, pack, dest, *, resume=None, save_stage=None, stage_dir=None, examples=None):
     rows = pack["rows"]
     if {r["text"] for r in rows if r["split"] == "train"} & {
         r["text"] for r in rows if r["split"] == "test"
@@ -86,6 +86,8 @@ def experiment(protocol, pack, dest, *, resume=None, save_stage=None, stage_dir=
         k: digest((DATA / k).read_bytes())
         for k in ("pulls.json", "history.json.gz", "examples.json.gz", "protocol.json")
     }
+    if examples is not None:
+        signature["examples.json.gz"] = digest(examples.read_bytes())
     if resume:
         info = json.loads(gzip.decompress((resume / "state.json.gz").read_bytes()))
         raw = (resume / "weights.npz").read_bytes()
@@ -272,10 +274,7 @@ def experiment(protocol, pack, dest, *, resume=None, save_stage=None, stage_dir=
         "v13_parent": feat.v13.PARENT_SHA,
         "v13_readout": feat.v13.MODEL_SHA,
         "ntp_parent": feat.recursive.MODEL_SHA256,
-        "inputs": {
-            p: digest((DATA / p).read_bytes())
-            for p in ("pulls.json", "history.json.gz", "examples.json.gz", "protocol.json")
-        },
+        "inputs": signature,
         "weights_sha256": digest((dest / "weights.json.gz").read_bytes()),
         "final_stage": 143,
     }
@@ -331,6 +330,7 @@ def comparison(rows, trained_classes):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--examples", type=Path, help="Explicit regenerated episode pack; its hash is sealed in outputs")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--save-stage", type=int, choices=range(1, 143), metavar="1..142")
@@ -339,9 +339,10 @@ if __name__ == "__main__":
     if (args.save_stage is None) != (args.stage_dir is None):
         parser.error("--save-stage and --stage-dir must be supplied together")
     experiment(
-        *metadata(),
+        *metadata(args.examples),
         args.output,
         resume=args.resume,
         save_stage=args.save_stage,
         stage_dir=args.stage_dir,
+        examples=args.examples,
     )

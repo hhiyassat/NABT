@@ -12,6 +12,7 @@ ROUTES = {
     "text.read": (("recursive-source", "epistemic-measurement", "signed-inference", "arabic-governors", "rule-routing", "rule-learning", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("question", "answer", "question_cycle", "question_chain", "witness_recall", "licensed_speech")),
     "cognitive.orchestrate": (("rule-routing", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("source_id", "lexical_text", "context", "mode", "usage_context")),
     "cognitive.lesson": (("lexical-denotation", "identity", "transition-law", "morphology", "numeric-program", "rule-learning") + RELATIONAL_FAMILIES, ("lesson",), ()),
+    "sources.seal": (("lexical-denotation", "rule-learning"), ("operation",), ()),
     "concept.matrix": (("lexical-denotation", "rule-learning"), ("version",), ()),
     "concept.view": (("lexical-denotation", "mantuq-mafhum"), ("kind", "value", "view", "domain"), ()),
     "neural.propose": (("lexical-denotation", "identity", "morphology"), ("text",), ()),
@@ -81,6 +82,8 @@ def validate(route, payload):
         validate_concept(payload)
     if route == "concept.matrix" and (type(payload["version"]) is not int or payload["version"] != 1):
         raise ValueError("Unknown RAG view version")
+    if route == "sources.seal" and payload["operation"] not in ("build", "verify"):
+        raise ValueError("Unknown installed source-seal operation")
     if route == "neural.propose":
         from tools.lexical_training.shared_encoder import validate_source_request
         validate_source_request(payload)
@@ -160,6 +163,9 @@ def _execute_owner(route, payload, *, inside_worker=False):
     if route == "cognitive.lesson":
         from tools.lexical_training.teaching import run_lesson
         return run_lesson(p["lesson"])
+    if route == "sources.seal":
+        from tools.lexical_training import source_seal
+        return source_seal.build_manifest() if p["operation"] == "build" else source_seal.verify_manifest()
     if route == "concept.matrix":
         from tools.lexical_training.rag_views import inventory
         return inventory()

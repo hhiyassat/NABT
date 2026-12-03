@@ -99,7 +99,7 @@ def replay(directory, *, ablate=False):
             counts[r["gold"]] += 1
             correct[r["gold"]] += r["gold"] == r[field]
         return (
-            len(items),
+            len(counts), len(items),
             sum(correct.values()),
             round(sum(correct[k] / v for k, v in counts.items()) / len(counts), 6),
         )
@@ -120,9 +120,9 @@ def replay(directory, *, ablate=False):
                 ("first", "first"),
             ):
                 summary = m[ref]
-                if scores(items, field) != (summary["n"], summary["correct"], summary["balanced"]):
+                if scores(items, field) != (summary["classes"], summary["n"], summary["correct"], summary["balanced"]):
                     raise ValueError("Changed score " + t)
-            passed = m["final"]["classes"] >= 2 and all(
+            passed = len(labels[t]) >= 2 and len({row["gold"] for row in items}) >= 2 and all(
                 m["final"][k] > max(m[c][k] for c in ("majority", "initial"))
                 for k in ("correct", "balanced")
             )
