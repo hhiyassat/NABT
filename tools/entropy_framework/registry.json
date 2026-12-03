@@ -2274,10 +2274,15 @@
           "tools/lexical_training/curriculum.py",
           "tools/lexical_training/explanation.py",
           "tools/lexical_training/learning_framework.py",
+          "tools/lexical_training/source_seal.py",
           "evidence/cognitive_curriculum_v1/learning_framework.json",
           "tools/arabic_training/unit_composition.py",
           "tools/grammar_catalog/unit_catalog.py",
-          "tools/grammar_catalog/unit_cli.py"
+          "tools/grammar_catalog/unit_cli.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/genus_chains.py"
         ],
         "native_targets": [],
         "entrypoint_ids": [
@@ -2306,6 +2311,7 @@
           "docs/LEXICAL_ACQUISITION_CURRICULUM_AR.md",
           "docs/LEXICAL_EXPLANATION_AR.md",
           "docs/UNIFIED_LEARNING_FRAMEWORK_AR.md",
+          "docs/SOURCE_SEAL_V1_AR.md",
           "docs/UNIT_COMPOSITION_AGENT_AR.md",
           "docs/UNIT_COMPOSITION_AGENT_SPEC_AR.md"
         ],
@@ -2961,6 +2967,7 @@
           "tools/lexical_training/curriculum.py",
           "tools/lexical_training/explanation.py",
           "tools/lexical_training/learning_framework.py",
+          "tools/lexical_training/source_seal.py",
           "evidence/cognitive_curriculum_v1/learning_framework.json",
           "tools/grammar_catalog/lexical_ontolex.py",
           "tools/grammar_catalog/gateway_routes.py",
@@ -2990,7 +2997,10 @@
           "integrations/usul_ledger/WeightedReading.lean",
           "tools/grammar_catalog/morphology_matrix.py",
           "integrations/usul_ledger/Lineage.lean",
-          "formal/RootSenseProfile.lean"
+          "formal/RootSenseProfile.lean",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py"
         ],
         "native_targets": [
           "lexicalDenotation"
@@ -3215,7 +3225,11 @@
           "tools/lexical_training/explanation.py",
           "tools/lexical_training/learning_framework.py",
           "evidence/cognitive_curriculum_v1/learning_framework.json",
-          "tools/grammar_catalog/usage_witness.py"
+          "tools/grammar_catalog/usage_witness.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/genus_chains.py"
         ],
         "native_targets": [
           "linguisticTruth"
@@ -3335,7 +3349,13 @@
           "tools/grammar_catalog/relational.py",
           "tools/lexical_training/ntl_curriculum.py",
           "tools/lexical_training/ntl_course.py",
-          "tools/lexical_training/ntl_core.py"
+          "tools/lexical_training/ntl_core.py",
+          "tools/lexical_training/knowledge_lesson.py",
+          "tools/lexical_training/knowledge_assessment.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/sim_aql_lesson.py",
+          "tools/lexical_training/sim_aql/engine.py",
+          "tools/lexical_training/sim_aql/guardian.py"
         ],
         "native_targets": [
           "epistemicMeasurement"
@@ -3360,7 +3380,11 @@
           "tests/test_relational_rag.py",
           "tests/test_ntl_curriculum.py",
           "tests/test_ntl_course.py",
-          "tests/test_ntl_core.py"
+          "tests/test_ntl_core.py",
+          "tests/test_knowledge_assessment.py",
+          "tests/test_sim_aql_engine.py",
+          "tests/test_sim_aql_guardian.py",
+          "tests/test_sim_aql_lesson.py"
         ],
         "doc_paths": [
           "docs/EPISTEMIC_MEASUREMENT_AR.md",
@@ -3368,11 +3392,15 @@
           "docs/QUESTION_COGNITION_AR.md",
           "docs/EPISTEMIC_INDEPENDENT_REVIEW_AR.md",
           "docs/COGNITIVE_TEACHING_CURRICULUM_AR.md",
-          "docs/NTL_CURRICULUM_AR.md"
+          "docs/NTL_CURRICULUM_AR.md",
+          "docs/NTL_MINIMUM_CORE_AR.md",
+          "docs/SIM_AQL_V02_AR.md"
         ],
         "scope": "Exact active-source and closed-ancestry checks enumerate all admissible evidence for the complete axis/entity/predicate/value/unit/context/time/place key.",
         "open_debts": [
-          "Hidden motive has no installed evidence license; matching an agency record does not establish sensor calibration or physical world truth."
+          "Hidden motive has no installed evidence license; matching an agency record does not establish sensor calibration or physical world truth.",
+          "The Python knowledge lesson assesses explicitly selected simulated intervals and audits stipulated implications. Refinement to the native epistemic checker and source authentication are open.",
+          "SIM-AQL v0.2 evaluates authored contexts and replayed NTL episodes. Motive noninterference is tested with a fixed epistemic context. Framework rank, external source authentication and refinement to Lean remain open."
         ]
       },
       {
@@ -3613,7 +3641,11 @@
           "evidence/cognitive_curriculum_v1/learning_framework.json",
           "tools/lexical_training/ntl_update_memory.py",
           "tools/lexical_training/update_memory_model.py",
-          "tools/lexical_training/train_update_memory.py"
+          "tools/lexical_training/train_update_memory.py",
+          "tools/lexical_training/knowledge_records.py",
+          "tools/lexical_training/teaching.py",
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/genus_chains.py"
         ],
         "native_targets": [
           "meaningPreservationV1",
