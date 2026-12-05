@@ -1,0 +1,533 @@
+{
+  "schema": "nabt.agent.validation.v1",
+  "date": "2026-12-05",
+  "recorded_at_utc": "2026-12-05T10:43:53.684393+00:00",
+  "base_commit": "f6acaaef626043ea82935751200d0d946b1e7b75",
+  "implementation_tree_before_validation_record": "e1b85a2b4f1b77e4207f60e1c2d23adf5c414e09",
+  "scope": "APPLICATION_CONTRACTS_AND_ONE_REPLAYED_CASE_PER_INSTALLED_OPERATION",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "lean": "4.34.1"
+  },
+  "coverage": {
+    "gateway_routes": 34,
+    "ntp_operations": 35,
+    "existing_progressive_profiles": 34,
+    "requested_topics": 116
+  },
+  "native_build": {
+    "command": "make io-gateway-build LAKE=<pinned Lean 4.34.1>/bin/lake",
+    "exit_code": 0,
+    "build_jobs": 135
+  },
+  "application_tests": {
+    "command": "make agent-runtime-check",
+    "exit_code": 0,
+    "tests": 107,
+    "passed": 106,
+    "skipped": 1,
+    "skip_reason": "live replay requires NABT_AGENT_LIVE_TESTS=1; separately executed below"
+  },
+  "live_client_tests": {
+    "command": "PYTHONPATH=src:. NABT_AGENT_LIVE_TESTS=1 python -m unittest tests.test_agent_gateway_client -v",
+    "exit_code": 0,
+    "tests": 19,
+    "passed": 19,
+    "includes_previously_skipped_live_test": true,
+    "other_18_overlap_application_suite": true
+  },
+  "operation_sweep": {
+    "case_count": 35,
+    "fixture_count": 35,
+    "elapsed_seconds": 425.053,
+    "max_workers": 2,
+    "all_gateway_admitted": true,
+    "context_unchanged": true,
+    "gateway_snapshot_sha256s": [
+      "6e63e9f370fff1ca83dbd3904f0598275be419a79bf5f705088db48356b88122"
+    ],
+    "admission_counts": {
+      "ADMITTED": 35
+    },
+    "owner_status_counts": {
+      "CHECKED": 1,
+      "COMPUTED": 1,
+      "CONDITIONAL_INTERPRETATIONS": 2,
+      "COURSE_SESSION": 1,
+      "DEFER": 1,
+      "DEFINITIONS_AVAILABLE": 1,
+      "EXECUTED": 1,
+      "OWNER_RESULTS": 2,
+      "PROPOSALS": 7,
+      "PROPOSALS_WITH_OWNER_RESULTS": 1,
+      "PROPOSED": 3,
+      "RECORDED_CONDITIONAL_APPLICATIONS": 1,
+      "RESOURCE_EXHAUSTED": 1,
+      "SOURCE_BOUND": 1,
+      "SUPPORTED": 1,
+      "UNMEASURED": 1,
+      "VERIFIED": 1
+    },
+    "owner_status_absent_count": 8,
+    "harness_error_count": 0
+  },
+  "operation_cases": [
+    {
+      "operation": "agents.gate",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.progressive-agent-factor-gate.v1",
+      "record_file": "agents_gate.json",
+      "record_sha256": "4d9271822f8b472d3ca20610f84e712400950ead112d3e8143455bea6fad2b3a"
+    },
+    {
+      "operation": "agents.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.grammar-retrieval.v1",
+      "record_file": "agents_search.json",
+      "record_sha256": "e514e881de40c4e2c31bd8de9447f246a93c6da81c22a3f7b546f0fa41a670e1"
+    },
+    {
+      "operation": "agents.transport",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.explicit-utf-transport.v1",
+      "record_file": "agents_transport.json",
+      "record_sha256": "afcd8e35089de20f6e389f6d666d9d61da9addd22e0baa169737bda60a629a20"
+    },
+    {
+      "operation": "application.analyze",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "RECORDED_CONDITIONAL_APPLICATIONS",
+      "owner_schema": "nabt.context-application.v1",
+      "record_file": "application_analyze.json",
+      "record_sha256": "5ed5ee542ec51872f56eeff4b2756dcaf6bdd0c16ba9d01bd7e5215d47300185"
+    },
+    {
+      "operation": "application.case",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "UNMEASURED",
+      "owner_schema": "nabt.case-application.result.v1",
+      "record_file": "application_case.json",
+      "record_sha256": "21b386796af6d6af8d6b9a2dee77311d4a64f28fae0b4dc9cb0b3f21ad3ee066"
+    },
+    {
+      "operation": "application.temporal",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "CHECKED",
+      "owner_schema": "nabt.temporal-context.v1",
+      "record_file": "application_temporal.json",
+      "record_sha256": "5f09da2a5783272751a06a1e7b9c7842927e99266394e60d24833226787e0308"
+    },
+    {
+      "operation": "awamil.analyze",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.awamil-agent.inquiry.v1",
+      "record_file": "awamil_analyze.json",
+      "record_sha256": "a21d9b66626f21ab3ab315e4e6aad0543a7c7bc3d29ec97ff6d98bc1a5c84a51"
+    },
+    {
+      "operation": "awamil.check",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.awamil-agent.case-check.v1",
+      "record_file": "awamil_check.json",
+      "record_sha256": "4ebc71e60c2f4999d1e24b36cca8acdd4848dc97a2a93bf4a3471344fc2e5a5b"
+    },
+    {
+      "operation": "awamil.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.awamil-rag.retrieval.v1",
+      "record_file": "awamil_search.json",
+      "record_sha256": "0b56f850bf56e5e8215a6950201b12364cb01632d0a747c0f9aa94eeb73da8f1"
+    },
+    {
+      "operation": "ayat.read",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "SOURCE_BOUND",
+      "owner_schema": "nabt.ayat-al-dayn.v1",
+      "record_file": "ayat_read.json",
+      "record_sha256": "d0d59b5cfe70adad8e954502349c5f2a2a2e58fc8ee591140d26ab0033a7c0a7"
+    },
+    {
+      "operation": "cognitive.lesson",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "COURSE_SESSION",
+      "owner_schema": "ntl.minimum-course-result.v2",
+      "record_file": "cognitive_lesson.json",
+      "record_sha256": "bd5b02c2af0ea97b14c9431670b3042848a56db69e988f458b70de980ad8a447"
+    },
+    {
+      "operation": "cognitive.orchestrate",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "DEFER",
+      "owner_schema": "nabt.cognitive-orchestration.v1",
+      "record_file": "cognitive_orchestrate.json",
+      "record_sha256": "cba3c3f723d29d066c5d9192c687d822a695a08eefc4fc3b029f3a9b7a7947f1"
+    },
+    {
+      "operation": "composition.analyze",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "COMPUTED",
+      "owner_schema": "nabt.scoped-composition.result.v1",
+      "record_file": "composition_analyze.json",
+      "record_sha256": "263bb7cf1fcf36569507eb71e56d06d0bece7dbf60fda7a143184b9eeece0257"
+    },
+    {
+      "operation": "concept.matrix",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.shared-rag-views.v1",
+      "record_file": "concept_matrix.json",
+      "record_sha256": "fffad45dcd16d0a2db715c29e0bb32bd76e34659da5635f645e966da5b8890c1"
+    },
+    {
+      "operation": "concept.view",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "DEFINITIONS_AVAILABLE",
+      "owner_schema": "nabt.concept-view.v1",
+      "record_file": "concept_view.json",
+      "record_sha256": "98e94f53d9460dfbc6756e87cad8314ecf6edb2790dd6cec43181ffdefb4949e"
+    },
+    {
+      "operation": "forward",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSED",
+      "owner_schema": "nabt.ntp-recursive-forward.v1",
+      "record_file": "forward.json",
+      "record_sha256": "d0f99f887a29474c130af922adb5d8bdab3b420ee7b44ed22d098b4b0657c00a"
+    },
+    {
+      "operation": "grammar.route",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "RESOURCE_EXHAUSTED",
+      "owner_schema": "nabt.conditional-rule-routing.v1",
+      "record_file": "grammar_route.json",
+      "record_sha256": "26583af0a026ab0fcba933d3a3c25a831bdb1c7a5138954e66e83b9e051e28fd"
+    },
+    {
+      "operation": "grammar.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.grammar-retrieval.v1",
+      "record_file": "grammar_search.json",
+      "record_sha256": "79e283aa7dd370f1312128aec14e43cb93c122823c0d2193c090965825054b9e"
+    },
+    {
+      "operation": "irab.analyze",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "OWNER_RESULTS",
+      "owner_schema": "nabt.irab-agent.v1",
+      "record_file": "irab_analyze.json",
+      "record_sha256": "0c60aa9badec3737f29ccc3d740e0847652c664171733f3bf7255117574c315d"
+    },
+    {
+      "operation": "irab.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.grammar-retrieval.v1",
+      "record_file": "irab_search.json",
+      "record_sha256": "8cb9f41b0734dd477cc9d60d7d721e55058b1f423cd963b3224e4cf9dbc5a08e"
+    },
+    {
+      "operation": "lexical.assess",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "CONDITIONAL_INTERPRETATIONS",
+      "owner_schema": "nabt.lexical-testimony.v1",
+      "record_file": "lexical_assess.json",
+      "record_sha256": "9d20825b98f185140dff4e64600b0ac9398f7f2842e01ce116a9143d9231d3ef"
+    },
+    {
+      "operation": "lexical.ontolex",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "CONDITIONAL_INTERPRETATIONS",
+      "owner_schema": "nabt.ontolex-denotation.v1",
+      "record_file": "lexical_ontolex.json",
+      "record_sha256": "36506afff6fca45d9052f2870c7c143c91395475d711d4bb9c21fe9c041bcc3a"
+    },
+    {
+      "operation": "mantuq.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.inference-retrieval.v1",
+      "record_file": "mantuq_search.json",
+      "record_sha256": "7a16049cd076ecf122e7be9753ddd3775bfa97dcd6dfa3d9b5bb57939d9c8274"
+    },
+    {
+      "operation": "mantuq.source",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "SUPPORTED",
+      "owner_schema": "nabt.mantuq-source-result.v1",
+      "record_file": "mantuq_source.json",
+      "record_sha256": "501aaba40a92d2e98c3d0b3050de697bd65ba2173136531bda17c1719fe8fafb"
+    },
+    {
+      "operation": "neural.align",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSED",
+      "owner_schema": "nabt.contextual-alignment-result.v1",
+      "record_file": "neural_align.json",
+      "record_sha256": "efeb98274e5398c0ed326c08fb42723eb2d9c1eaac4234dd1f48ab5d4aec1689"
+    },
+    {
+      "operation": "neural.graph",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS_WITH_OWNER_RESULTS",
+      "owner_schema": "nabt.cognitive-graph.v1",
+      "record_file": "neural_graph.json",
+      "record_sha256": "489ea5e64fb4a8d2d5a6bde6f2eb5f4c98c9bcb28120afca1158f3648d0fd784"
+    },
+    {
+      "operation": "neural.propose",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSED",
+      "owner_schema": "nabt.shared-neural-proposal.v1",
+      "record_file": "neural_propose.json",
+      "record_sha256": "dd66dddcdfe83457e1ff8756b672a33edb79b9c88748aa4e808073e9fac2b650"
+    },
+    {
+      "operation": "operation",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "EXECUTED",
+      "owner_schema": "nabt.operation-rag.result.v1",
+      "record_file": "operation.json",
+      "record_sha256": "f6279feb7723eb8eeb9b5ea2f7ca9737c88c4d52038f789938e3604807c2d171"
+    },
+    {
+      "operation": "relations.analyze",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "OWNER_RESULTS",
+      "owner_schema": "nabt.relational-rag.analysis.v1",
+      "record_file": "relations_analyze.json",
+      "record_sha256": "546a1aed6d350602ace93482e7adeb744ad3c9b7000bfbf153967ed43f7f07a6"
+    },
+    {
+      "operation": "relations.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.grammar-retrieval.v1",
+      "record_file": "relations_search.json",
+      "record_sha256": "4431a1eb39fe9090412a615be7654511d44781bf46790418f6b50d3225e0b400"
+    },
+    {
+      "operation": "sources.seal",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "VERIFIED",
+      "owner_schema": "nabt.source-seal-verification.v1",
+      "record_file": "sources_seal.json",
+      "record_sha256": "c9f01bb561657de862758e6acf160fef686d2e03b1d139de91a86cf3720db70a"
+    },
+    {
+      "operation": "text.read",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.text-reading.v1",
+      "record_file": "text_read.json",
+      "record_sha256": "0d35a98c0e76fa2a4b4dcea1d8f42328ea7f719874ce768408d03fdae7088521"
+    },
+    {
+      "operation": "think",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.text-reading.v1",
+      "record_file": "think.json",
+      "record_sha256": "c18e28b544d123608eb8f22a3d7a480dd524fe7147a85d9118e95d559cfb24c6"
+    },
+    {
+      "operation": "units.run",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": null,
+      "owner_schema": "nabt.unit-composition-agent.v1",
+      "record_file": "units_run.json",
+      "record_sha256": "24d6bfdafa0a4bf4225c57b2e83f474d702c6049d0a25e6f85a63ee92741b7cb"
+    },
+    {
+      "operation": "units.search",
+      "admission_status": "ADMITTED",
+      "verification_status": "VERIFIED_IO_REPLAY",
+      "owner_status": "PROPOSALS",
+      "owner_schema": "nabt.grammar-retrieval.v1",
+      "record_file": "units_search.json",
+      "record_sha256": "e84ddc72e241af176581ba4b3428223c1935b8256633a8e24cab6874b7c4335e"
+    }
+  ],
+  "demo": {
+    "task_id": "task_a4f502aad81741feba8e7930b0976dfe",
+    "status": "DELIVERED",
+    "steps": [
+      {
+        "id": "grammar-retrieval",
+        "operation": "grammar.search",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      },
+      {
+        "id": "source-transport",
+        "operation": "agents.transport",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      },
+      {
+        "id": "ntp-forward",
+        "operation": "forward",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      },
+      {
+        "id": "ntl-worksheet",
+        "operation": "cognitive.lesson",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      },
+      {
+        "id": "native-arithmetic",
+        "operation": "composition.analyze",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      }
+    ]
+  },
+  "durable_resume": {
+    "status": "DELIVERED",
+    "all_attempt_counts_remained_one": true
+  },
+  "fresh_task_replay": {
+    "valid": true,
+    "steps": [
+      {
+        "id": "grammar-retrieval",
+        "valid": true
+      },
+      {
+        "id": "source-transport",
+        "valid": true
+      },
+      {
+        "id": "ntp-forward",
+        "valid": true
+      },
+      {
+        "id": "ntl-worksheet",
+        "valid": true
+      },
+      {
+        "id": "native-arithmetic",
+        "valid": true
+      }
+    ]
+  },
+  "research": {
+    "source": "إن الطالب مجتهد",
+    "status": "DELIVERED",
+    "steps": [
+      {
+        "id": "document-1-read",
+        "operation": "text.read",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      },
+      {
+        "id": "document-1-relations",
+        "operation": "relations.analyze",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      },
+      {
+        "id": "installed-source-search",
+        "operation": "grammar.search",
+        "status": "ADMITTED",
+        "attempts": 1,
+        "residuals": []
+      }
+    ],
+    "source_binding": "EXACT_ORIGINAL_TEXT_RETAINED"
+  },
+  "http_end_to_end": {
+    "status": "PASS",
+    "test": "REAL_HTTP_TO_GATEWAY_RUN_AND_VERIFY",
+    "task_id": "task_f740cecf41074f85baad2b5ab1b6b65a",
+    "workflow_status": "DELIVERED",
+    "step_status": "ADMITTED",
+    "operation": "grammar.search",
+    "rtl_page": true,
+    "json_export": true,
+    "history_retained": true,
+    "browser_visual_test": false
+  },
+  "full_release_gate": {
+    "command": "make check LAKE=<pinned Lean 4.34.1>/bin/lake",
+    "status": "INTERRUPTED_NOT_PASSED",
+    "exit_code": 130,
+    "reason": "The full repository suite was stopped within this work session after the focused application/live checks; it remains a required release gate.",
+    "test_lines_started_before_interrupt": 1233,
+    "completed_ok_lines_observed": 1134,
+    "observed_failure_lines": [],
+    "all_repository_tests_passed": false
+  },
+  "model_provider": {
+    "configured": false,
+    "live_api_called": false,
+    "tests": "MOCKED_TRANSPORT_ONLY",
+    "default": "DEFER/MODEL_NOT_CONFIGURED"
+  },
+  "log_sha256": {
+    "nabt-bootstrap.log": "78e6896ace1efe3f029de71a87e977a8f2a83699a60e669f3b3135d6e4f12ba3",
+    "nabt-native-build.log": "39ae3cf79b18d2b873a46504b0d7009ce65485cc4e73025bb9102bd074f6b57f",
+    "nabt-agent-check.log": "f9405f4f357576bdebd3609990bf0078751ec8f2e95836c5361690f94194715a",
+    "nabt-agent-live-test.log": "376583cf359309d195e25a47be1092bbf3f25d4ca259628b4c6dcfe34eec23eb",
+    "nabt-make-check.log": "a46016b2c14fad5d5bd817892e212e51922f71a2534d7ba12ae6014dc2217709"
+  },
+  "full_evidence_bundle": "NABT_Agent_Runtime_Validation_2026-12-05.zip",
+  "limits": [
+    "Each operation has one retained authored example, not coverage of every inner schema.",
+    "Accepted I/O does not promote owner DEFER, CONFLICT, UNMEASURED or RESOURCE_EXHAUSTED.",
+    "No formal kernel, linguistic law or NTL weights were changed.",
+    "No live external model call, phone execution or browser visual test is claimed.",
+    "The full make check release gate was not completed; this change is a draft for review."
+  ]
+}

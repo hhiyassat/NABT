@@ -1,5 +1,10 @@
 # NABT — نواة جبرية مستقلة للغة المرخّصة
 
+لتشغيل وكلاء جميع عمليات NABT/NTP/NTL مع ذاكرة مهام ومصادر دائمة:
+`python -m tools.agent_runtime demo`، وللواجهة العربية المحلية
+`python -m tools.agent_runtime serve`.
+[التشغيل والعقود وحدود التغطية](docs/AGENT_RUNTIME_V1_AR.md).
+
 مدخل NTP الموحد: `PYTHONPATH=src:. python -m tools.ntp read --text 'زيد حكيم'`.
 كل محولات البوابة تمر بمنسق NTP، وتبقى شروط مالكي القوانين وإعادة الفحص
 مستقلة عن الشبكة. لتجربة الانتشار من بتات A116 استعمل

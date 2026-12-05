@@ -1,0 +1,34 @@
+{
+  "schema": "nabt.agent.demo-template.v1",
+  "scope": "AUTHORED_FIXTURES_ONLY",
+  "task_binding": "HOST_SUPPLIES_CURRENT_TASK_ID_AND_STATE_VERSION",
+  "steps": [
+    {
+      "id": "grammar-retrieval",
+      "operation": "grammar.search",
+      "arguments": {"query": "اسم الفاعل", "limit": 2},
+      "source_reference": "tests/test_io_gateway.py",
+      "native_requirements": []
+    },
+    {
+      "id": "source-transport",
+      "fixture": "examples/io_gateway/utf16.json",
+      "native_requirements": []
+    },
+    {
+      "id": "ntp-forward",
+      "fixture": "examples/io_gateway/ntp_forward.json",
+      "native_requirements": []
+    },
+    {
+      "id": "ntl-worksheet",
+      "fixture": "examples/io_gateway/ntl_course_worksheet.json",
+      "native_requirements": []
+    },
+    {
+      "id": "native-arithmetic",
+      "fixture": "examples/io_gateway/composition_arithmetic.json",
+      "native_requirements": ["scopedCompositionProbe"]
+    }
+  ]
+}

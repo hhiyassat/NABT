@@ -3748,7 +3748,14 @@
           "tests/test_passive_relation.py",
           "tests/test_bootstrap_lean.py",
           "tests/test_usage_witness.py",
-          "tests/test_unit_article_bridge.py"
+          "tests/test_unit_article_bridge.py",
+          "tests/test_agent_demos.py",
+          "tests/test_agent_documents.py",
+          "tests/test_agent_gateway_client.py",
+          "tests/test_agent_proposals.py",
+          "tests/test_agent_runtime.py",
+          "tests/test_agent_web.py",
+          "tests/test_agent_coverage.py"
         ],
         "formal_modules": [
           "Nabt.RuleRouting"
@@ -3767,7 +3774,8 @@
           "docs/IO_GATEWAY_ACCEPTANCE_V1.md",
           "docs/COGNITIVE_ORCHESTRATION_V1_AR.md",
           "docs/USAGE_WITNESS_BRIDGE_V1_AR.md",
-          "docs/UNIT_ARTICLE_BRIDGE_V1_AR.md"
+          "docs/UNIT_ARTICLE_BRIDGE_V1_AR.md",
+          "docs/AGENT_RUNTIME_V1_AR.md"
         ],
         "id": "rule-routing",
         "scope": "Retrieval order is a proposal; complete installed-rule scheduling keeps non-top-k rules eligible and reports budget exhaustion separately.",
@@ -3805,10 +3813,25 @@
           "tools/lexical_training/graph_interventions.py",
           "tools/lexical_training/speech_force.py",
           "tools/grammar_catalog/reader_client.py",
-          "tools/grammar_catalog/usage_witness.py"
+          "tools/grammar_catalog/usage_witness.py",
+          "tools/agent_runtime/__init__.py",
+          "tools/agent_runtime/__main__.py",
+          "tools/agent_runtime/catalog.py",
+          "tools/agent_runtime/check.py",
+          "tools/agent_runtime/cli.py",
+          "tools/agent_runtime/demos.py",
+          "tools/agent_runtime/documents.py",
+          "tools/agent_runtime/gateway_client.py",
+          "tools/agent_runtime/proposals.py",
+          "tools/agent_runtime/provider.py",
+          "tools/agent_runtime/reports.py",
+          "tools/agent_runtime/runtime.py",
+          "tools/agent_runtime/state.py",
+          "tools/agent_runtime/web.py"
         ],
         "open_debts": [
-          "Complete inventory routing cannot manufacture missing source premises or establish applicability of every retrieved rule."
+          "Complete inventory routing cannot manufacture missing source premises or establish applicability of every retrieved rule.",
+          "The durable agent host schedules existing NTP operations and retains independently replayed gateway envelopes. Its SQLite/source-span/proposal checks are application checks, not a new Lean refinement or generic semantic proof."
         ],
         "checker_paths": [
           "tools/check_rule_routing.py",

@@ -1,0 +1,1997 @@
+{
+  "schema": "nabt.agent.operation-fixtures.v1",
+  "base_commit": "f6acaaef626043ea82935751200d0d946b1e7b75",
+  "scope": "ONE_EXISTING_FIXTURE_PER_INSTALLED_OPERATION_NOT_ARABIC_COMPLETENESS",
+  "count": 35,
+  "cases": [
+    {
+      "operation": "agents.gate",
+      "arguments": {
+        "text": "زيدٌ حكيمٌ.",
+        "lexical_text": "# Authored teaching lexicon; not Quranic quotations and not an evaluation gold.\n# Only lexical premises. CASE/MOOD labels, dependencies and answers are absent.\nLOCATION\tFORM\tTAG\tFEATURES\n(2:1:1:1)\tzayodN\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:2:1:1)\tzayodK\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:3:1:1)\tzayodFA\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:4:1:1)\thinodN\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:5:1:1)\thinodK\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:6:1:1)\thinodFA\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:7:1:1)\tsaAlimN\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:8:1:1)\tsaAlimK\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:9:1:1)\tsaAlimFA\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:10:1:1)\tHakiymN\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:11:1:1)\tHakiymK\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:12:1:1)\tHakiymFA\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:13:1:1)\tHakiymapN\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:14:1:1)\tHakiymapK\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:15:1:1)\tHakiymapF\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:16:1:1)\tkariymN\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:17:1:1)\tkariymK\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:18:1:1)\tkariymFA\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:19:1:1)\traAkibN\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:20:1:1)\traAkibK\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:21:1:1)\traAkibFA\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:22:1:1)\tqaA}imN\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:23:1:1)\tqaA}imK\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:24:1:1)\tqaA}imFA\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:25:1:1)\tjadiydN\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:26:1:1)\tjadiydK\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:27:1:1)\tjadiydFA\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:28:1:1)\twaAsiEN\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:29:1:1)\twaAsiEK\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:30:1:1)\twaAsiEFA\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:31:1:1)\tkitaAbN\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:32:1:1)\tkitaAbK\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:33:1:1)\tkitaAbFA\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:34:1:1)\tTaAlibN\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:35:1:1)\tTaAlibK\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:36:1:1)\tTaAlibFA\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:37:1:1)\tmakotabN\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:38:1:1)\tmakotabK\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:39:1:1)\tmakotabFA\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:40:1:1)\t<inaA'N\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:41:1:1)\t<inaA'K\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:42:1:1)\t<inaA'F\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:43:1:1)\tmaA'N\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:44:1:1)\tmaA'K\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:45:1:1)\tmaA'F\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:46:1:1)\tra>osN\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:47:1:1)\tra>osK\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:48:1:1)\tra>osFA\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:49:1:1)\t$ayobN\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:50:1:1)\t$ayobK\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:51:1:1)\t$ayobFA\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:52:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:53:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:54:1:1)\trajulFA\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:55:1:1)\tnafosN\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:56:1:1)\tnafosK\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:57:1:1)\tnafosFA\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:58:1:1)\tyawomN\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:59:1:1)\tyawomK\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:60:1:1)\tyawomFA\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:61:1:1)\tkataba\tV\tSTEM|POS:V|PERF|LEM:kataba|ROOT:ktb|3MS\n(2:62:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(2:63:1:1)\tjaA'a\tV\tSTEM|POS:V|PERF|LEM:jaA'a|ROOT:jy'|3MS\n(2:64:1:1)\tHaDara\tV\tSTEM|POS:V|PERF|LEM:HaDara|ROOT:HDr|3MS\n(2:65:1:1)\tAmotala>a\tV\tSTEM|POS:V|PERF|LEM:Amotala>a|ROOT:ml'|3MS\n(2:66:1:1)\tA$otaEala\tV\tSTEM|POS:V|PERF|LEM:A$otaEala|ROOT:$El|3MS\n(2:67:1:1)\tEi$oruwna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:68:1:1)\tEi$oriyna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:69:1:1)\tfawoqa\tLOC\tSTEM|POS:LOC|LEM:fawoq|ROOT:fwq|M\n(2:70:1:1)\tEinoda\tLOC\tSTEM|POS:LOC|LEM:Einod|ROOT:End|M\n(2:71:1:1)\tyawoma\tT\tSTEM|POS:T|LEM:yawom|ROOT:ywm|M\n(2:72:1:1)\t>amosi\tT\tSTEM|POS:T|LEM:>amos|ROOT:'ms|M\n(2:73:1:1)\tnafosu\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:73:1:2)\thu\tPRON\tSUFFIX|PRON:3MS\n(2:74:1:1)\txamiysN\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:75:1:1)\txamiysK\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:76:1:1)\txamiysFA\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:77:1:1)\tyakuwnu\tV\tSTEM|POS:V|IMPF|LEM:kaAna|ROOT:kwn|3MS\n",
+        "context": {
+          "entities": [
+            {
+              "id": "zayd",
+              "name": "زيد",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "hind",
+              "name": "هند",
+              "gender": "feminine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "salim",
+              "name": "سالم",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "book",
+              "name": "كتاب",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "student",
+              "name": "طالب",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "desk",
+              "name": "المكتب",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "vessel",
+              "name": "الإناء",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "head",
+              "name": "الرأس",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "thursday",
+              "name": "الخميس",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            }
+          ],
+          "speaker": "zayd",
+          "addressee": "hind",
+          "deixis": [
+            {
+              "form": "هذا",
+              "entity_ids": [
+                "zayd"
+              ]
+            }
+          ],
+          "closed_reference_scope": true
+        }
+      },
+      "source_refs": [
+        "examples/awamil_agent/nominal.json",
+        "tests/test_io_gateway.py"
+      ],
+      "id": "agents.gate",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "agents.gate",
+          "input": {
+            "text": "زيدٌ حكيمٌ.",
+            "lexical_text": "# Authored teaching lexicon; not Quranic quotations and not an evaluation gold.\n# Only lexical premises. CASE/MOOD labels, dependencies and answers are absent.\nLOCATION\tFORM\tTAG\tFEATURES\n(2:1:1:1)\tzayodN\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:2:1:1)\tzayodK\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:3:1:1)\tzayodFA\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:4:1:1)\thinodN\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:5:1:1)\thinodK\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:6:1:1)\thinodFA\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:7:1:1)\tsaAlimN\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:8:1:1)\tsaAlimK\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:9:1:1)\tsaAlimFA\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:10:1:1)\tHakiymN\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:11:1:1)\tHakiymK\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:12:1:1)\tHakiymFA\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:13:1:1)\tHakiymapN\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:14:1:1)\tHakiymapK\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:15:1:1)\tHakiymapF\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:16:1:1)\tkariymN\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:17:1:1)\tkariymK\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:18:1:1)\tkariymFA\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:19:1:1)\traAkibN\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:20:1:1)\traAkibK\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:21:1:1)\traAkibFA\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:22:1:1)\tqaA}imN\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:23:1:1)\tqaA}imK\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:24:1:1)\tqaA}imFA\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:25:1:1)\tjadiydN\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:26:1:1)\tjadiydK\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:27:1:1)\tjadiydFA\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:28:1:1)\twaAsiEN\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:29:1:1)\twaAsiEK\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:30:1:1)\twaAsiEFA\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:31:1:1)\tkitaAbN\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:32:1:1)\tkitaAbK\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:33:1:1)\tkitaAbFA\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:34:1:1)\tTaAlibN\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:35:1:1)\tTaAlibK\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:36:1:1)\tTaAlibFA\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:37:1:1)\tmakotabN\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:38:1:1)\tmakotabK\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:39:1:1)\tmakotabFA\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:40:1:1)\t<inaA'N\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:41:1:1)\t<inaA'K\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:42:1:1)\t<inaA'F\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:43:1:1)\tmaA'N\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:44:1:1)\tmaA'K\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:45:1:1)\tmaA'F\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:46:1:1)\tra>osN\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:47:1:1)\tra>osK\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:48:1:1)\tra>osFA\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:49:1:1)\t$ayobN\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:50:1:1)\t$ayobK\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:51:1:1)\t$ayobFA\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:52:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:53:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:54:1:1)\trajulFA\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:55:1:1)\tnafosN\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:56:1:1)\tnafosK\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:57:1:1)\tnafosFA\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:58:1:1)\tyawomN\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:59:1:1)\tyawomK\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:60:1:1)\tyawomFA\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:61:1:1)\tkataba\tV\tSTEM|POS:V|PERF|LEM:kataba|ROOT:ktb|3MS\n(2:62:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(2:63:1:1)\tjaA'a\tV\tSTEM|POS:V|PERF|LEM:jaA'a|ROOT:jy'|3MS\n(2:64:1:1)\tHaDara\tV\tSTEM|POS:V|PERF|LEM:HaDara|ROOT:HDr|3MS\n(2:65:1:1)\tAmotala>a\tV\tSTEM|POS:V|PERF|LEM:Amotala>a|ROOT:ml'|3MS\n(2:66:1:1)\tA$otaEala\tV\tSTEM|POS:V|PERF|LEM:A$otaEala|ROOT:$El|3MS\n(2:67:1:1)\tEi$oruwna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:68:1:1)\tEi$oriyna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:69:1:1)\tfawoqa\tLOC\tSTEM|POS:LOC|LEM:fawoq|ROOT:fwq|M\n(2:70:1:1)\tEinoda\tLOC\tSTEM|POS:LOC|LEM:Einod|ROOT:End|M\n(2:71:1:1)\tyawoma\tT\tSTEM|POS:T|LEM:yawom|ROOT:ywm|M\n(2:72:1:1)\t>amosi\tT\tSTEM|POS:T|LEM:>amos|ROOT:'ms|M\n(2:73:1:1)\tnafosu\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:73:1:2)\thu\tPRON\tSUFFIX|PRON:3MS\n(2:74:1:1)\txamiysN\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:75:1:1)\txamiysK\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:76:1:1)\txamiysFA\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:77:1:1)\tyakuwnu\tV\tSTEM|POS:V|IMPF|LEM:kaAna|ROOT:kwn|3MS\n",
+            "context": {
+              "entities": [
+                {
+                  "id": "zayd",
+                  "name": "زيد",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "hind",
+                  "name": "هند",
+                  "gender": "feminine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "salim",
+                  "name": "سالم",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "book",
+                  "name": "كتاب",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "student",
+                  "name": "طالب",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "desk",
+                  "name": "المكتب",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "vessel",
+                  "name": "الإناء",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "head",
+                  "name": "الرأس",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "thursday",
+                  "name": "الخميس",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                }
+              ],
+              "speaker": "zayd",
+              "addressee": "hind",
+              "deixis": [
+                {
+                  "form": "هذا",
+                  "entity_ids": [
+                    "zayd"
+                  ]
+                }
+              ],
+              "closed_reference_scope": true
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/awamil_agent/nominal.json": "d92b24f73c7da81004a678165a5f30df4542fa618d693e463c0eeeb312c39a4d",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "agents.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_retrieval_uses_all_installed_owners"
+      ],
+      "id": "agents.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "agents.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "agents.transport",
+      "arguments": {
+        "source_id": "progressive_utf_sample",
+        "encoding": "utf-16-le",
+        "hex": "fffe43064e062a064e0628064e06200043064f062a06500628064e062000420645062a064f062000420645062a064e062000420645062a065006"
+      },
+      "source_refs": [
+        "examples/io_gateway/utf16.json"
+      ],
+      "id": "agents.transport",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "agents.transport",
+          "input": {
+            "source_id": "progressive_utf_sample",
+            "encoding": "utf-16-le",
+            "hex": "fffe43064e062a064e0628064e06200043064f062a06500628064e062000420645062a064f062000420645062a064e062000420645062a065006"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/utf16.json": "78f3ad8de7e3bbd1a43a5a232807ea4d9a6f68e48b94f84d3712b9db4b206a51"
+      }
+    },
+    {
+      "operation": "application.analyze",
+      "arguments": {
+        "text": "لَمْ يَكْتُبْ",
+        "source_id": "temporal_example",
+        "lexical_text": "# Authored format illustration, not a quotation or extract from QAC.\n# Training labels for case/mood are deliberately irrelevant to prediction.\nLOCATION\tFORM\tTAG\tFEATURES\n(1:1:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|NOM\n(1:2:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|GEN\n(1:3:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(1:4:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MP\n(1:4:1:2)\twna\tPRON\tSUFFIX|PRON:3MP\n(1:5:1:1)\tyadoEuw\tV\tSTEM|POS:V|IMPF|LEM:daEaA|ROOT:dEw|3MS\n(1:6:1:1)\tTaAlibaAni\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MD|NOM\n(1:7:1:1)\tkaAtibaAtN\tN\tSTEM|POS:N|LEM:kaAtibap|ROOT:ktb|FP|NOM\n(1:8:1:1)\t>aboyaAtN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MP|NOM\n(1:9:1:1)\tbayotN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MS|NOM\n(1:10:1:1)\tyakotubo\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3FP\n(1:10:1:2)\tna\tPRON\tSUFFIX|PRON:3FP\n(1:11:1:1)\tnuwnN\tN\tSTEM|POS:N|LEM:nuwn|ROOT:nwn|M|NOM\n",
+        "context": {
+          "schema": "nabt.discourse-context.v2",
+          "reference": null,
+          "temporal": {
+            "schema": "nabt.temporal-context.v1",
+            "scopes": [
+              {
+                "id": "outer",
+                "parent": null,
+                "span": [
+                  0,
+                  25
+                ],
+                "force": "assertion",
+                "polarity": "negative"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "dated-speech",
+                "kind": "context",
+                "active": true,
+                "value": {
+                  "speech_date": "2024-02-29"
+                }
+              },
+              {
+                "id": "adverb",
+                "kind": "context",
+                "active": true,
+                "value": {
+                  "supplied_interpretation": "الفترة المنفية هي اليوم السابق لزمن القول، بحسب المقام المعطى"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "id": "speech",
+                "scope_id": "outer",
+                "role": "S",
+                "span": [
+                  0,
+                  25
+                ],
+                "anchors": [
+                  {
+                    "interval": {
+                      "first": "2024-02-29",
+                      "last": "2024-02-29"
+                    },
+                    "evidence_ids": [
+                      "dated-speech"
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "reference",
+                "scope_id": "outer",
+                "role": "R",
+                "span": [
+                  0,
+                  25
+                ],
+                "anchors": []
+              },
+              {
+                "id": "event",
+                "scope_id": "outer",
+                "role": "E",
+                "span": [
+                  9,
+                  25
+                ],
+                "anchors": []
+              }
+            ],
+            "relations": [
+              {
+                "id": "reference-date",
+                "left": "reference",
+                "right": "speech",
+                "relation": "offset_days",
+                "days": 0,
+                "evidence_ids": [
+                  "dated-speech"
+                ]
+              },
+              {
+                "id": "adverb-date",
+                "left": "event",
+                "right": "speech",
+                "relation": "offset_days",
+                "days": -1,
+                "evidence_ids": [
+                  "adverb"
+                ]
+              },
+              {
+                "id": "event-order",
+                "left": "event",
+                "right": "reference",
+                "relation": "before",
+                "evidence_ids": [
+                  "adverb"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "source_refs": [
+        "examples/io_gateway/application.json"
+      ],
+      "id": "application.analyze",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "application.analyze",
+          "input": {
+            "text": "لَمْ يَكْتُبْ",
+            "source_id": "temporal_example",
+            "lexical_text": "# Authored format illustration, not a quotation or extract from QAC.\n# Training labels for case/mood are deliberately irrelevant to prediction.\nLOCATION\tFORM\tTAG\tFEATURES\n(1:1:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|NOM\n(1:2:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|GEN\n(1:3:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(1:4:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MP\n(1:4:1:2)\twna\tPRON\tSUFFIX|PRON:3MP\n(1:5:1:1)\tyadoEuw\tV\tSTEM|POS:V|IMPF|LEM:daEaA|ROOT:dEw|3MS\n(1:6:1:1)\tTaAlibaAni\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MD|NOM\n(1:7:1:1)\tkaAtibaAtN\tN\tSTEM|POS:N|LEM:kaAtibap|ROOT:ktb|FP|NOM\n(1:8:1:1)\t>aboyaAtN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MP|NOM\n(1:9:1:1)\tbayotN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MS|NOM\n(1:10:1:1)\tyakotubo\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3FP\n(1:10:1:2)\tna\tPRON\tSUFFIX|PRON:3FP\n(1:11:1:1)\tnuwnN\tN\tSTEM|POS:N|LEM:nuwn|ROOT:nwn|M|NOM\n",
+            "context": {
+              "schema": "nabt.discourse-context.v2",
+              "reference": null,
+              "temporal": {
+                "schema": "nabt.temporal-context.v1",
+                "scopes": [
+                  {
+                    "id": "outer",
+                    "parent": null,
+                    "span": [
+                      0,
+                      25
+                    ],
+                    "force": "assertion",
+                    "polarity": "negative"
+                  }
+                ],
+                "evidence": [
+                  {
+                    "id": "dated-speech",
+                    "kind": "context",
+                    "active": true,
+                    "value": {
+                      "speech_date": "2024-02-29"
+                    }
+                  },
+                  {
+                    "id": "adverb",
+                    "kind": "context",
+                    "active": true,
+                    "value": {
+                      "supplied_interpretation": "الفترة المنفية هي اليوم السابق لزمن القول، بحسب المقام المعطى"
+                    }
+                  }
+                ],
+                "nodes": [
+                  {
+                    "id": "speech",
+                    "scope_id": "outer",
+                    "role": "S",
+                    "span": [
+                      0,
+                      25
+                    ],
+                    "anchors": [
+                      {
+                        "interval": {
+                          "first": "2024-02-29",
+                          "last": "2024-02-29"
+                        },
+                        "evidence_ids": [
+                          "dated-speech"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "reference",
+                    "scope_id": "outer",
+                    "role": "R",
+                    "span": [
+                      0,
+                      25
+                    ],
+                    "anchors": []
+                  },
+                  {
+                    "id": "event",
+                    "scope_id": "outer",
+                    "role": "E",
+                    "span": [
+                      9,
+                      25
+                    ],
+                    "anchors": []
+                  }
+                ],
+                "relations": [
+                  {
+                    "id": "reference-date",
+                    "left": "reference",
+                    "right": "speech",
+                    "relation": "offset_days",
+                    "days": 0,
+                    "evidence_ids": [
+                      "dated-speech"
+                    ]
+                  },
+                  {
+                    "id": "adverb-date",
+                    "left": "event",
+                    "right": "speech",
+                    "relation": "offset_days",
+                    "days": -1,
+                    "evidence_ids": [
+                      "adverb"
+                    ]
+                  },
+                  {
+                    "id": "event-order",
+                    "left": "event",
+                    "right": "reference",
+                    "relation": "before",
+                    "evidence_ids": [
+                      "adverb"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/application.json": "f0c87485bb5c33f802a683ace0f524b227332b099120bf8d961f9a3b97a6a6ae"
+      }
+    },
+    {
+      "operation": "application.case",
+      "arguments": {
+        "schema": "nabt.case-application.request.v1",
+        "policy_id": "warehouse-transfer.v1",
+        "case": {
+          "event": "نقل731",
+          "item": "صندوق731",
+          "actor": "سالم",
+          "origin": "مخزن_أ",
+          "destination": "محطة_ب",
+          "time": "صباح_1"
+        },
+        "sources": [
+          {
+            "id": "frame",
+            "text": "نقل731 منقول صندوق731. نقل731 ناقل سالم. نقل731 من مخزن_أ. نقل731 إلى محطة_ب. نقل731 زمن صباح_1. صندوق731 جنس صندوق.",
+            "parents": []
+          },
+          {
+            "id": "inspection",
+            "text": "نقل731 فحص صندوق731. نقل731 سلامة صندوق731.",
+            "parents": []
+          },
+          {
+            "id": "training",
+            "text": "نقل731 تدريب سالم.",
+            "parents": []
+          },
+          {
+            "id": "clearance",
+            "text": "ليس نقل731 حجز صندوق731.",
+            "parents": []
+          },
+          {
+            "id": "color",
+            "text": "نقل731 لون أزرق.",
+            "parents": []
+          },
+          {
+            "id": "blocker",
+            "text": "نقل731 حجز صندوق731.",
+            "parents": []
+          }
+        ],
+        "initial_active": [
+          "installed_policy",
+          "frame",
+          "inspection",
+          "training",
+          "clearance",
+          "color"
+        ],
+        "events": [
+          {
+            "id": "withdraw_color",
+            "kind": "withdraw",
+            "target": "color"
+          },
+          {
+            "id": "report_hold",
+            "kind": "activate",
+            "target": "blocker"
+          },
+          {
+            "id": "withdraw_clearance",
+            "kind": "withdraw",
+            "target": "clearance"
+          },
+          {
+            "id": "withdraw_hold",
+            "kind": "withdraw",
+            "target": "blocker"
+          },
+          {
+            "id": "restore_clearance",
+            "kind": "activate",
+            "target": "clearance"
+          },
+          {
+            "id": "withdraw_inspection",
+            "kind": "withdraw",
+            "target": "inspection"
+          },
+          {
+            "id": "restore_inspection",
+            "kind": "activate",
+            "target": "inspection"
+          },
+          {
+            "id": "withdraw_policy",
+            "kind": "withdraw",
+            "target": "installed_policy"
+          },
+          {
+            "id": "restore_policy",
+            "kind": "activate",
+            "target": "installed_policy"
+          }
+        ]
+      },
+      "source_refs": [
+        "examples/io_gateway/case_application.json"
+      ],
+      "id": "application.case",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "application.case",
+          "input": {
+            "schema": "nabt.case-application.request.v1",
+            "policy_id": "warehouse-transfer.v1",
+            "case": {
+              "event": "نقل731",
+              "item": "صندوق731",
+              "actor": "سالم",
+              "origin": "مخزن_أ",
+              "destination": "محطة_ب",
+              "time": "صباح_1"
+            },
+            "sources": [
+              {
+                "id": "frame",
+                "text": "نقل731 منقول صندوق731. نقل731 ناقل سالم. نقل731 من مخزن_أ. نقل731 إلى محطة_ب. نقل731 زمن صباح_1. صندوق731 جنس صندوق.",
+                "parents": []
+              },
+              {
+                "id": "inspection",
+                "text": "نقل731 فحص صندوق731. نقل731 سلامة صندوق731.",
+                "parents": []
+              },
+              {
+                "id": "training",
+                "text": "نقل731 تدريب سالم.",
+                "parents": []
+              },
+              {
+                "id": "clearance",
+                "text": "ليس نقل731 حجز صندوق731.",
+                "parents": []
+              },
+              {
+                "id": "color",
+                "text": "نقل731 لون أزرق.",
+                "parents": []
+              },
+              {
+                "id": "blocker",
+                "text": "نقل731 حجز صندوق731.",
+                "parents": []
+              }
+            ],
+            "initial_active": [
+              "installed_policy",
+              "frame",
+              "inspection",
+              "training",
+              "clearance",
+              "color"
+            ],
+            "events": [
+              {
+                "id": "withdraw_color",
+                "kind": "withdraw",
+                "target": "color"
+              },
+              {
+                "id": "report_hold",
+                "kind": "activate",
+                "target": "blocker"
+              },
+              {
+                "id": "withdraw_clearance",
+                "kind": "withdraw",
+                "target": "clearance"
+              },
+              {
+                "id": "withdraw_hold",
+                "kind": "withdraw",
+                "target": "blocker"
+              },
+              {
+                "id": "restore_clearance",
+                "kind": "activate",
+                "target": "clearance"
+              },
+              {
+                "id": "withdraw_inspection",
+                "kind": "withdraw",
+                "target": "inspection"
+              },
+              {
+                "id": "restore_inspection",
+                "kind": "activate",
+                "target": "inspection"
+              },
+              {
+                "id": "withdraw_policy",
+                "kind": "withdraw",
+                "target": "installed_policy"
+              },
+              {
+                "id": "restore_policy",
+                "kind": "activate",
+                "target": "installed_policy"
+              }
+            ]
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/case_application.json": "cc514bae43ca5649896244eff6a0b5bbd58f2b580ba63bdb374b78fc258e1c56"
+      }
+    },
+    {
+      "operation": "application.temporal",
+      "arguments": {
+        "text": "لَمْ يَكْتُبْ أَمْسِ.",
+        "source_id": "temporal_example",
+        "temporal": {
+          "schema": "nabt.temporal-context.v1",
+          "scopes": [
+            {
+              "id": "outer",
+              "parent": null,
+              "span": [
+                0,
+                39
+              ],
+              "force": "assertion",
+              "polarity": "negative"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "dated-speech",
+              "kind": "context",
+              "active": true,
+              "value": {
+                "speech_date": "2024-02-29"
+              }
+            },
+            {
+              "id": "adverb",
+              "kind": "text",
+              "active": true,
+              "span": [
+                26,
+                38
+              ],
+              "text": "أَمْسِ"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "speech",
+              "scope_id": "outer",
+              "role": "S",
+              "span": [
+                0,
+                39
+              ],
+              "anchors": [
+                {
+                  "interval": {
+                    "first": "2024-02-29",
+                    "last": "2024-02-29"
+                  },
+                  "evidence_ids": [
+                    "dated-speech"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reference",
+              "scope_id": "outer",
+              "role": "R",
+              "span": [
+                0,
+                39
+              ],
+              "anchors": []
+            },
+            {
+              "id": "event",
+              "scope_id": "outer",
+              "role": "E",
+              "span": [
+                9,
+                25
+              ],
+              "anchors": []
+            }
+          ],
+          "relations": [
+            {
+              "id": "reference-date",
+              "left": "reference",
+              "right": "speech",
+              "relation": "offset_days",
+              "days": 0,
+              "evidence_ids": [
+                "dated-speech"
+              ]
+            },
+            {
+              "id": "adverb-date",
+              "left": "event",
+              "right": "speech",
+              "relation": "offset_days",
+              "days": -1,
+              "evidence_ids": [
+                "adverb"
+              ]
+            },
+            {
+              "id": "event-order",
+              "left": "event",
+              "right": "reference",
+              "relation": "before",
+              "evidence_ids": [
+                "adverb"
+              ]
+            }
+          ]
+        }
+      },
+      "source_refs": [
+        "examples/context_application/yesterday.json",
+        "tests/test_io_gateway.py"
+      ],
+      "id": "application.temporal",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "application.temporal",
+          "input": {
+            "text": "لَمْ يَكْتُبْ أَمْسِ.",
+            "source_id": "temporal_example",
+            "temporal": {
+              "schema": "nabt.temporal-context.v1",
+              "scopes": [
+                {
+                  "id": "outer",
+                  "parent": null,
+                  "span": [
+                    0,
+                    39
+                  ],
+                  "force": "assertion",
+                  "polarity": "negative"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "dated-speech",
+                  "kind": "context",
+                  "active": true,
+                  "value": {
+                    "speech_date": "2024-02-29"
+                  }
+                },
+                {
+                  "id": "adverb",
+                  "kind": "text",
+                  "active": true,
+                  "span": [
+                    26,
+                    38
+                  ],
+                  "text": "أَمْسِ"
+                }
+              ],
+              "nodes": [
+                {
+                  "id": "speech",
+                  "scope_id": "outer",
+                  "role": "S",
+                  "span": [
+                    0,
+                    39
+                  ],
+                  "anchors": [
+                    {
+                      "interval": {
+                        "first": "2024-02-29",
+                        "last": "2024-02-29"
+                      },
+                      "evidence_ids": [
+                        "dated-speech"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "reference",
+                  "scope_id": "outer",
+                  "role": "R",
+                  "span": [
+                    0,
+                    39
+                  ],
+                  "anchors": []
+                },
+                {
+                  "id": "event",
+                  "scope_id": "outer",
+                  "role": "E",
+                  "span": [
+                    9,
+                    25
+                  ],
+                  "anchors": []
+                }
+              ],
+              "relations": [
+                {
+                  "id": "reference-date",
+                  "left": "reference",
+                  "right": "speech",
+                  "relation": "offset_days",
+                  "days": 0,
+                  "evidence_ids": [
+                    "dated-speech"
+                  ]
+                },
+                {
+                  "id": "adverb-date",
+                  "left": "event",
+                  "right": "speech",
+                  "relation": "offset_days",
+                  "days": -1,
+                  "evidence_ids": [
+                    "adverb"
+                  ]
+                },
+                {
+                  "id": "event-order",
+                  "left": "event",
+                  "right": "reference",
+                  "relation": "before",
+                  "evidence_ids": [
+                    "adverb"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/context_application/yesterday.json": "0f8ba7b1a768f5caf759c9bb800df96442ca7e4e5a57e9f868011dbc60aa3edf",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "awamil.analyze",
+      "arguments": {
+        "text": "زيدٌ حكيمٌ.",
+        "lexical_text": "# Authored teaching lexicon; not Quranic quotations and not an evaluation gold.\n# Only lexical premises. CASE/MOOD labels, dependencies and answers are absent.\nLOCATION\tFORM\tTAG\tFEATURES\n(2:1:1:1)\tzayodN\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:2:1:1)\tzayodK\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:3:1:1)\tzayodFA\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:4:1:1)\thinodN\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:5:1:1)\thinodK\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:6:1:1)\thinodFA\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:7:1:1)\tsaAlimN\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:8:1:1)\tsaAlimK\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:9:1:1)\tsaAlimFA\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:10:1:1)\tHakiymN\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:11:1:1)\tHakiymK\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:12:1:1)\tHakiymFA\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:13:1:1)\tHakiymapN\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:14:1:1)\tHakiymapK\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:15:1:1)\tHakiymapF\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:16:1:1)\tkariymN\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:17:1:1)\tkariymK\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:18:1:1)\tkariymFA\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:19:1:1)\traAkibN\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:20:1:1)\traAkibK\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:21:1:1)\traAkibFA\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:22:1:1)\tqaA}imN\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:23:1:1)\tqaA}imK\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:24:1:1)\tqaA}imFA\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:25:1:1)\tjadiydN\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:26:1:1)\tjadiydK\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:27:1:1)\tjadiydFA\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:28:1:1)\twaAsiEN\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:29:1:1)\twaAsiEK\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:30:1:1)\twaAsiEFA\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:31:1:1)\tkitaAbN\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:32:1:1)\tkitaAbK\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:33:1:1)\tkitaAbFA\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:34:1:1)\tTaAlibN\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:35:1:1)\tTaAlibK\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:36:1:1)\tTaAlibFA\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:37:1:1)\tmakotabN\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:38:1:1)\tmakotabK\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:39:1:1)\tmakotabFA\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:40:1:1)\t<inaA'N\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:41:1:1)\t<inaA'K\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:42:1:1)\t<inaA'F\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:43:1:1)\tmaA'N\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:44:1:1)\tmaA'K\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:45:1:1)\tmaA'F\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:46:1:1)\tra>osN\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:47:1:1)\tra>osK\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:48:1:1)\tra>osFA\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:49:1:1)\t$ayobN\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:50:1:1)\t$ayobK\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:51:1:1)\t$ayobFA\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:52:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:53:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:54:1:1)\trajulFA\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:55:1:1)\tnafosN\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:56:1:1)\tnafosK\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:57:1:1)\tnafosFA\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:58:1:1)\tyawomN\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:59:1:1)\tyawomK\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:60:1:1)\tyawomFA\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:61:1:1)\tkataba\tV\tSTEM|POS:V|PERF|LEM:kataba|ROOT:ktb|3MS\n(2:62:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(2:63:1:1)\tjaA'a\tV\tSTEM|POS:V|PERF|LEM:jaA'a|ROOT:jy'|3MS\n(2:64:1:1)\tHaDara\tV\tSTEM|POS:V|PERF|LEM:HaDara|ROOT:HDr|3MS\n(2:65:1:1)\tAmotala>a\tV\tSTEM|POS:V|PERF|LEM:Amotala>a|ROOT:ml'|3MS\n(2:66:1:1)\tA$otaEala\tV\tSTEM|POS:V|PERF|LEM:A$otaEala|ROOT:$El|3MS\n(2:67:1:1)\tEi$oruwna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:68:1:1)\tEi$oriyna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:69:1:1)\tfawoqa\tLOC\tSTEM|POS:LOC|LEM:fawoq|ROOT:fwq|M\n(2:70:1:1)\tEinoda\tLOC\tSTEM|POS:LOC|LEM:Einod|ROOT:End|M\n(2:71:1:1)\tyawoma\tT\tSTEM|POS:T|LEM:yawom|ROOT:ywm|M\n(2:72:1:1)\t>amosi\tT\tSTEM|POS:T|LEM:>amos|ROOT:'ms|M\n(2:73:1:1)\tnafosu\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:73:1:2)\thu\tPRON\tSUFFIX|PRON:3MS\n(2:74:1:1)\txamiysN\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:75:1:1)\txamiysK\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:76:1:1)\txamiysFA\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:77:1:1)\tyakuwnu\tV\tSTEM|POS:V|IMPF|LEM:kaAna|ROOT:kwn|3MS\n",
+        "context": {
+          "entities": [
+            {
+              "id": "zayd",
+              "name": "زيد",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "hind",
+              "name": "هند",
+              "gender": "feminine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "salim",
+              "name": "سالم",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "book",
+              "name": "كتاب",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "student",
+              "name": "طالب",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            },
+            {
+              "id": "desk",
+              "name": "المكتب",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "vessel",
+              "name": "الإناء",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "head",
+              "name": "الرأس",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            },
+            {
+              "id": "thursday",
+              "name": "الخميس",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "thing"
+            }
+          ],
+          "speaker": "zayd",
+          "addressee": "hind",
+          "deixis": [
+            {
+              "form": "هذا",
+              "entity_ids": [
+                "zayd"
+              ]
+            }
+          ],
+          "closed_reference_scope": true
+        }
+      },
+      "source_refs": [
+        "examples/awamil_agent/nominal.json",
+        "tests/test_io_gateway.py"
+      ],
+      "id": "awamil.analyze",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "awamil.analyze",
+          "input": {
+            "text": "زيدٌ حكيمٌ.",
+            "lexical_text": "# Authored teaching lexicon; not Quranic quotations and not an evaluation gold.\n# Only lexical premises. CASE/MOOD labels, dependencies and answers are absent.\nLOCATION\tFORM\tTAG\tFEATURES\n(2:1:1:1)\tzayodN\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:2:1:1)\tzayodK\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:3:1:1)\tzayodFA\tPN\tSTEM|POS:PN|LEM:zayod|ROOT:zyd|MS\n(2:4:1:1)\thinodN\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:5:1:1)\thinodK\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:6:1:1)\thinodFA\tPN\tSTEM|POS:PN|LEM:hinod|ROOT:hnd|FS\n(2:7:1:1)\tsaAlimN\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:8:1:1)\tsaAlimK\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:9:1:1)\tsaAlimFA\tPN\tSTEM|POS:PN|LEM:saAlim|ROOT:slm|MS\n(2:10:1:1)\tHakiymN\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:11:1:1)\tHakiymK\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:12:1:1)\tHakiymFA\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:13:1:1)\tHakiymapN\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:14:1:1)\tHakiymapK\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:15:1:1)\tHakiymapF\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:16:1:1)\tkariymN\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:17:1:1)\tkariymK\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:18:1:1)\tkariymFA\tADJ\tSTEM|POS:ADJ|LEM:kariym|ROOT:krm|MS\n(2:19:1:1)\traAkibN\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:20:1:1)\traAkibK\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:21:1:1)\traAkibFA\tADJ\tSTEM|POS:ADJ|LEM:raAkib|ROOT:rkb|MS\n(2:22:1:1)\tqaA}imN\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:23:1:1)\tqaA}imK\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:24:1:1)\tqaA}imFA\tADJ\tSTEM|POS:ADJ|LEM:qaA}im|ROOT:qwm|MS\n(2:25:1:1)\tjadiydN\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:26:1:1)\tjadiydK\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:27:1:1)\tjadiydFA\tADJ\tSTEM|POS:ADJ|LEM:jadiyd|ROOT:jdd|MS\n(2:28:1:1)\twaAsiEN\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:29:1:1)\twaAsiEK\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:30:1:1)\twaAsiEFA\tADJ\tSTEM|POS:ADJ|LEM:waAsiE|ROOT:wsE|MS\n(2:31:1:1)\tkitaAbN\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:32:1:1)\tkitaAbK\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:33:1:1)\tkitaAbFA\tN\tSTEM|POS:N|LEM:kitaAb|ROOT:ktb|MS\n(2:34:1:1)\tTaAlibN\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:35:1:1)\tTaAlibK\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:36:1:1)\tTaAlibFA\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MS\n(2:37:1:1)\tmakotabN\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:38:1:1)\tmakotabK\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:39:1:1)\tmakotabFA\tN\tSTEM|POS:N|LEM:makotab|ROOT:ktb|MS\n(2:40:1:1)\t<inaA'N\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:41:1:1)\t<inaA'K\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:42:1:1)\t<inaA'F\tN\tSTEM|POS:N|LEM:<inaA'|ROOT:'ny|MS\n(2:43:1:1)\tmaA'N\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:44:1:1)\tmaA'K\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:45:1:1)\tmaA'F\tN\tSTEM|POS:N|LEM:maA'|ROOT:mwh|MS\n(2:46:1:1)\tra>osN\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:47:1:1)\tra>osK\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:48:1:1)\tra>osFA\tN\tSTEM|POS:N|LEM:ra>os|ROOT:r's|MS\n(2:49:1:1)\t$ayobN\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:50:1:1)\t$ayobK\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:51:1:1)\t$ayobFA\tN\tSTEM|POS:N|LEM:$ayob|ROOT:$yb|MS\n(2:52:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:53:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:54:1:1)\trajulFA\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:55:1:1)\tnafosN\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:56:1:1)\tnafosK\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:57:1:1)\tnafosFA\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:58:1:1)\tyawomN\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:59:1:1)\tyawomK\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:60:1:1)\tyawomFA\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|MS\n(2:61:1:1)\tkataba\tV\tSTEM|POS:V|PERF|LEM:kataba|ROOT:ktb|3MS\n(2:62:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(2:63:1:1)\tjaA'a\tV\tSTEM|POS:V|PERF|LEM:jaA'a|ROOT:jy'|3MS\n(2:64:1:1)\tHaDara\tV\tSTEM|POS:V|PERF|LEM:HaDara|ROOT:HDr|3MS\n(2:65:1:1)\tAmotala>a\tV\tSTEM|POS:V|PERF|LEM:Amotala>a|ROOT:ml'|3MS\n(2:66:1:1)\tA$otaEala\tV\tSTEM|POS:V|PERF|LEM:A$otaEala|ROOT:$El|3MS\n(2:67:1:1)\tEi$oruwna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:68:1:1)\tEi$oriyna\tN\tSTEM|POS:N|LEM:Ei$oruwn|ROOT:E$r|MP\n(2:69:1:1)\tfawoqa\tLOC\tSTEM|POS:LOC|LEM:fawoq|ROOT:fwq|M\n(2:70:1:1)\tEinoda\tLOC\tSTEM|POS:LOC|LEM:Einod|ROOT:End|M\n(2:71:1:1)\tyawoma\tT\tSTEM|POS:T|LEM:yawom|ROOT:ywm|M\n(2:72:1:1)\t>amosi\tT\tSTEM|POS:T|LEM:>amos|ROOT:'ms|M\n(2:73:1:1)\tnafosu\tN\tSTEM|POS:N|LEM:nafos|ROOT:nfs|FS\n(2:73:1:2)\thu\tPRON\tSUFFIX|PRON:3MS\n(2:74:1:1)\txamiysN\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:75:1:1)\txamiysK\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:76:1:1)\txamiysFA\tN\tSTEM|POS:N|LEM:xamiys|ROOT:xms|MS\n(2:77:1:1)\tyakuwnu\tV\tSTEM|POS:V|IMPF|LEM:kaAna|ROOT:kwn|3MS\n",
+            "context": {
+              "entities": [
+                {
+                  "id": "zayd",
+                  "name": "زيد",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "hind",
+                  "name": "هند",
+                  "gender": "feminine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "salim",
+                  "name": "سالم",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "book",
+                  "name": "كتاب",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "student",
+                  "name": "طالب",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                },
+                {
+                  "id": "desk",
+                  "name": "المكتب",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "vessel",
+                  "name": "الإناء",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "head",
+                  "name": "الرأس",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                },
+                {
+                  "id": "thursday",
+                  "name": "الخميس",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "thing"
+                }
+              ],
+              "speaker": "zayd",
+              "addressee": "hind",
+              "deixis": [
+                {
+                  "form": "هذا",
+                  "entity_ids": [
+                    "zayd"
+                  ]
+                }
+              ],
+              "closed_reference_scope": true
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/awamil_agent/nominal.json": "d92b24f73c7da81004a678165a5f30df4542fa618d693e463c0eeeb312c39a4d",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "awamil.check",
+      "arguments": {
+        "factor_id": "nabt:001",
+        "assignments": {
+          "0": 0,
+          "1": 1
+        }
+      },
+      "source_refs": [
+        "examples/awamil_agent/case.json",
+        "tests/test_io_gateway.py"
+      ],
+      "id": "awamil.check",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "awamil.check",
+          "input": {
+            "factor_id": "nabt:001",
+            "assignments": {
+              "0": 0,
+              "1": 1
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/awamil_agent/case.json": "791ed4bc79166195609140fe36f4e4988cea740009970b46808d3ee1742e9f3b",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "awamil.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_retrieval_uses_all_installed_owners"
+      ],
+      "id": "awamil.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "awamil.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "ayat.read",
+      "arguments": {
+        "text": "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنْتُمْ بِدَيْنٍ إِلَى أَجَلٍ مُسَمًّى فَاكْتُبُوهُ وَلْيَكْتُبْ بَيْنَكُمْ كَاتِبٌ بِالْعَدْلِ وَلَا يَأْبَ كَاتِبٌ أَنْ يَكْتُبَ كَمَا عَلَّمَهُ اللَّهُ فَلْيَكْتُبْ وَلْيُمْلِلِ الَّذِي عَلَيْهِ الْحَقُّ وَلْيَتَّقِ اللَّهَ رَبَّهُ وَلَا يَبْخَسْ مِنْهُ شَيْئًا فَإِنْ كَانَ الَّذِي عَلَيْهِ الْحَقُّ سَفِيهًا أَوْ ضَعِيفًا أَوْ لَا يَسْتَطِيعُ أَنْ يُمِلَّ هُوَ فَلْيُمْلِلْ وَلِيُّهُ بِالْعَدْلِ وَاسْتَشْهِدُوا شَهِيدَيْنِ مِنْ رِجَالِكُمْ فَإِنْ لَمْ يَكُونَا رَجُلَيْنِ فَرَجُلٌ وَامْرَأَتَانِ مِمَّنْ تَرْضَوْنَ مِنَ الشُّهَدَاءِ أَنْ تَضِلَّ إِحْدَاهُمَا فَتُذَكِّرَ إِحْدَاهُمَا الْأُخْرَى وَلَا يَأْبَ الشُّهَدَاءُ إِذَا مَا دُعُوا وَلَا تَسْأَمُوا أَنْ تَكْتُبُوهُ صَغِيرًا أَوْ كَبِيرًا إِلَى أَجَلِهِ ذَلِكُمْ أَقْسَطُ عِنْدَ اللَّهِ وَأَقْوَمُ لِلشَّهَادَةِ وَأَدْنَى أَلَّا تَرْتَابُوا إِلَّا أَنْ تَكُونَ تِجَارَةً حَاضِرَةً تُدِيرُونَهَا بَيْنَكُمْ فَلَيْسَ عَلَيْكُمْ جُنَاحٌ أَلَّا تَكْتُبُوهَا وَأَشْهِدُوا إِذَا تَبَايَعْتُمْ وَلَا يُضَارَّ كَاتِبٌ وَلَا شَهِيدٌ وَإِنْ تَفْعَلُوا فَإِنَّهُ فُسُوقٌ بِكُمْ وَاتَّقُوا اللَّهَ وَيُعَلِّمُكُمُ اللَّهُ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ"
+      },
+      "source_refs": [
+        "examples/io_gateway/ayat_al_dayn.json"
+      ],
+      "id": "ayat.read",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "ayat.read",
+          "input": {
+            "text": "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنْتُمْ بِدَيْنٍ إِلَى أَجَلٍ مُسَمًّى فَاكْتُبُوهُ وَلْيَكْتُبْ بَيْنَكُمْ كَاتِبٌ بِالْعَدْلِ وَلَا يَأْبَ كَاتِبٌ أَنْ يَكْتُبَ كَمَا عَلَّمَهُ اللَّهُ فَلْيَكْتُبْ وَلْيُمْلِلِ الَّذِي عَلَيْهِ الْحَقُّ وَلْيَتَّقِ اللَّهَ رَبَّهُ وَلَا يَبْخَسْ مِنْهُ شَيْئًا فَإِنْ كَانَ الَّذِي عَلَيْهِ الْحَقُّ سَفِيهًا أَوْ ضَعِيفًا أَوْ لَا يَسْتَطِيعُ أَنْ يُمِلَّ هُوَ فَلْيُمْلِلْ وَلِيُّهُ بِالْعَدْلِ وَاسْتَشْهِدُوا شَهِيدَيْنِ مِنْ رِجَالِكُمْ فَإِنْ لَمْ يَكُونَا رَجُلَيْنِ فَرَجُلٌ وَامْرَأَتَانِ مِمَّنْ تَرْضَوْنَ مِنَ الشُّهَدَاءِ أَنْ تَضِلَّ إِحْدَاهُمَا فَتُذَكِّرَ إِحْدَاهُمَا الْأُخْرَى وَلَا يَأْبَ الشُّهَدَاءُ إِذَا مَا دُعُوا وَلَا تَسْأَمُوا أَنْ تَكْتُبُوهُ صَغِيرًا أَوْ كَبِيرًا إِلَى أَجَلِهِ ذَلِكُمْ أَقْسَطُ عِنْدَ اللَّهِ وَأَقْوَمُ لِلشَّهَادَةِ وَأَدْنَى أَلَّا تَرْتَابُوا إِلَّا أَنْ تَكُونَ تِجَارَةً حَاضِرَةً تُدِيرُونَهَا بَيْنَكُمْ فَلَيْسَ عَلَيْكُمْ جُنَاحٌ أَلَّا تَكْتُبُوهَا وَأَشْهِدُوا إِذَا تَبَايَعْتُمْ وَلَا يُضَارَّ كَاتِبٌ وَلَا شَهِيدٌ وَإِنْ تَفْعَلُوا فَإِنَّهُ فُسُوقٌ بِكُمْ وَاتَّقُوا اللَّهَ وَيُعَلِّمُكُمُ اللَّهُ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/ayat_al_dayn.json": "a32cdabf2841d4909b2c30bac6b67f8f276a26ad9f852db68f5fc0d375947531"
+      }
+    },
+    {
+      "operation": "cognitive.lesson",
+      "arguments": {
+        "lesson": {
+          "schema": "ntl.minimum-course.v2",
+          "action": "teach",
+          "unit": "experiment"
+        }
+      },
+      "source_refs": [
+        "examples/io_gateway/ntl_minimum_trial.json"
+      ],
+      "id": "cognitive.lesson",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "cognitive.lesson",
+          "input": {
+            "lesson": {
+              "schema": "ntl.minimum-course.v2",
+              "action": "teach",
+              "unit": "experiment"
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/ntl_minimum_trial.json": "8c13ac2c3d7115bc9b980ed0b666978191b37815ea7f76463170dcd64f1a656f"
+      }
+    },
+    {
+      "operation": "cognitive.orchestrate",
+      "arguments": {
+        "text": "الرَّجُلُ حَكِيمٌ.",
+        "lexical_text": "# Authored teaching lexicon; not Quranic quotations and not an evaluation gold.\n# Only lexical premises. CASE/MOOD labels, dependencies and answers are absent.\nLOCATION\tFORM\tTAG\tFEATURES\n(2:10:1:1)\tHakiymN\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:11:1:1)\tHakiymK\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:12:1:1)\tHakiymFA\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:13:1:1)\tHakiymapN\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:14:1:1)\tHakiymapK\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:15:1:1)\tHakiymapF\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:52:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:53:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:54:1:1)\trajulFA\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n",
+        "context": {
+          "entities": [
+            {
+              "id": "man",
+              "name": "الرَّجُلُ",
+              "gender": "masculine",
+              "number": "singular",
+              "kind": "person"
+            }
+          ],
+          "closed_reference_scope": true
+        },
+        "source_id": "article_bridge"
+      },
+      "source_refs": [
+        "examples/io_gateway/article_orchestration.json"
+      ],
+      "id": "cognitive.orchestrate",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "cognitive.orchestrate",
+          "input": {
+            "text": "الرَّجُلُ حَكِيمٌ.",
+            "lexical_text": "# Authored teaching lexicon; not Quranic quotations and not an evaluation gold.\n# Only lexical premises. CASE/MOOD labels, dependencies and answers are absent.\nLOCATION\tFORM\tTAG\tFEATURES\n(2:10:1:1)\tHakiymN\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:11:1:1)\tHakiymK\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:12:1:1)\tHakiymFA\tADJ\tSTEM|POS:ADJ|LEM:Hakiym|ROOT:Hkm|MS\n(2:13:1:1)\tHakiymapN\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:14:1:1)\tHakiymapK\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:15:1:1)\tHakiymapF\tADJ\tSTEM|POS:ADJ|LEM:Hakiymap|ROOT:Hkm|FS\n(2:52:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:53:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n(2:54:1:1)\trajulFA\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS\n",
+            "context": {
+              "entities": [
+                {
+                  "id": "man",
+                  "name": "الرَّجُلُ",
+                  "gender": "masculine",
+                  "number": "singular",
+                  "kind": "person"
+                }
+              ],
+              "closed_reference_scope": true
+            },
+            "source_id": "article_bridge"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/article_orchestration.json": "a28df91a68e1f95d8c9ff2324aa3f3c95290be26f6b57f88afffc2b81d3b3712"
+      }
+    },
+    {
+      "operation": "composition.analyze",
+      "arguments": {
+        "schema": "nabt.scoped-composition.request.v1",
+        "profile": "arithmetic",
+        "text": "2+3×4=14"
+      },
+      "source_refs": [
+        "examples/io_gateway/composition_arithmetic.json"
+      ],
+      "id": "composition.analyze",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "composition.analyze",
+          "input": {
+            "schema": "nabt.scoped-composition.request.v1",
+            "profile": "arithmetic",
+            "text": "2+3×4=14"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/composition_arithmetic.json": "30d0ad56a6af409a8b5a307c9c782bf8dd968bf8746439a91c58a54b2cd33264"
+      }
+    },
+    {
+      "operation": "concept.matrix",
+      "arguments": {
+        "version": 1
+      },
+      "source_refs": [
+        "examples/io_gateway/shared_rags.json"
+      ],
+      "id": "concept.matrix",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "concept.matrix",
+          "input": {
+            "version": 1
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/shared_rags.json": "22f0ce6cf333c623555716fda4c1421a30e2c91c062f43a7c3fd31a4527022c5"
+      }
+    },
+    {
+      "operation": "concept.view",
+      "arguments": {
+        "kind": "cardinal",
+        "value": 10,
+        "view": "mafhum",
+        "domain": "usul"
+      },
+      "source_refs": [
+        "examples/io_gateway/shared_cardinal.json"
+      ],
+      "id": "concept.view",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "concept.view",
+          "input": {
+            "kind": "cardinal",
+            "value": 10,
+            "view": "mafhum",
+            "domain": "usul"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/shared_cardinal.json": "af4cc2f4864ceb4486793386443740a894118e6f4f60aaac5a32054e31813a24"
+      }
+    },
+    {
+      "operation": "forward",
+      "arguments": {
+        "text": "كُتِبَ"
+      },
+      "source_refs": [
+        "examples/io_gateway/ntp_forward.json"
+      ],
+      "id": "forward",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "forward",
+          "input": {
+            "text": "كُتِبَ"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/ntp_forward.json": "0fd2a6c28e40e6e5173fd747cd0c821a14f856847ec8cc4995444ee24b505e2d"
+      }
+    },
+    {
+      "operation": "grammar.route",
+      "arguments": {
+        "query": "اسم",
+        "frames": {},
+        "budget": 0
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_readers_keep_their_original_nonpromotion_fields"
+      ],
+      "id": "grammar.route",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "grammar.route",
+          "input": {
+            "query": "اسم",
+            "frames": {},
+            "budget": 0
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "grammar.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_retrieval_uses_all_installed_owners"
+      ],
+      "id": "grammar.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "grammar.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "irab.analyze",
+      "arguments": {
+        "text": "لَمْ يَكْتُبُوا",
+        "lexical_text": "# Authored format illustration, not a quotation or extract from QAC.\n# Training labels for case/mood are deliberately irrelevant to prediction.\nLOCATION\tFORM\tTAG\tFEATURES\n(1:1:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|NOM\n(1:2:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|GEN\n(1:3:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(1:4:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MP\n(1:4:1:2)\twna\tPRON\tSUFFIX|PRON:3MP\n(1:5:1:1)\tyadoEuw\tV\tSTEM|POS:V|IMPF|LEM:daEaA|ROOT:dEw|3MS\n(1:6:1:1)\tTaAlibaAni\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MD|NOM\n(1:7:1:1)\tkaAtibaAtN\tN\tSTEM|POS:N|LEM:kaAtibap|ROOT:ktb|FP|NOM\n(1:8:1:1)\t>aboyaAtN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MP|NOM\n(1:9:1:1)\tbayotN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MS|NOM\n(1:10:1:1)\tyakotubo\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3FP\n(1:10:1:2)\tna\tPRON\tSUFFIX|PRON:3FP\n(1:11:1:1)\tnuwnN\tN\tSTEM|POS:N|LEM:nuwn|ROOT:nwn|M|NOM\n",
+        "query": "المجزومات حذف النون",
+        "domain": "jazm"
+      },
+      "source_refs": [
+        "examples/irab_agent/jussive.json",
+        "tests/test_io_gateway.py"
+      ],
+      "id": "irab.analyze",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "irab.analyze",
+          "input": {
+            "text": "لَمْ يَكْتُبُوا",
+            "lexical_text": "# Authored format illustration, not a quotation or extract from QAC.\n# Training labels for case/mood are deliberately irrelevant to prediction.\nLOCATION\tFORM\tTAG\tFEATURES\n(1:1:1:1)\trajulN\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|NOM\n(1:2:1:1)\trajulK\tN\tSTEM|POS:N|LEM:rajul|ROOT:rjl|MS|GEN\n(1:3:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MS\n(1:4:1:1)\tyakotubu\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3MP\n(1:4:1:2)\twna\tPRON\tSUFFIX|PRON:3MP\n(1:5:1:1)\tyadoEuw\tV\tSTEM|POS:V|IMPF|LEM:daEaA|ROOT:dEw|3MS\n(1:6:1:1)\tTaAlibaAni\tN\tSTEM|POS:N|LEM:TaAlib|ROOT:Tlb|MD|NOM\n(1:7:1:1)\tkaAtibaAtN\tN\tSTEM|POS:N|LEM:kaAtibap|ROOT:ktb|FP|NOM\n(1:8:1:1)\t>aboyaAtN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MP|NOM\n(1:9:1:1)\tbayotN\tN\tSTEM|POS:N|LEM:bayot|ROOT:byt|MS|NOM\n(1:10:1:1)\tyakotubo\tV\tSTEM|POS:V|IMPF|LEM:kataba|ROOT:ktb|3FP\n(1:10:1:2)\tna\tPRON\tSUFFIX|PRON:3FP\n(1:11:1:1)\tnuwnN\tN\tSTEM|POS:N|LEM:nuwn|ROOT:nwn|M|NOM\n",
+            "query": "المجزومات حذف النون",
+            "domain": "jazm"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/irab_agent/jussive.json": "8783242dcec33fbcdb33e575e9505bbd11bcd6feba05e262adf6922497cffe77",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "irab.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_retrieval_uses_all_installed_owners"
+      ],
+      "id": "irab.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "irab.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "lexical.assess",
+      "arguments": {
+        "entry": "قلم",
+        "target": [
+          "الذي يكتب به"
+        ]
+      },
+      "source_refs": [
+        "examples/io_gateway/lexical_ontolex.json",
+        "tools/grammar_catalog/gateway_routes.py"
+      ],
+      "id": "lexical.assess",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "lexical.assess",
+          "input": {
+            "entry": "قلم",
+            "target": [
+              "الذي يكتب به"
+            ]
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/lexical_ontolex.json": "ea95c4c4477c14c1676d0a2f98fec703e35d9e556daf830582400682a86bd488",
+        "tools/grammar_catalog/gateway_routes.py": "f2f626cc10a8120bb5a38cbdb2a4f1be0da5417bbf22a87e4648d8295a2532c4"
+      }
+    },
+    {
+      "operation": "lexical.ontolex",
+      "arguments": {
+        "entry": "قلم",
+        "target": [
+          "الذي يكتب به"
+        ]
+      },
+      "source_refs": [
+        "examples/io_gateway/lexical_ontolex.json"
+      ],
+      "id": "lexical.ontolex",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "lexical.ontolex",
+          "input": {
+            "entry": "قلم",
+            "target": [
+              "الذي يكتب به"
+            ]
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/lexical_ontolex.json": "ea95c4c4477c14c1676d0a2f98fec703e35d9e556daf830582400682a86bd488"
+      }
+    },
+    {
+      "operation": "mantuq.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_retrieval_uses_all_installed_owners"
+      ],
+      "id": "mantuq.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "mantuq.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "mantuq.source",
+      "arguments": {
+        "source": "سالم هو سبب.\nسالم هو شرط.\nليس سالم هو مانع.\nإذا سالم هو سبب و سالم هو شرط و ليس سالم هو مانع فإن سالم هو نتيجة.\n",
+        "query": "هل سالم هو نتيجة؟\n",
+        "plan": {
+          "schema": "nabt.mantuq-source-plan.v1",
+          "policy_id": "guarded_cause",
+          "requirements": [
+            {
+              "slot": "cause",
+              "atom": {
+                "predicate": "سبب",
+                "arguments": [
+                  "سالم"
+                ],
+                "positive": true
+              }
+            },
+            {
+              "slot": "condition",
+              "atom": {
+                "predicate": "شرط",
+                "arguments": [
+                  "سالم"
+                ],
+                "positive": true
+              }
+            },
+            {
+              "slot": "blockerAbsence",
+              "atom": {
+                "predicate": "مانع",
+                "arguments": [
+                  "سالم"
+                ],
+                "positive": false
+              }
+            }
+          ],
+          "bridge_clause": "c3"
+        },
+        "source_id": "fixture",
+        "scope": "s",
+        "context": "speaker=salim",
+        "time": "t1"
+      },
+      "source_refs": [
+        "evidence/mantuq_source_fold_v1/acceptance_contract.json",
+        "tests/test_io_gateway.py::NativeSourceAdmission.test_mantuq_clean_withdrawn_blocked_and_conflicted_source"
+      ],
+      "id": "mantuq.source",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "mantuq.source",
+          "input": {
+            "source": "سالم هو سبب.\nسالم هو شرط.\nليس سالم هو مانع.\nإذا سالم هو سبب و سالم هو شرط و ليس سالم هو مانع فإن سالم هو نتيجة.\n",
+            "query": "هل سالم هو نتيجة؟\n",
+            "plan": {
+              "schema": "nabt.mantuq-source-plan.v1",
+              "policy_id": "guarded_cause",
+              "requirements": [
+                {
+                  "slot": "cause",
+                  "atom": {
+                    "predicate": "سبب",
+                    "arguments": [
+                      "سالم"
+                    ],
+                    "positive": true
+                  }
+                },
+                {
+                  "slot": "condition",
+                  "atom": {
+                    "predicate": "شرط",
+                    "arguments": [
+                      "سالم"
+                    ],
+                    "positive": true
+                  }
+                },
+                {
+                  "slot": "blockerAbsence",
+                  "atom": {
+                    "predicate": "مانع",
+                    "arguments": [
+                      "سالم"
+                    ],
+                    "positive": false
+                  }
+                }
+              ],
+              "bridge_clause": "c3"
+            },
+            "source_id": "fixture",
+            "scope": "s",
+            "context": "speaker=salim",
+            "time": "t1"
+          }
+        }
+      },
+      "source_sha256": {
+        "evidence/mantuq_source_fold_v1/acceptance_contract.json": "2fa2dddc10ede163ffbd8b2bbbdeb0c6e3a28c47024a9d6d9849b07ee486eaa4",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "neural.align",
+      "arguments": {
+        "text": "أمسك الكاتب القلم ليخط رسالته ثم ألقى المقامر القلم في الميسر",
+        "source_id": "context-demo"
+      },
+      "source_refs": [
+        "examples/io_gateway/contextual_alignment.json"
+      ],
+      "id": "neural.align",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "neural.align",
+          "input": {
+            "text": "أمسك الكاتب القلم ليخط رسالته ثم ألقى المقامر القلم في الميسر",
+            "source_id": "context-demo"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/contextual_alignment.json": "67134de9a9f90c05e222ba89868a6638fb509e446376b813bbb52fc34ddc9e12"
+      }
+    },
+    {
+      "operation": "neural.graph",
+      "arguments": {
+        "text": "كتب الطالب بالقلم ثم وضع القلم قرب الورقة",
+        "source_id": "cognitive-example:1"
+      },
+      "source_refs": [
+        "examples/io_gateway/cognitive_graph.json"
+      ],
+      "id": "neural.graph",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "neural.graph",
+          "input": {
+            "text": "كتب الطالب بالقلم ثم وضع القلم قرب الورقة",
+            "source_id": "cognitive-example:1"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/cognitive_graph.json": "96974a88b42351ce60af6dbe204ea222d08f5cc8edfa0976f5ec721b9452490f"
+      }
+    },
+    {
+      "operation": "neural.propose",
+      "arguments": {
+        "text": "قُمْتُ"
+      },
+      "source_refs": [
+        "examples/io_gateway/shared_neural.json"
+      ],
+      "id": "neural.propose",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "neural.propose",
+          "input": {
+            "text": "قُمْتُ"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/shared_neural.json": "9a4fc4c2acbe98bd8ae3633168c5d66923f12beb3607af798fa981b61952a538"
+      }
+    },
+    {
+      "operation": "operation",
+      "arguments": {
+        "schema": "nabt.operation-rag.request.v1",
+        "query": "قارن «كَتَبَ» و«كُتِبَ» و«قُمْتُ» و«قُمْتَ» و«قُمْتِ»",
+        "limit": 3
+      },
+      "source_refs": [
+        "examples/io_gateway/contrast.json"
+      ],
+      "id": "operation",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "operation",
+          "input": {
+            "schema": "nabt.operation-rag.request.v1",
+            "query": "قارن «كَتَبَ» و«كُتِبَ» و«قُمْتُ» و«قُمْتَ» و«قُمْتِ»",
+            "limit": 3
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/contrast.json": "ed1e2d4a0e6db739ecd4700e3b70f1cc176f1392a77da88ad432dd5045ff4c3a"
+      }
+    },
+    {
+      "operation": "relations.analyze",
+      "arguments": {
+        "text": "قطع الولد التفاحة بالسكين"
+      },
+      "source_refs": [
+        "examples/io_gateway/literal_event_roles.json"
+      ],
+      "id": "relations.analyze",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "relations.analyze",
+          "input": {
+            "text": "قطع الولد التفاحة بالسكين"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/literal_event_roles.json": "3174c54d5f471ce33277334cce9ce3d6a82306d61aa61555a9bc9ca19b1a1561"
+      }
+    },
+    {
+      "operation": "relations.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tools/grammar_catalog/gateway_routes.py",
+        "docs/RELATIONAL_RAG_V1_AR.md"
+      ],
+      "id": "relations.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "relations.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tools/grammar_catalog/gateway_routes.py": "f2f626cc10a8120bb5a38cbdb2a4f1be0da5417bbf22a87e4648d8295a2532c4",
+        "docs/RELATIONAL_RAG_V1_AR.md": "3b20dab8e146970017d73083e36a19e64c5182db61a50f6ee6185d173a33277a"
+      }
+    },
+    {
+      "operation": "sources.seal",
+      "arguments": {
+        "operation": "verify"
+      },
+      "source_refs": [
+        "tools/lexical_training/source_seal.py",
+        "tools/grammar_catalog/gateway_routes.py"
+      ],
+      "id": "sources.seal",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "sources.seal",
+          "input": {
+            "operation": "verify"
+          }
+        }
+      },
+      "source_sha256": {
+        "tools/lexical_training/source_seal.py": "adbb168d3ed76d2387bc2cad6d670657b66f837b4caa9c9c720642ac22fb2b39",
+        "tools/grammar_catalog/gateway_routes.py": "f2f626cc10a8120bb5a38cbdb2a4f1be0da5417bbf22a87e4648d8295a2532c4"
+      }
+    },
+    {
+      "operation": "text.read",
+      "arguments": {
+        "text": "يا أهل القرية، افتحوا الباب",
+        "licensed_speech": {
+          "withdraw": [
+            "sign/0"
+          ]
+        }
+      },
+      "source_refs": [
+        "examples/io_gateway/partial_speech.json"
+      ],
+      "id": "text.read",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "text.read",
+          "input": {
+            "text": "يا أهل القرية، افتحوا الباب",
+            "licensed_speech": {
+              "withdraw": [
+                "sign/0"
+              ]
+            }
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/partial_speech.json": "1d8767a5373a089b656a3d690f243ded3ffcb99852eb2d86a6762c6449d19107"
+      }
+    },
+    {
+      "operation": "think",
+      "arguments": {
+        "text": "زيد حكيم"
+      },
+      "source_refs": [
+        "examples/io_gateway/ntp_read.json"
+      ],
+      "id": "think",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "think",
+          "input": {
+            "text": "زيد حكيم"
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/io_gateway/ntp_read.json": "e1a6bb1a5da5db1a736d209dcc0804d99b5d65a46cd1a9f7571eb9e50c3ede18"
+      }
+    },
+    {
+      "operation": "units.run",
+      "arguments": {
+        "op": "compose",
+        "parts": [
+          "كَ",
+          "ا",
+          "تِبُ"
+        ],
+        "separators": [
+          "",
+          ""
+        ]
+      },
+      "source_refs": [
+        "examples/unit_composition/long_vowel.json",
+        "tests/test_io_gateway.py"
+      ],
+      "id": "units.run",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "units.run",
+          "input": {
+            "op": "compose",
+            "parts": [
+              "كَ",
+              "ا",
+              "تِبُ"
+            ],
+            "separators": [
+              "",
+              ""
+            ]
+          }
+        }
+      },
+      "source_sha256": {
+        "examples/unit_composition/long_vowel.json": "90edff1e78d8331068e1424afb1ca8b2c56194d166e18676bf382dff7af05925",
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    },
+    {
+      "operation": "units.search",
+      "arguments": {
+        "query": "اسم الفاعل",
+        "limit": 2
+      },
+      "source_refs": [
+        "tests/test_io_gateway.py::InstalledAdapters.test_retrieval_uses_all_installed_owners"
+      ],
+      "id": "units.search",
+      "request": {
+        "schema": "nabt.io.request.v1",
+        "route": "ntp",
+        "payload": {
+          "operation": "units.search",
+          "input": {
+            "query": "اسم الفاعل",
+            "limit": 2
+          }
+        }
+      },
+      "source_sha256": {
+        "tests/test_io_gateway.py": "e2584636063266ea6383e649d2405172290c1c42f14e178ecad56f2406eb51d9"
+      }
+    }
+  ]
+}

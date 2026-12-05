@@ -1,0 +1,42 @@
+name: Licensed agent runtime
+
+on:
+  pull_request:
+    paths:
+      - 'tools/agent_runtime/**'
+      - 'tests/test_agent_*.py'
+      - 'examples/agent_runtime/**'
+      - 'tools/entropy_framework/registry.json'
+      - 'integrations/agent_runtime.mk'
+      - '.github/workflows/agent-runtime.yml'
+  push:
+    paths:
+      - 'tools/agent_runtime/**'
+      - 'tests/test_agent_*.py'
+      - 'examples/agent_runtime/**'
+      - 'tools/entropy_framework/registry.json'
+      - 'integrations/agent_runtime.mk'
+      - '.github/workflows/agent-runtime.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application-boundaries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Persistent tasks, evidence, proposal and local HTTP contracts
+        run: make agent-runtime-check
+      - name: Fresh external I/O acceptance (UTF transport needs no native reader)
+        env:
+          PYTHONPATH: src:.
+          NABT_AGENT_LIVE_TESTS: '1'
+        run: python -m unittest tests.test_agent_gateway_client -v

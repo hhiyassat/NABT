@@ -6,3 +6,4 @@ include integrations/grammar_catalog.mk
 include integrations/io_gateway.mk
 include integrations/opencyc_slice.mk
 include integrations/mashru_transfer.mk
+include integrations/agent_runtime.mk
