@@ -1,0 +1,420 @@
+{
+  "assessment": {
+    "cases": [
+      {
+        "case": "attribute-stream-11",
+        "condition": "new_source",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "attribute-stream-8",
+        "condition": "missing",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "attribute-ice-19",
+        "condition": "transfer",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "attribute-library-21",
+        "condition": "contrast",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "attribute-ice_reports-19",
+        "condition": "conflict",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "attribute-stream_no_report-11",
+        "condition": "withdrawal",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "attribute-ice_no_phase-19",
+        "condition": "irrelevant_withdrawal",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-stream-11",
+        "condition": "new_source",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-stream-9",
+        "condition": "missing",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": true,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-ice-19",
+        "condition": "transfer",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-library-21",
+        "condition": "contrast",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-stream_dispute-11",
+        "condition": "conflict",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-ice_no_phase-19",
+        "condition": "withdrawal",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-stream_duplicate-11",
+        "condition": "corroboration",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "observe-stream_reports-11",
+        "condition": "irrelevant_conflict",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-stream-11",
+        "condition": "new_source",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-stream-9",
+        "condition": "missing",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": true,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-ice-19",
+        "condition": "transfer",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-library-24",
+        "condition": "contrast",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-ice_dispute-19",
+        "condition": "conflict",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-stream_no_obs-11",
+        "condition": "withdrawal",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-stream_no_report-11",
+        "condition": "irrelevant_withdrawal",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      },
+      {
+        "case": "change-library_gap-24",
+        "condition": "missing_start",
+        "decision": true,
+        "owner": true,
+        "scoped_baseline": false,
+        "trained": true,
+        "value": true,
+        "witness_ids": true,
+        "zero": false
+      }
+    ],
+    "required_conditions": [
+      "conflict",
+      "contrast",
+      "missing",
+      "new_source",
+      "transfer",
+      "withdrawal"
+    ],
+    "skills": {
+      "attribute": {
+        "conditions": [
+          "conflict",
+          "contrast",
+          "irrelevant_withdrawal",
+          "missing",
+          "new_source",
+          "transfer",
+          "withdrawal"
+        ],
+        "decision": 7,
+        "owner": 7,
+        "scoped_baseline": 0,
+        "state": "MEETS_LOCAL_TRANSFER_GATE",
+        "total": 7,
+        "trained": 7,
+        "value": 7,
+        "witness_ids": 7,
+        "zero": 0
+      },
+      "change": {
+        "conditions": [
+          "conflict",
+          "contrast",
+          "irrelevant_withdrawal",
+          "missing",
+          "missing_start",
+          "new_source",
+          "transfer",
+          "withdrawal"
+        ],
+        "decision": 8,
+        "owner": 8,
+        "scoped_baseline": 1,
+        "state": "MEETS_LOCAL_TRANSFER_GATE",
+        "total": 8,
+        "trained": 8,
+        "value": 8,
+        "witness_ids": 8,
+        "zero": 0
+      },
+      "observe": {
+        "conditions": [
+          "conflict",
+          "contrast",
+          "corroboration",
+          "irrelevant_conflict",
+          "missing",
+          "new_source",
+          "transfer",
+          "withdrawal"
+        ],
+        "decision": 8,
+        "owner": 8,
+        "scoped_baseline": 1,
+        "state": "MEETS_LOCAL_TRANSFER_GATE",
+        "total": 8,
+        "trained": 8,
+        "value": 8,
+        "witness_ids": 8,
+        "zero": 0
+      }
+    }
+  },
+  "model_sha256": "8559bc109cc6711052d2574b9281b31fa6abe13c8496ba2d1e61ccc15b5c30e6",
+  "stages": [
+    {
+      "action": "CORRECT_AND_REPLAY",
+      "after": 13,
+      "authored": 5,
+      "before": 0,
+      "current_total": 13,
+      "generated": 8,
+      "passes": [
+        {
+          "decision": 3,
+          "pass": 1,
+          "witness": 17
+        },
+        {
+          "decision": 0,
+          "pass": 2,
+          "witness": 12
+        },
+        {
+          "decision": 0,
+          "pass": 3,
+          "witness": 11
+        },
+        {
+          "decision": 0,
+          "pass": 4,
+          "witness": 11
+        },
+        {
+          "decision": 0,
+          "pass": 5,
+          "witness": 3
+        },
+        {
+          "decision": 0,
+          "pass": 6,
+          "witness": 0
+        }
+      ],
+      "replay_total": 13,
+      "requires": [],
+      "retained": 13,
+      "skill": "attribute"
+    },
+    {
+      "action": "CORRECT_AND_REPLAY",
+      "after": 13,
+      "authored": 5,
+      "before": 4,
+      "current_total": 13,
+      "generated": 8,
+      "passes": [
+        {
+          "decision": 0,
+          "pass": 1,
+          "witness": 2
+        },
+        {
+          "decision": 0,
+          "pass": 2,
+          "witness": 0
+        }
+      ],
+      "replay_total": 26,
+      "requires": [
+        "attribute"
+      ],
+      "retained": 26,
+      "skill": "observe"
+    },
+    {
+      "action": "TRANSFER_WITHOUT_UPDATE",
+      "after": 15,
+      "authored": 6,
+      "before": 15,
+      "current_total": 15,
+      "generated": 9,
+      "passes": [],
+      "replay_total": 41,
+      "requires": [
+        "observe"
+      ],
+      "retained": 41,
+      "skill": "change"
+    }
+  ],
+  "transfer_sha256": "4ca687e20344fea8b098c43e9242a29a06fc340c43496144c97a34d9a9ed2caf"
+}

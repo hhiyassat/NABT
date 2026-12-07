@@ -26,8 +26,15 @@ PASSIVE_MODEL = "evidence/passive_relation_transfer_v1/model.json"
 MASHRU_MODELS = ("tools/lexical_training/data/mashru_force_v1.json",
                  "tools/lexical_training/data/mashru_dependencies_v1.json")
 INSPECTION_MODEL = "tools/lexical_training/data/inspection_roles_v1.json"
+V13_MODELS = tuple("evidence/v13_occurrence_transfer_v1/" + name
+                   for name in ("parent.json", "checkpoint.json", "protocol.json"))
+CUMULATIVE_INPUTS = tuple("evidence/cumulative_outcomes_v1/" + name for name in
+                          ("pulls.json", "manifest.json", "weights.json.gz", "evaluation.json"))
+CUMULATIVE_V14_INPUTS = tuple("evidence/cumulative_v14/" + name for name in
+                            ("manifest.json", "weights.json.gz", "protocol.json",
+                             "skill_layout.json", "evaluation.json", "training.json"))
 OPTIONAL_NEURAL_INPUTS = frozenset((
-    INSPECTION_MODEL, "evidence/inspection_discourse_v1/train.tsv",
+    *V13_MODELS, *CUMULATIVE_INPUTS, *CUMULATIVE_V14_INPUTS, INSPECTION_MODEL, "evidence/inspection_discourse_v1/train.tsv",
     *MASHRU_MODELS,
     PATTERN_MODEL, NOMINAL_STEMS, CORPUS_VERB_MODEL, VERB_RULES, VERB_HEADS, VERB_LANE, VERB_DICTIONARY, VERB_STUDIES,
     "evidence/ntl_update_memory_v1/model.json",
@@ -77,13 +84,14 @@ def snapshot():
         value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     # Retained testimonies live outside src/tools/formal. Bind their actual
     # bytes before and after execution, reusing the owner's fixed path table.
-    lexical_sources = (INSPECTION_MODEL, "evidence/inspection_discourse_v1/train.tsv", PATTERN_MODEL, NOMINAL_STEMS, CORPUS_VERB_MODEL, VERB_RULES, VERB_HEADS, VERB_LANE, VERB_DICTIONARY, VERB_STUDIES, PASSIVE_MODEL, ROLE_ATTENTION_MODEL, OCCURRENCE_MODEL, AWAMIL_VOICE_MODEL, DICTIONARY_MODEL, DEFINITION_MODEL, str(lexical_testimony.CATALOG), "evidence/shared_cognition_v1/model.json",
+    lexical_sources = (*V13_MODELS, *CUMULATIVE_INPUTS, *CUMULATIVE_V14_INPUTS, INSPECTION_MODEL, "evidence/inspection_discourse_v1/train.tsv", PATTERN_MODEL, NOMINAL_STEMS, CORPUS_VERB_MODEL, VERB_RULES, VERB_HEADS, VERB_LANE, VERB_DICTIONARY, VERB_STUDIES, PASSIVE_MODEL, ROLE_ATTENTION_MODEL, OCCURRENCE_MODEL, AWAMIL_VOICE_MODEL, DICTIONARY_MODEL, DEFINITION_MODEL, str(lexical_testimony.CATALOG), "evidence/shared_cognition_v1/model.json",
                        "evidence/shared_cell_reading_v1/model.json", "evidence/shared_cell_reading_v1/train.json",
                        "evidence/contextual_alignment_v1/model.json", "evidence/contextual_alignment_v1/train.json",
                        "evidence/cognitive_graph_v1/model.json", "evidence/cognitive_graph_v1/train.json",
                        "evidence/ontological_continuity_v1/training/model.json",
                        "evidence/ontological_continuity_v1/training/train.json",
                        "evidence/cognitive_orchestration_v1/dispatch.json",
+        "tools/lexical_training/data/classical_books_domains_v1.json",
         "tools/lexical_training/data/ifadah_programs_v1.json",
         *MASHRU_MODELS,
         "tools/lexical_training/data/ntl_apprentice_model_v1.json",
@@ -108,7 +116,8 @@ def snapshot():
             # Availability itself is bound, so restoration invalidates replay.
             value["files"][relative] = "UNAVAILABLE"
     # Bind optional style and usage source bytes, including their absence.
-    optional_sources = (STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
+    optional_sources = ("evidence/cognitive_curriculum_v1/learning_framework.json",
+                        STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
         "evidence/linguistic_truth_v1/sources/"+name for name in (
             "shakhsiyya3_linguistic_truth_selected.txt", "shakhsiyya3_command_supplement.txt",
             "shakhsiyya1_cognition.txt", "thinking_cognition.txt"))
@@ -116,6 +125,15 @@ def snapshot():
         path = ROOT / relative
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
             raise ValueError("I/O optional source escapes repository")
+        value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
+    # The unified source-seal route consumes these exact source files and its
+    # current manifest. Bind them into the same replay snapshot as every other
+    # NTP input; the absent manifest is represented explicitly during bootstrap.
+    from tools.lexical_training.source_seal import SNAPSHOT_INPUTS as seal_inputs
+    for relative in seal_inputs:
+        path = ROOT / relative
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("I/O source-seal input escapes repository")
         value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
     value["schema"] = "nabt.io.snapshot.v1"
     return value
